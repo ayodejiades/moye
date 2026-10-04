@@ -162,6 +162,7 @@ export default function HowMoyeDecidesPage() {
           {/* Tab 2: Honey */}
           <button
             type="button"
+            data-demo="proof-honey-tab"
             onClick={() => setActiveTab("honey")}
             className={`p-4 rounded-2xl text-left transition-all cursor-pointer select-none flex flex-col justify-between ${
               activeTab === "honey"
@@ -360,6 +361,7 @@ export default function HowMoyeDecidesPage() {
                       </button>
                       <button
                         type="button"
+                        data-demo="proof-not-yet"
                         onClick={() => setTestAnswer(false)}
                         style={{ color: !testAnswer ? "#FFFFFF" : "var(--plum-900)" }}
                         className={`p-3 rounded-2xl text-xs font-bold inline-flex items-center justify-center gap-2 cursor-pointer transition-all ${
@@ -553,6 +555,7 @@ export default function HowMoyeDecidesPage() {
 
                     <button
                       type="button"
+                      data-demo="proof-cap"
                       onClick={() => setSimulatedHoney(50)}
                       className="col-span-2 p-3 rounded-2xl bg-purple-50 border-2 border-purple-300 shadow-[0_4px_0_#E9D5FF] hover:bg-purple-100 active:translate-y-1 active:shadow-none transition-all text-center cursor-pointer font-bold text-xs text-[var(--plum-900)]"
                     >
