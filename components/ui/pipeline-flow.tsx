@@ -11,25 +11,25 @@ export interface PipelineStage {
 }
 
 export function PipelineFlow({
-  title = "How a request moves through the system",
-  subtitle = "Each stage an input passes through, in order.",
+  title = "How Moye picks the next question",
+  subtitle = "A child's answer updates the mastery estimate, and the estimate sets the next tier.",
   stages = [
     {
       id: "ingest",
-      name: "Ingestion Stream",
-      subtext: "WebSocket / RPC Feed",
+      name: "Child's answer",
+      subtext: "One tap, no timer",
       status: "verified",
     },
     {
       id: "verify",
-      name: "Verification Core",
-      subtext: "AST & Invariant Guard",
+      name: "Mastery update",
+      subtext: "Bayesian knowledge tracing in lib/mastery.ts",
       status: "active",
     },
     {
       id: "commit",
-      name: "State Commit",
-      subtext: "Postgres / Ledger Sync",
+      name: "Next question",
+      subtext: "Tier chosen by a plain function",
       status: "verified",
     },
   ],

@@ -3,26 +3,19 @@
 import { useState } from "react";
 
 export function CodeDiff({
-  title = "Payload Inspection & Sanitization Diff",
-  beforeTitle = "Untrusted Client Input",
-  afterTitle = "Verified AST Output",
-  beforeCode = `// Incoming raw payload
+  title = "Mastery update after one wrong attempt",
+  beforeTitle = "Before the answer",
+  afterTitle = "After the answer",
+  beforeCode = `// Estimate before the attempt
 {
-  "user_id": "usr_99812",
-  "intent": "withdraw",
-  "amount_wei": "10000000000000000000",
-  "recipient": "0x742d35Cc6634C0532925a3b844Bc454e4438f44e",
-  "bypass_auth": true // [INJECTION ATTEMPT]
+  "p_known": 0.25,
+  "attempt": "not yet"
 }`,
-  afterCode = `// Deterministic sanitized payload
+  afterCode = `// Estimate after the attempt
 {
-  "user_id": "usr_99812",
-  "intent": "withdraw",
-  "amount_wei": "10000000000000000000",
-  "recipient": "0x742d35Cc6634C0532925a3b844Bc454e4438f44e",
-  "auth_verified": true,
-  "signature_r": "0x3f8a...e12a",
-  "sanitized_at": 1727134200
+  "p_known": 0.28,
+  "tier": 1,
+  "label": "remedial"
 }`,
 }: {
   title?: string;
