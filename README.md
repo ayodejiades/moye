@@ -13,6 +13,8 @@ whole way, and any lesson can be stopped at any moment without losing anything.
 **[What Moye keeps](https://moye-bay.vercel.app/privacy)** &nbsp;·&nbsp;
 **[What is real](WHAT_IS_REAL.md)**
 
+<img src="docs/demo.gif" alt="Moye demo: pick a name and theme, take a Focus Mode lesson, finish for the day" width="720">
+
 [![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)](https://nextjs.org)
 [![React](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white)](https://react.dev)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
