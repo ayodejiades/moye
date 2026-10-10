@@ -13,7 +13,13 @@ import { SettingsIcon } from "@/components/ui/svg-icons";
  * the page. The label is dropped on narrow screens, where the icon and the aria-label
  * carry the meaning and the tap target is still 44px.
  */
-export function ComfortButton({ showLabel = true }: { showLabel?: boolean }) {
+export function ComfortButton({
+  showLabel = true,
+  quiet = false,
+}: {
+  showLabel?: boolean;
+  quiet?: boolean;
+}) {
   const { setPanelOpen } = useAccessibility();
 
   return (
@@ -24,10 +30,15 @@ export function ComfortButton({ showLabel = true }: { showLabel?: boolean }) {
         onClick={() => setPanelOpen(true)}
         aria-label="Open comfort settings"
         aria-haspopup="dialog"
-        className="btn-3d btn-3d-card btn-3d-header gap-2"
+        title="Comfort settings"
+        className={
+          quiet
+            ? "inline-flex items-center justify-center min-h-11 min-w-11 rounded-lg text-[var(--fg-muted)] hover:text-[var(--plum-700)] hover:bg-[var(--plum-50,transparent)] transition-colors"
+            : "btn-3d btn-3d-card btn-3d-header gap-2"
+        }
       >
-        <SettingsIcon size={18} />
-        {showLabel ? (
+        <SettingsIcon size={quiet ? 22 : 18} />
+        {quiet ? null : showLabel ? (
           <span className="hidden md:inline whitespace-nowrap">Comfort settings</span>
         ) : (
           <span className="hidden md:inline whitespace-nowrap">Comfort</span>

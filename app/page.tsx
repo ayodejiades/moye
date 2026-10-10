@@ -118,7 +118,7 @@ export default function LandingPage() {
             >
               Sign In
             </Link>
-            <ComfortButton />
+            <ComfortButton quiet />
             <Link
               href="/start"
               data-demo="start-header"
