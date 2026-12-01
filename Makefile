@@ -6,23 +6,23 @@
 
 demo-path:
 	@echo "regenerating docs/DEMO_PATH.md from docs/demo-path.json"
-	@KIT_STARTER="$${KIT_STARTER:-/Users/mac/hackops/skills/hackathon-starter}"; \
+	@KIT_STARTER="$${KIT_STARTER:-/Users/nifemi/hackops/skills/hackathon-starter}"; \
 	python3 "$$KIT_STARTER/scripts/gen.py" demo-path-md --in docs/demo-path.json --out docs/DEMO_PATH.md
 
 record:
-	@KIT_BIN="$${KIT_BIN:-/Users/mac/.local/bin}"; \
+	@KIT_BIN="$${KIT_BIN:-/Users/nifemi/.local/bin}"; \
 	"$$KIT_BIN/demo-record" . --demo-mode
 
 demo:
-	@KIT_BIN="$${KIT_BIN:-/Users/mac/.local/bin}"; \
+	@KIT_BIN="$${KIT_BIN:-/Users/nifemi/.local/bin}"; \
 	"$$KIT_BIN/demo-build" . 2>/dev/null || echo "demo-build not installed yet  -  built in Phase 3"
 
 gif:
-	@KIT_BIN="$${KIT_BIN:-/Users/mac/.local/bin}"; \
+	@KIT_BIN="$${KIT_BIN:-/Users/nifemi/.local/bin}"; \
 	"$$KIT_BIN/demo-build" . --gif 2>/dev/null || echo "demo-build not installed yet  -  built in Phase 3"
 
 preflight:
-	@KIT_STARTER="$${KIT_STARTER:-/Users/mac/hackops/skills/hackathon-starter}"; \
+	@KIT_STARTER="$${KIT_STARTER:-/Users/nifemi/hackops/skills/hackathon-starter}"; \
 	bash "$$KIT_STARTER/scripts/preflight.sh" .
 
 keepalive:
