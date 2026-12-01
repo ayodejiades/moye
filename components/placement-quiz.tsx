@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { renderQuestion } from "@/lib/theme-resolver";
 import {
   getPlacementQuestions,
@@ -34,6 +34,16 @@ export function PlacementQuiz({
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<PlacementAnswer[]>([]);
   const [picked, setPicked] = useState<string | null>(null);
+  // The pause after an answer. Held in a ref so Skip and unmount can cancel it, otherwise
+  // it fires later and writes placement results for a child who already left.
+  const advanceTimer = useRef<number | null>(null);
+  const cancelAdvance = () => {
+    if (advanceTimer.current !== null) {
+      window.clearTimeout(advanceTimer.current);
+      advanceTimer.current = null;
+    }
+  };
+  useEffect(() => cancelAdvance, []);
 
   const question = questions[index];
   if (!question) return null;
@@ -52,7 +62,8 @@ export function PlacementQuiz({
     ];
     setAnswers(next);
 
-    window.setTimeout(() => {
+    advanceTimer.current = window.setTimeout(() => {
+      advanceTimer.current = null;
       setPicked(null);
       if (index + 1 < questions.length) {
         setIndex(index + 1);
@@ -73,7 +84,7 @@ export function PlacementQuiz({
       className="w-full max-w-2xl bg-white border-2 border-[var(--border)] rounded-2xl p-6 flex flex-col gap-4"
     >
       <div className="flex items-center gap-4">
-        <MoyinMascot pose={answered && !picked ? "cheer" : "smile"} size={64} />
+        <MoyinMascot pose={answered && rendered.options.find((o) => o.id === picked)?.isCorrect ? "cheer" : "smile"} size={64} />
         <div className="flex-1">
           <h2 id="placement-heading" className="text-lg font-bold text-[var(--plum-900)]">
             Let us find the right starting point
@@ -159,7 +170,10 @@ export function PlacementQuiz({
 
       <button
         type="button"
-        onClick={onSkip}
+        onClick={() => {
+          cancelAdvance();
+          onSkip();
+        }}
         className="text-sm font-semibold text-[var(--plum-700)] hover:underline min-h-11 inline-flex items-center self-start"
       >
         Skip, start from the beginning

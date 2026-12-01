@@ -82,8 +82,10 @@ function LessonPlayerContent() {
   // Turn state
   const [selectedOptionId, setSelectedOptionId] = useState<string | null>(null);
   const [feedbackState, setFeedbackState] = useState<"idle" | "wrong" | "correct">("idle");
-  const [hintVisible, setHintVisible] = useState(false);
-  const [mascotPose, setMascotPose] = useState<MoyinPose>("body-double");
+  // Pose and hint follow the turn phase, so they cannot drift out of step with it.
+  const hintVisible = feedbackState === "wrong";
+  const mascotPose: MoyinPose =
+    feedbackState === "correct" ? "cheer" : feedbackState === "wrong" ? "think" : "body-double";
   const [paused, setPaused] = useState(false);
   const [latestReward, setLatestReward] = useState<HoneyRewardResult | null>(null);
   // Skills this child has already worked through together. Once a skill is on this list
@@ -194,8 +196,6 @@ function LessonPlayerContent() {
     if (option.isCorrect) {
       // Correct answer!
       setFeedbackState("correct");
-      setMascotPose("cheer");
-      setHintVisible(false);
 
       // Mastery update
       const mastery = updatePKnown(pKnown, true);
@@ -230,8 +230,6 @@ function LessonPlayerContent() {
     } else {
       // Gentle wrong answer: never shame
       setFeedbackState("wrong");
-      setMascotPose("think");
-      setHintVisible(true);
 
       // Update mastery slightly
       const mastery = updatePKnown(pKnown, false);
@@ -279,12 +277,13 @@ function LessonPlayerContent() {
 
   const handleSelectOption = useCallback(
     (optionId: string) => {
-      if (feedbackState === "correct") return;
+      // One answer per attempt: after a result, Try Again (or Continue) is the only way on.
+      if (feedbackState !== "idle" || paused) return;
       setSelectedOptionId(optionId);
       playChime("tap", soundEnabled);
       evaluateAnswer(optionId);
     },
-    [evaluateAnswer, feedbackState, soundEnabled],
+    [evaluateAnswer, feedbackState, paused, soundEnabled],
   );
 
   const handleLeave = useCallback(() => {
@@ -292,11 +291,6 @@ function LessonPlayerContent() {
     // The path map is a warm place to land: the child can see how far they got.
     router.push("/learn");
   }, [router]);
-
-  const handleCheckAnswer = useCallback(() => {
-    if (!selectedOptionId) return;
-    evaluateAnswer(selectedOptionId);
-  }, [selectedOptionId, evaluateAnswer]);
 
   const handleNextQuestion = useCallback(() => {
     if (currentIndex >= questionQueue.length - 1) {
@@ -306,9 +300,7 @@ function LessonPlayerContent() {
     }
     setSelectedOptionId(null);
     setFeedbackState("idle");
-    setHintVisible(false);
     setLatestReward(null);
-    setMascotPose("body-double");
     setExampleSeen(false);
     setCurrentIndex((prev) => prev + 1);
   }, [currentIndex, questionQueue.length, completeLevelAndUnlockNext, activeLevelId, router]);
@@ -317,6 +309,9 @@ function LessonPlayerContent() {
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+
+      // While paused only Resume (P) and the way out (Escape) work: the question is hidden.
+      if (paused && !["p", "P", "Escape"].includes(e.key)) return;
 
       // Answer keys 1 to 4, plus the letter in the same position for muscle memory.
       const optionIndex = ["1", "2", "3", "4"].indexOf(e.key);
@@ -331,9 +326,7 @@ function LessonPlayerContent() {
 
       if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
-        if (feedbackState === "idle" && selectedOptionId) {
-          handleCheckAnswer();
-        } else if (feedbackState === "correct" || feedbackState === "wrong") {
+        if (feedbackState === "correct" || feedbackState === "wrong") {
           handleNextQuestion();
         }
         return;
@@ -365,14 +358,13 @@ function LessonPlayerContent() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [
     feedbackState,
-    selectedOptionId,
     renderedQ.options,
     handleSelectOption,
-    handleCheckAnswer,
     handleNextQuestion,
     activePromptText,
     handleLeave,
     panelOpen,
+    paused,
   ]);
 
   const handlePromptMouseMove = (e: React.MouseEvent<HTMLElement>) => {
@@ -738,18 +730,10 @@ function LessonPlayerContent() {
         >
           <div className="max-w-2xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
             {feedbackState === "idle" ? (
-              <button
-                type="button"
-                disabled={!selectedOptionId}
-                onClick={handleCheckAnswer}
-                className={`btn-3d w-full py-3.5 text-base font-bold transition-all ${
-                  selectedOptionId
-                    ? "btn-3d-plum cursor-pointer"
-                    : "bg-zinc-200 text-zinc-400 border-zinc-300 cursor-not-allowed"
-                }`}
-              >
-                <span>Check Answer</span>
-              </button>
+              // Tapping an answer checks it at once, so there is no separate check step.
+              <p className="w-full text-center text-base font-bold text-[var(--fg-muted)]">
+                Tap an answer
+              </p>
             ) : feedbackState === "correct" ? (
               <>
                 <div className="flex items-center gap-3 w-full sm:w-auto">

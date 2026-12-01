@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --import tsx --test tests/health.test.mjs tests/moye-features.test.mjs",
+    "test": "node --import tsx --test tests/health.test.mjs tests/moye-features.test.mjs tests/profile-progress.test.mjs",
     "content:build": "tsx tools/build-content.ts",
     "content:sync": "tsx tools/sync-content.ts",
     "verify:evidence": "tsx tools/verify-evidence.ts",

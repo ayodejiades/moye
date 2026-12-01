@@ -175,17 +175,24 @@ function BreathingView({
   onDone: () => void;
 }) {
   const [elapsed, setElapsed] = useState(0);
-  const [round, setRound] = useState(1);
   const still = reducedMotion;
   const phase = breathPhaseAt(elapsed);
+  // The round is worked out from the clock, so the two can never disagree.
+  const round = Math.floor(elapsed / cycleSeconds) + 1;
 
+  // Pure updater (Strict Mode runs these twice). The clock wraps after the last round.
   function advance() {
+    setElapsed((e) => (e + 1 >= cycleSeconds * BREATHING_ROUNDS ? 0 : e + 1));
+  }
+
+  // With reduced motion nothing ticks, so the child steps through the pattern by hand.
+  function nextPhase() {
     setElapsed((e) => {
-      const next = e + 1;
-      if (next >= cycleSeconds * BREATHING_ROUNDS) {
-        setRound((r) => Math.min(BREATHING_ROUNDS, r + 1));
-        return 0;
-      }
+      const here = breathPhaseAt(e);
+      let next = e;
+      do {
+        next = next + 1 >= cycleSeconds * BREATHING_ROUNDS ? 0 : next + 1;
+      } while (next !== e && breathPhaseAt(next) === here);
       return next;
     });
   }
@@ -223,13 +230,19 @@ function BreathingView({
       </div>
 
       <div className="flex flex-wrap gap-3">
-        <button
-          type="button"
-          onClick={() => setRunning((r) => !r)}
-          className="btn-3d btn-3d-card text-base"
-        >
-          {running ? "Pause" : "Continue"}
-        </button>
+        {still ? (
+          <button type="button" onClick={nextPhase} className="btn-3d btn-3d-card text-base">
+            Next step
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setRunning((r) => !r)}
+            className="btn-3d btn-3d-card text-base"
+          >
+            {running ? "Pause" : "Continue"}
+          </button>
+        )}
         <BackButton onClick={onDone} />
       </div>
     </div>

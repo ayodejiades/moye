@@ -20,6 +20,23 @@ export interface UserProfile {
   honeyBalance: number;
   streakDays: number;
   email?: string;
+  /** This child's own progress. Absent on profiles saved before progress was per-profile. */
+  progress?: ProfileProgress;
+}
+
+/** Everything that belongs to one child rather than to the device. */
+export interface ProfileProgress {
+  unlockedLevels: string[];
+  completedLevels: string[];
+  currentLevelId: string;
+  equippedHat: string | null;
+  equippedGlasses: string | null;
+  equippedScarf: string | null;
+  equippedPet: string | null;
+  equippedDecor: string | null;
+  ownedCosmetics: string[];
+  skillMastery: Record<string, { pKnown: number; tier: number }>;
+  attemptLogs: AttemptLog[];
 }
 
 export interface MoyeAppState {
@@ -89,6 +106,67 @@ const DEFAULT_STATE: MoyeAppState = {
   attemptLogs: [],
 };
 
+const PROGRESS_KEYS: (keyof ProfileProgress)[] = [
+  "unlockedLevels",
+  "completedLevels",
+  "currentLevelId",
+  "equippedHat",
+  "equippedGlasses",
+  "equippedScarf",
+  "equippedPet",
+  "equippedDecor",
+  "ownedCosmetics",
+  "skillMastery",
+  "attemptLogs",
+];
+
+/** A new child starts from the beginning, not from whoever used the device before. */
+const FRESH_PROGRESS: ProfileProgress = {
+  unlockedLevels: ["s1", "r1"],
+  completedLevels: [],
+  currentLevelId: "s1",
+  equippedHat: null,
+  equippedGlasses: null,
+  equippedScarf: null,
+  equippedPet: null,
+  equippedDecor: null,
+  ownedCosmetics: [],
+  skillMastery: { "addition-foundations": { pKnown: 0.5, tier: 2 } },
+  attemptLogs: [],
+};
+
+function progressOf(state: MoyeAppState): ProfileProgress {
+  const out = {} as Record<string, unknown>;
+  for (const key of PROGRESS_KEYS) out[key] = state[key];
+  return out as unknown as ProfileProgress;
+}
+
+/**
+ * The patch that makes `target` the active profile. The profile being left is saved first
+ * (so a profile from before per-profile progress keeps what it had), and the target's own
+ * progress is loaded, or a fresh start when it has none yet.
+ */
+export function switchProfilePatch(current: MoyeAppState, target: UserProfile): Partial<MoyeAppState> {
+  const profiles = current.profiles.map((p) =>
+    p.id === current.currentProfileId
+      ? { ...p, honeyBalance: current.honeyBalance, streakDays: current.streakDays, progress: progressOf(current) }
+      : p,
+  );
+  const saved = target.id === current.currentProfileId ? progressOf(current) : target.progress;
+  return {
+    profiles,
+    currentProfileId: target.id,
+    activeProfileName: target.name,
+    userRole: target.role,
+    userEmail: target.email || "",
+    selectedCurriculum: target.curriculum,
+    selectedTheme: target.theme,
+    honeyBalance: target.honeyBalance,
+    streakDays: target.streakDays,
+    ...(saved ?? FRESH_PROGRESS),
+  };
+}
+
 let cachedRaw: string | null = null;
 let cachedState: MoyeAppState = DEFAULT_STATE;
 
@@ -147,6 +225,17 @@ export function getMoyeState(): MoyeAppState {
 export function saveMoyeState(state: Partial<MoyeAppState>): MoyeAppState {
   const current = getMoyeState();
   const updated: MoyeAppState = { ...current, ...state };
+  // Honey, streak and progress belong to the signed in profile. Write them back to that
+  // profile on every save, or they are lost or shared with the next child to sign in.
+  const touchesProfile =
+    "honeyBalance" in state || "streakDays" in state || PROGRESS_KEYS.some((k) => k in state);
+  if (touchesProfile && !("profiles" in state) && !("currentProfileId" in state)) {
+    updated.profiles = current.profiles.map((p) =>
+      p.id === current.currentProfileId
+        ? { ...p, honeyBalance: updated.honeyBalance, streakDays: updated.streakDays, progress: progressOf(updated) }
+        : p,
+    );
+  }
   if (typeof window !== "undefined") {
     try {
       const serialized = JSON.stringify(updated);
@@ -223,10 +312,12 @@ export function useMoyeStore() {
     const unlockedSet = new Set(current.unlockedLevels);
     unlockedSet.add(levelId);
 
-    const currentIndex = LEVEL_SEQUENCE.indexOf(levelId);
+    // Maths and reading levels are separate tracks; unlock the next one on the same track.
+    const track = READING_LEVEL_SEQUENCE.includes(levelId) ? READING_LEVEL_SEQUENCE : LEVEL_SEQUENCE;
+    const currentIndex = track.indexOf(levelId);
     let nextLevelId = levelId;
-    if (currentIndex !== -1 && currentIndex + 1 < LEVEL_SEQUENCE.length) {
-      nextLevelId = LEVEL_SEQUENCE[currentIndex + 1];
+    if (currentIndex !== -1 && currentIndex + 1 < track.length) {
+      nextLevelId = track[currentIndex + 1];
       unlockedSet.add(nextLevelId);
     }
 
@@ -280,16 +371,7 @@ export function useMoyeStore() {
     const current = getMoyeState();
     const found = current.profiles.find((p) => p.id === profileId);
     if (!found) return false;
-    saveMoyeState({
-      currentProfileId: found.id,
-      activeProfileName: found.name,
-      userRole: found.role,
-      userEmail: found.email || "",
-      selectedCurriculum: found.curriculum,
-      selectedTheme: found.theme,
-      honeyBalance: found.honeyBalance,
-      streakDays: found.streakDays,
-    });
+    saveMoyeState(switchProfilePatch(current, found));
     return true;
   }, []);
 
@@ -313,15 +395,8 @@ export function useMoyeStore() {
       email: data.email || "",
     };
     saveMoyeState({
-      profiles: [...current.profiles, newProfile],
-      currentProfileId: newProfile.id,
-      activeProfileName: newProfile.name,
-      userRole: newProfile.role,
-      userEmail: newProfile.email || "",
-      selectedCurriculum: newProfile.curriculum,
-      selectedTheme: newProfile.theme,
-      honeyBalance: newProfile.honeyBalance,
-      streakDays: newProfile.streakDays,
+      ...switchProfilePatch(current, newProfile),
+      profiles: [...switchProfilePatch(current, newProfile).profiles!, newProfile],
     });
     return newProfile;
   }, []);
@@ -333,16 +408,7 @@ export function useMoyeStore() {
       (p) => p.name.toLowerCase() === cleanId || (p.email && p.email.toLowerCase() === cleanId)
     );
     if (found) {
-      saveMoyeState({
-        currentProfileId: found.id,
-        activeProfileName: found.name,
-        userRole: found.role,
-        userEmail: found.email || "",
-        selectedCurriculum: found.curriculum,
-        selectedTheme: found.theme,
-        honeyBalance: found.honeyBalance,
-        streakDays: found.streakDays,
-      });
+      saveMoyeState(switchProfilePatch(current, found));
       return found;
     }
     const newProfile: UserProfile = {
@@ -356,15 +422,8 @@ export function useMoyeStore() {
       email: identifier.includes("@") ? identifier.trim() : "",
     };
     saveMoyeState({
-      profiles: [...current.profiles, newProfile],
-      currentProfileId: newProfile.id,
-      activeProfileName: newProfile.name,
-      userRole: newProfile.role,
-      userEmail: newProfile.email || "",
-      selectedCurriculum: newProfile.curriculum,
-      selectedTheme: newProfile.theme,
-      honeyBalance: newProfile.honeyBalance,
-      streakDays: newProfile.streakDays,
+      ...switchProfilePatch(current, newProfile),
+      profiles: [...switchProfilePatch(current, newProfile).profiles!, newProfile],
     });
     return newProfile;
   }, []);
