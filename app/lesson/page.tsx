@@ -302,8 +302,9 @@ function LessonPlayerContent() {
 
   const handleSelectOption = useCallback(
     (optionId: string) => {
-      // One answer per attempt: after a result, Try Again (or Continue) is the only way on.
-      if (feedbackState !== "idle" || paused) return;
+      // After a correct answer only Continue moves on. After a wrong one, tapping another
+      // answer is a retry, the same as Try Again, so a child never has to hunt for a button.
+      if (feedbackState === "correct" || paused) return;
       setSelectedOptionId(optionId);
       playChime("tap", soundEnabled);
       evaluateAnswer(optionId);
