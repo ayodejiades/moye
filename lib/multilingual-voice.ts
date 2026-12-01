@@ -286,51 +286,6 @@ export const QUESTION_LOCALIZATIONS: Record<
   },
 };
 
-/** Fallback Pidgin wrapper for questions without a hand-written entry.
- *  Only used when QUESTION_LOCALIZATIONS has no row for the question id,
- *  so later Level 1 items and Levels 2-4 still sound like Pidgin instead
- *  of silently dropping back to English. */
-const PIDGIN_NUMBER_WORDS: Record<string, string> = {
-  "1": "one",
-  "2": "two",
-  "3": "three",
-  "4": "four",
-  "5": "five",
-  "6": "six",
-  "7": "seven",
-  "8": "eight",
-  "9": "nine",
-  "10": "ten",
-};
-
-function pidginizeSentence(sentence: string): string {
-  let out = sentence;
-  // "How many X altogether / in total / now / in all ..." -> Pidgin tail
-  out = out.replace(/How many (.+?) (altogether|in total|now|in all)\?/i, "How many $1 dey altogether?");
-  // "What is the sum / total count ..." -> Pidgin tail
-  out = out.replace(/What is the (sum|total count)\?/i, "Wetin be di total?");
-  // "How many ... does X have?" -> Pidgin tail
-  out = out.replace(/How many (.+?) does (.+?) have\?/i, "How many $1 $2 get?");
-  return out;
-}
-
-function buildPidginFallback(defaults: { prompt: string; hint: string; readAloud: string }): {
-  prompt: string;
-  hint: string;
-  readAloud: string;
-} {
-  const prompt = pidginizeSentence(defaults.prompt);
-  const hint = defaults.hint
-    .replace(/^Start (with|at|from) /i, "Start from ")
-    .replace(/Count up from/i, "Count from");
-  const numbers = Array.from(defaults.readAloud.matchAll(/\d+/g)).map((m) => m[0]);
-  const readAloud =
-    numbers.length >= 2
-      ? `${PIDGIN_NUMBER_WORDS[numbers[0]] ?? numbers[0]} plus ${PIDGIN_NUMBER_WORDS[numbers[1]] ?? numbers[1]} na how many?`
-      : defaults.readAloud;
-  return { prompt, hint, readAloud };
-}
-
 /** Get localized prompt, hint, and read aloud text for a question */
 export function getLocalizedQuestionContent(
   questionId: string,
@@ -347,10 +302,59 @@ export function getLocalizedQuestionContent(
       readAloud: loc.readAloud || defaults.readAloud,
     };
   }
-  // Deterministic Pidgin fallback: hand-written rows only cover q-math-1
-  // through q-math-1-4, so anything else still gets a Pidgin flavour.
-  if (language === "pcm") return buildPidginFallback(defaults);
+  // No hand-written row: stay in English. An automatic rewording used to run here for
+  // Pidgin, but it read "2 bundles of 10 and 5 loose" aloud as "two plus ten", so a
+  // child heard a different question from the one on screen.
   return defaults;
+}
+
+/** How many questions have hand-written text in this language. English is the source. */
+export function translatedQuestionCount(language: VoiceLanguage): number {
+  return Object.values(QUESTION_LOCALIZATIONS).filter((row) => Boolean(row[language])).length;
+}
+
+/** True when this question is shown and read in the chosen language, not in English. */
+export function hasQuestionTranslation(questionId: string, language: VoiceLanguage): boolean {
+  return language === "en" || Boolean(QUESTION_LOCALIZATIONS[questionId]?.[language]);
+}
+
+/**
+ * True when this device can really speak the language. Most browsers ship no Yoruba, Hausa,
+ * Igbo or Swahili voice, and resolveSpeechVoice then hands back an English one, so the
+ * picker has to say which of the two the child will hear.
+ */
+export function deviceHasVoiceFor(language: VoiceLanguage, voices: SpeechSynthesisVoice[]): boolean {
+  const voice = resolveSpeechVoice(language, voices);
+  if (!voice) return false;
+  const lang = voice.lang.toLowerCase();
+  if (language === "pcm") return lang === "en-ng" || voice.name.toLowerCase().includes("nigeria");
+  return lang.startsWith(language);
+}
+
+/** One plain sentence on how much of the lesson bank a language covers. */
+export function languageCoverageNote(language: VoiceLanguage, totalQuestions: number): string {
+  if (language === "en") return `All ${totalQuestions} questions.`;
+  const label = SUPPORTED_VOICE_LANGUAGES.find((l) => l.id === language)?.label ?? language;
+  const count = translatedQuestionCount(language);
+  return `${count} of ${totalQuestions} questions are written in ${label} so far. The rest stay in English.`;
+}
+
+/** What the child will actually hear, given the voices this device has. */
+export function languageVoiceNote(language: VoiceLanguage, voices: SpeechSynthesisVoice[]): string {
+  // Voices load after the page does; say nothing until the list is in.
+  if (voices.length === 0) return "";
+  if (language === "en") return "Read by an English voice on this device.";
+  const hasVoice = deviceHasVoiceFor(language, voices);
+  // No browser ships a Pidgin voice; the closest is Nigerian English, so name that.
+  if (language === "pcm") {
+    return hasVoice
+      ? "Read by this device's Nigerian English voice."
+      : "This device has no Nigerian voice, so another English voice reads it.";
+  }
+  const label = SUPPORTED_VOICE_LANGUAGES.find((l) => l.id === language)?.label ?? language;
+  return hasVoice
+    ? `Read by this device's ${label} voice.`
+    : `This device has no ${label} voice, so an English voice reads it.`;
 }
 
 /** Get random encouraging phrase in the selected language */

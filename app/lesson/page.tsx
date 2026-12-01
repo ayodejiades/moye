@@ -3,7 +3,7 @@
 import { useState, useRef, useEffect, useCallback, useMemo, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { getQuestionsForLevel, SKILL_TITLES } from "@/lib/lesson-bank";
+import { getQuestionsForLevel, SKILL_TITLES, TOTAL_QUESTION_COUNT } from "@/lib/lesson-bank";
 import { renderQuestion } from "@/lib/theme-resolver";
 import { updatePKnown, type MasteryUpdateResult } from "@/lib/mastery";
 import { computeHoneyReward, type HoneyRewardResult } from "@/lib/honey";
@@ -18,6 +18,10 @@ import {
   speakMultilingualText,
   getLocalizedQuestionContent,
   getEncouragementPhrase,
+  getVoicesReady,
+  hasQuestionTranslation,
+  languageVoiceNote,
+  translatedQuestionCount,
   SUPPORTED_VOICE_LANGUAGES,
 } from "@/lib/multilingual-voice";
 import {
@@ -55,6 +59,18 @@ function LessonPlayerContent() {
     updateSkillMastery,
     completeLevelAndUnlockNext,
   } = useMoyeStore();
+
+  // The voices this device has, so the language note can say what the child will hear.
+  const [deviceVoices, setDeviceVoices] = useState<SpeechSynthesisVoice[]>([]);
+  useEffect(() => {
+    let live = true;
+    getVoicesReady().then((list) => {
+      if (live) setDeviceVoices(list);
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
 
   // Reading Ruler and Synchronized Speech State
   const [isSpeaking, setIsSpeaking] = useState(false);
@@ -102,6 +118,15 @@ function LessonPlayerContent() {
     readAloud: renderedQ.readAloud,
   });
   const activePromptText = localizedContent.prompt;
+  const languageLabel =
+    SUPPORTED_VOICE_LANGUAGES.find((l) => l.id === narrationLanguage)?.label ?? narrationLanguage;
+  const languageCount = translatedQuestionCount(narrationLanguage);
+  const questionIsTranslated = hasQuestionTranslation(currentRawQ.id, narrationLanguage);
+  const voiceNote = languageVoiceNote(narrationLanguage, deviceVoices);
+  const languageButtonLabel =
+    narrationLanguage === "en"
+      ? "Narration language: English, all questions. Tap to switch language."
+      : `Narration language: ${languageLabel}, ${languageCount} of ${TOTAL_QUESTION_COUNT} questions written so far. Tap to switch language.`;
   const activeHintText = localizedContent.hint;
   const isReviewQuestion = retakeIds.includes(currentRawQ.id);
 
@@ -569,8 +594,8 @@ function LessonPlayerContent() {
                       const nextIdx = (langs.indexOf(narrationLanguage) + 1) % langs.length;
                       setNarrationLanguage(langs[nextIdx]);
                     }}
-                    aria-label={`Narration language: ${SUPPORTED_VOICE_LANGUAGES.find((l) => l.id === narrationLanguage)?.label ?? narrationLanguage}. Tap to switch language.`}
-                    title={`Narration language: ${SUPPORTED_VOICE_LANGUAGES.find((l) => l.id === narrationLanguage)?.label ?? narrationLanguage} — tap to switch`}
+                    aria-label={languageButtonLabel}
+                    title={languageButtonLabel}
                     className="h-8 w-10 min-w-10 max-w-10 overflow-hidden rounded-md border border-[var(--border)] bg-white text-[var(--plum-900)] hover:bg-[var(--plum-100)] hover:border-[var(--plum-400)] flex items-center justify-center p-0 text-xs leading-none font-bold shadow-2xs transition-all cursor-pointer"
                   >
                     <span className="block w-full text-center font-bold uppercase leading-none tracking-tighter whitespace-nowrap overflow-hidden text-xs">{narrationLanguage}</span>
@@ -638,8 +663,16 @@ function LessonPlayerContent() {
                   {renderPromptContent()}
                 </h1>
                 {narrationLanguage !== "en" && (
-                  <div className="text-xs text-[var(--fg-muted)] mt-2 font-medium">
-                    English: {renderedQ.prompt}
+                  <div data-demo="language-note" className="text-xs text-[var(--fg-muted)] mt-2 font-medium space-y-1 [text-wrap:pretty]">
+                    {questionIsTranslated ? (
+                      <div>English: {renderedQ.prompt}</div>
+                    ) : (
+                      <div>
+                        Not yet written in {languageLabel}, so this question is in English. {languageLabel} covers{" "}
+                        {languageCount} of {TOTAL_QUESTION_COUNT} questions so far.
+                      </div>
+                    )}
+                    {voiceNote && <div>{voiceNote}</div>}
                   </div>
                 )}
               </div>

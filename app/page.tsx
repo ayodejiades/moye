@@ -113,10 +113,10 @@ export default function LandingPage() {
               For Teachers
             </Link>
             <Link
-              href="/start?mode=signin"
+              href="/start?mode=profiles"
               className="hidden sm:inline-flex sm:items-center min-h-11 hover:text-[var(--plum-700)] transition-colors"
             >
-              Sign In
+              Saved Profiles
             </Link>
             <ComfortButton quiet />
             <Link

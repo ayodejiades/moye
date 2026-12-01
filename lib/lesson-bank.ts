@@ -860,6 +860,10 @@ export const LEVEL_BANKS: Record<string, Question[]> = {
   s4: LEVEL_4_QUESTIONS,
 };
 
+/** Every question a child can meet, maths and reading, so coverage is stated from the bank. */
+export const TOTAL_QUESTION_COUNT: number = [...Object.values(LEVEL_BANKS), ...Object.values(READING_BANKS)]
+  .reduce((n, qs) => n + qs.length, 0);
+
 /**
  * Fingerprint of the committed lesson bank, reported by /api/health so a demo can
  * assert it is running the questions in this repo rather than a stale cache.

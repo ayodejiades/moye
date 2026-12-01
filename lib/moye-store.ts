@@ -401,33 +401,6 @@ export function useMoyeStore() {
     return newProfile;
   }, []);
 
-  const signInWithCredentials = useCallback((identifier: string, role: "learner" | "teacher" | "parent" = "learner") => {
-    const current = getMoyeState();
-    const cleanId = identifier.trim().toLowerCase();
-    const found = current.profiles.find(
-      (p) => p.name.toLowerCase() === cleanId || (p.email && p.email.toLowerCase() === cleanId)
-    );
-    if (found) {
-      saveMoyeState(switchProfilePatch(current, found));
-      return found;
-    }
-    const newProfile: UserProfile = {
-      id: `profile-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-      name: identifier.trim() || "Anjola",
-      role,
-      curriculum: "ng-ube",
-      theme: "dinosaurs",
-      honeyBalance: 15,
-      streakDays: 4,
-      email: identifier.includes("@") ? identifier.trim() : "",
-    };
-    saveMoyeState({
-      ...switchProfilePatch(current, newProfile),
-      profiles: [...switchProfilePatch(current, newProfile).profiles!, newProfile],
-    });
-    return newProfile;
-  }, []);
-
   return {
     state,
     mounted,
@@ -442,6 +415,5 @@ export function useMoyeStore() {
     toggleEquipCosmetic,
     signInProfile,
     createProfile,
-    signInWithCredentials,
   };
 }

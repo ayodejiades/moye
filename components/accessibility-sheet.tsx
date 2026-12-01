@@ -1,8 +1,15 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useAccessibility, type ReadingTint } from "@/lib/accessibility-context";
-import { SUPPORTED_VOICE_LANGUAGES, speakMultilingualText } from "@/lib/multilingual-voice";
+import { TOTAL_QUESTION_COUNT } from "@/lib/lesson-bank";
+import {
+  SUPPORTED_VOICE_LANGUAGES,
+  getVoicesReady,
+  languageCoverageNote,
+  languageVoiceNote,
+  speakMultilingualText,
+} from "@/lib/multilingual-voice";
 import { CloseIcon } from "@/components/ui/svg-icons";
 
 export function AccessibilitySheet() {
@@ -30,6 +37,19 @@ export function AccessibilitySheet() {
     panelOpen,
     setPanelOpen,
   } = useAccessibility();
+
+  // The voices this device really has, so the language picker can say what the child hears.
+  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
+  useEffect(() => {
+    if (!panelOpen) return;
+    let live = true;
+    getVoicesReady().then((list) => {
+      if (live) setVoices(list);
+    });
+    return () => {
+      live = false;
+    };
+  }, [panelOpen]);
 
   // Escape closes the sheet. The lesson player watches for Escape to leave the lesson and
   // deliberately stands aside while this dialog is open.
@@ -262,7 +282,10 @@ export function AccessibilitySheet() {
           <div className="space-y-3 pt-3 border-t border-[var(--border)]">
             <div>
               <div className="font-semibold text-base text-[var(--plum-900)]">Narration Language and Voice</div>
-              <div className="text-xs text-[var(--fg-muted)]">Moyin reads questions and clues in this language</div>
+              <div className="text-xs text-[var(--fg-muted)] [text-wrap:pretty]">
+                Questions are written in English. A few have been written in other languages so far, and
+                each card says how many. Moyin uses the voices this device already has.
+              </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -287,7 +310,14 @@ export function AccessibilitySheet() {
                       {isActive && <span className="text-xs text-[var(--plum-700)] font-semibold">Active</span>}
                     </div>
                     <div className="text-xs opacity-80 mt-1">{lang.nativeLabel}</div>
-                    <div className="text-xs text-[var(--fg-muted)] mt-1">{lang.region}</div>
+                    <div data-demo={`coverage-${lang.id}`} className="text-xs text-[var(--fg-muted)] mt-1 [text-wrap:pretty]">
+                      {languageCoverageNote(lang.id, TOTAL_QUESTION_COUNT)}
+                    </div>
+                    {isActive && languageVoiceNote(lang.id, voices) && (
+                      <div className="text-xs text-[var(--plum-900)] font-semibold mt-1 [text-wrap:pretty]">
+                        {languageVoiceNote(lang.id, voices)}
+                      </div>
+                    )}
                   </button>
                 );
               })}

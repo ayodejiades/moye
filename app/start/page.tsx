@@ -7,6 +7,7 @@ import { LEVEL_SEQUENCE } from "@/lib/moye-store";
 import { levelsToUnlock, type PlacementResult } from "@/lib/placement";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMoyeStore } from "@/lib/moye-store";
 import { MoyinMascot } from "@/components/moyin-mascot";
@@ -44,12 +45,13 @@ const THEMES = [
 
 export default function StartPage() {
   const router = useRouter();
-  const { state, signInProfile, createProfile, signInWithCredentials, saveState } = useMoyeStore();
+  const { state, signInProfile, createProfile, saveState } = useMoyeStore();
 
-  const [authMode, setAuthMode] = useState<"signup" | "signin">(() => {
+  // "signin" is the older link to the same screen; both open the saved profiles list.
+  const [authMode, setAuthMode] = useState<"signup" | "profiles">(() => {
     if (typeof window !== "undefined") {
-      const params = new URLSearchParams(window.location.search);
-      if (params.get("mode") === "signin") return "signin";
+      const mode = new URLSearchParams(window.location.search).get("mode");
+      if (mode === "profiles" || mode === "signin") return "profiles";
     }
     return "signup";
   });
@@ -58,10 +60,9 @@ export default function StartPage() {
   const [selectedLens, setSelectedLens] = useState("ng-ube");
   const [selectedTheme, setSelectedTheme] = useState("dinosaurs");
 
-  const [selectedProfileId, setSelectedProfileId] = useState("profile-ayodeji");
-  const [loginIdentifier, setLoginIdentifier] = useState("");
-  const [loginPasscode, setLoginPasscode] = useState("");
-  const [loginRole, setLoginRole] = useState<"learner" | "teacher">("learner");
+  const [selectedProfileId, setSelectedProfileId] = useState(
+    () => state.profiles.find((p) => p.id === state.currentProfileId)?.id ?? state.profiles[0]?.id ?? "",
+  );
   const [placement, setPlacement] = useState<PlacementResult | null>(null);
 
   /** Skipping placement is a first class choice, not a failure: start at level one. */
@@ -85,20 +86,12 @@ export default function StartPage() {
   };
 
   const handleContinueSavedProfile = () => {
-    signInProfile(selectedProfileId);
+    if (!selectedProfile) return;
+    signInProfile(selectedProfile.id);
     router.push("/learn");
   };
 
-  const handleCredentialsSignIn = (e: React.FormEvent) => {
-    e.preventDefault();
-    const identifier = loginIdentifier.trim() || (loginRole === "teacher" ? "Teacher Mode" : "Anjola");
-    signInWithCredentials(identifier, loginRole);
-    if (loginRole === "teacher") {
-      router.push("/grownups");
-    } else {
-      router.push("/learn");
-    }
-  };
+  const selectedProfile = state.profiles.find((p) => p.id === selectedProfileId);
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-[var(--paper)] text-[var(--plum-900)] px-6 py-12">
@@ -109,18 +102,18 @@ export default function StartPage() {
         
         {/* Mascot & Heading */}
         <div className="flex flex-col items-center text-center">
-          <MoyinMascot pose={authMode === "signin" ? "cheer" : "smile"} size={130} />
+          <MoyinMascot pose={authMode === "profiles" ? "cheer" : "smile"} size={130} />
           <h1 className="text-2xl sm:text-3xl font-bold mt-3 [text-wrap:balance]">
-            {authMode === "signin" ? "Welcome back to Moye" : "Welcome to Moye"}
+            {authMode === "profiles" ? "Welcome back to Moye" : "Welcome to Moye"}
           </h1>
           <p className="text-sm text-[var(--fg-muted)] mt-1 [text-wrap:pretty]">
-            {authMode === "signin"
-              ? "Choose your learner profile or sign in with your credentials."
+            {authMode === "profiles"
+              ? "Pick up where you left off on this device."
               : "Set up calm learning that meets you right where you are."}
           </p>
         </div>
 
-        {/* Tab Switcher: Sign Up vs Sign In */}
+        {/* Tab Switcher: new profile or one already saved on this device */}
         <div className="grid grid-cols-2 p-1 bg-[var(--paper)] border border-[var(--border)] rounded-xl gap-1">
           <button
             type="button"
@@ -135,14 +128,14 @@ export default function StartPage() {
           </button>
           <button
             type="button"
-            onClick={() => setAuthMode("signin")}
+            onClick={() => setAuthMode("profiles")}
             className={`py-2 px-3 text-sm font-semibold rounded-lg transition-all ${
-              authMode === "signin"
+              authMode === "profiles"
                 ? "bg-white text-[var(--plum-900)] border border-[var(--border)] shadow-xs"
                 : "text-[var(--fg-muted)] hover:text-[var(--plum-900)]"
             }`}
           >
-            Sign In
+            Saved Profiles
           </button>
         </div>
 
@@ -277,23 +270,24 @@ export default function StartPage() {
               <span className="text-[var(--fg-muted)]">Already have a profile?</span>
               <button
                 type="button"
-                onClick={() => setAuthMode("signin")}
+                onClick={() => setAuthMode("profiles")}
                 className="font-bold text-[var(--plum-700)] hover:text-[var(--plum-900)] underline decoration-[var(--plum-300)] underline-offset-4 cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-[var(--plum-700)] rounded-xs"
               >
-                Sign In
+                Saved Profiles
               </button>
             </div>
           </div>
         )}
 
-        {/* ==================== SIGN IN FLOW ==================== */}
-        {authMode === "signin" && (
+        {/* ==================== SAVED PROFILES ==================== */}
+        {/* There are no accounts and no passwords. Profiles live in this browser, so this is a
+            switcher, and it says so rather than asking for credentials it would never check. */}
+        {authMode === "profiles" && (
           <div className="space-y-6">
-            
-            {/* Quick Profile Switcher for Learners */}
+            {state.profiles.length > 0 ? (
             <div>
               <label className="block text-sm font-bold mb-2">
-                Choose a saved learner profile:
+                Choose a profile saved on this device:
               </label>
               <div className="space-y-2">
                 {state.profiles.map((p) => {
@@ -341,84 +335,43 @@ export default function StartPage() {
               <button
                 type="button"
                 onClick={handleContinueSavedProfile}
+                disabled={!selectedProfile}
                 className="btn-3d btn-3d-plum w-full text-base font-semibold py-2 px-3 mt-3 flex items-center justify-center"
               >
-                Continue as {state.profiles.find((p) => p.id === selectedProfileId)?.name || "Anjola"}
+                {selectedProfile ? `Continue as ${selectedProfile.name}` : "Choose a profile"}
               </button>
             </div>
+            ) : (
+              <div className="p-4 rounded-xl border-2 border-[var(--border)] bg-[var(--paper)] text-sm text-[var(--plum-900)] [text-wrap:pretty]">
+                No profiles are saved on this device yet. Create one to start learning.
+              </div>
+            )}
 
-            {/* Divider */}
-            <div className="relative flex py-1 items-center">
-              <div className="flex-grow border-t border-[var(--border)]"></div>
-              <span className="shrink mx-3 text-xs font-bold text-[var(--fg-muted)]">
-                or sign in with details
-              </span>
-              <div className="flex-grow border-t border-[var(--border)]"></div>
+            <div
+              data-demo="profiles-note"
+              className="p-4 rounded-xl border border-[var(--border)] bg-[var(--plum-100)] text-sm text-[var(--plum-900)] space-y-2 [text-wrap:pretty]"
+            >
+              <p className="font-bold">Profiles stay in this browser</p>
+              <p>
+                Moye has no accounts and no passwords. Anyone using this device can open these
+                profiles, and they do not move to another device.
+              </p>
             </div>
 
-            {/* Credentials / Guardian Sign In Form */}
-            <form onSubmit={handleCredentialsSignIn} className="space-y-4">
-              <div className="grid grid-cols-2 p-1 bg-[var(--paper)] border border-[var(--border)] rounded-xl gap-1">
-                <button
-                  type="button"
-                  onClick={() => setLoginRole("learner")}
-                  className={`py-2 px-3 text-xs font-semibold rounded-lg transition-all ${
-                    loginRole === "learner"
-                      ? "bg-white text-[var(--plum-900)] border border-[var(--border)] shadow-xs"
-                      : "text-[var(--fg-muted)] hover:text-[var(--plum-900)]"
-                  }`}
-                >
-                  Learner
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setLoginRole("teacher")}
-                  className={`py-2 px-3 text-xs font-semibold rounded-lg transition-all ${
-                    loginRole === "teacher"
-                      ? "bg-white text-[var(--plum-900)] border border-[var(--border)] shadow-xs"
-                      : "text-[var(--fg-muted)] hover:text-[var(--plum-900)]"
-                  }`}
-                >
-                  Parent or Teacher
-                </button>
-              </div>
-
+            <div className="p-4 rounded-xl border-2 border-[var(--border)] bg-white space-y-3">
               <div>
-                <label htmlFor="login-id" className="block text-xs font-bold mb-1">
-                  {loginRole === "teacher" ? "Email address" : "Learner name"}
-                </label>
-                <input
-                  id="login-id"
-                  type={loginRole === "teacher" ? "email" : "text"}
-                  value={loginIdentifier}
-                  onChange={(e) => setLoginIdentifier(e.target.value)}
-                  placeholder={loginRole === "teacher" ? "teacher@school.org" : "Anjola"}
-                  className="w-full rounded-xl border-2 border-[var(--border)] px-4 py-2 text-sm font-semibold outline-none focus:border-[var(--plum-700)] bg-[var(--paper)] text-[var(--plum-900)]"
-                />
+                <p className="text-sm font-bold text-[var(--plum-900)]">Parent or teacher?</p>
+                <p className="text-sm text-[var(--fg-muted)] [text-wrap:pretty]">
+                  The weekly report and class list open straight away, with no sign in.
+                </p>
               </div>
-
-              <div>
-                <label htmlFor="login-pass" className="block text-xs font-bold mb-1 flex items-center justify-between">
-                  <span>Secret pass code</span>
-                  <span className="text-[10px] font-normal text-[var(--fg-muted)]">optional for learners</span>
-                </label>
-                <input
-                  id="login-pass"
-                  type="password"
-                  value={loginPasscode}
-                  onChange={(e) => setLoginPasscode(e.target.value)}
-                  placeholder="Enter secret code"
-                  className="w-full rounded-xl border-2 border-[var(--border)] px-4 py-2 text-sm font-semibold outline-none focus:border-[var(--plum-700)] bg-[var(--paper)] text-[var(--plum-900)]"
-                />
-              </div>
-
-              <button
-                type="submit"
-                className="btn-3d btn-3d-plum w-full text-base font-semibold py-2 px-3 flex items-center justify-center"
+              <Link
+                href="/grownups"
+                className="btn-3d btn-3d-card w-full text-base font-semibold py-2 px-3 flex items-center justify-center"
               >
-                Sign In to Moye
-              </button>
-            </form>
+                Open the grown ups report
+              </Link>
+            </div>
 
             <div className="pt-4 border-t border-[var(--border)] flex items-center justify-center gap-1.5 text-xs sm:text-sm">
               <span className="text-[var(--fg-muted)]">New to Moye?</span>
