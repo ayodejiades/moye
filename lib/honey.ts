@@ -105,6 +105,20 @@ function validCap(value: number): number {
   return Number.isFinite(value) && value >= 1 ? Math.floor(value) : DEFAULT_HONEY_CONFIG.dailyCap;
 }
 
+/** Honey earned on one calendar day. The daily cap counts this, never the jar, which keeps everything. */
+export interface HoneyDay {
+  day: string; // YYYY-MM-DD, local
+  amount: number;
+}
+
+export function localDay(now: Date = new Date()): string {
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+}
+
+export function earnedToday(record: HoneyDay | null | undefined, today: string): number {
+  return record?.day === today ? record.amount : 0;
+}
+
 export interface HiveCosmetic {
   id: string;
   name: string;

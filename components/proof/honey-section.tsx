@@ -15,12 +15,12 @@ export function HoneySection() {
     <ProofSection
       demo="proof-honey-tab"
       title="The honey jar"
-      body={`Lessons stop adding honey when the jar holds ${FULL}. Honey is never taken away for stopping.`}
+      body={`Lessons add up to ${FULL} honey a day. Saved honey has no limit and is never taken away for stopping.`}
       source="lib/honey.ts"
     >
       <div className="flex flex-col gap-4 rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-5">
         <p role="status" className="text-2xl font-bold">
-          {jar.amount} of {FULL}. {full ? "Done for today." : `Last drop: ${jar.last}.`}
+          {jar.amount} of {FULL} today. {full ? "Done for today." : `Last drop: ${jar.last}.`}
         </p>
         <div aria-hidden="true" className="h-4 overflow-hidden rounded-md bg-[var(--plum-100)]">
           <div className="h-full origin-left bg-[var(--honey-500)] transition-transform duration-200" style={{ transform: `scaleX(${jar.amount / FULL})` }} />

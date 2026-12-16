@@ -36,7 +36,7 @@ export function runProofChecks(): ProofCheck[] {
     },
     {
       id: "honey",
-      label: `A reward never takes the jar past ${DEFAULT_HONEY_CONFIG.dailyCap}.`,
+      label: `Rewards never take one day past ${DEFAULT_HONEY_CONFIG.dailyCap} honey.`,
       passed: balances.every((total) =>
         seeds.every((seed) => computeHoneyReward(total, seed).newDailyTotal <= DEFAULT_HONEY_CONFIG.dailyCap),
       ),

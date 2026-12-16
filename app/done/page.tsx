@@ -6,7 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { ChildMoyin } from "@/components/child-moyin";
 import { ComfortButton } from "@/components/comfort-button";
 import { DoneJar } from "@/components/done-jar";
-import { DEFAULT_HONEY_CONFIG } from "@/lib/honey";
+import { DEFAULT_HONEY_CONFIG, earnedToday, localDay } from "@/lib/honey";
 import { SKILL_NODES } from "@/lib/levels";
 import { useMoyeStore } from "@/lib/moye-store";
 
@@ -30,7 +30,7 @@ function DoneContent() {
               <ChildMoyin pose="sleepy" size={256} />
             </span>
           ) : (
-            <DoneJar level={Math.min(1, state.honeyBalance / DEFAULT_HONEY_CONFIG.dailyCap)} />
+            <DoneJar level={Math.min(1, earnedToday(state.honeyToday, localDay()) / DEFAULT_HONEY_CONFIG.dailyCap)} />
           )}
         </div>
 

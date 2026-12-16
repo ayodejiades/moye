@@ -9,7 +9,7 @@ globalThis.localStorage = {
 };
 globalThis.window = { dispatchEvent() {}, addEventListener() {}, removeEventListener() {} };
 
-const { getMoyeState, saveMoyeState, switchProfilePatch } = await import("../lib/moye-store.ts");
+const { earnHoney, getMoyeState, saveMoyeState, switchProfilePatch } = await import("../lib/moye-store.ts");
 
 function signIn(id) {
   const current = getMoyeState();
@@ -40,4 +40,20 @@ test("each profile keeps its own honey and progress", () => {
   now = getMoyeState();
   assert.equal(now.honeyBalance, 20);
   assert.deepEqual(now.completedLevels, ["r1"]);
+});
+
+test("the daily cap counts today's honey, not the jar, and each child has their own", () => {
+  saveMoyeState({ honeyBalance: 200, honeyToday: null });
+  const first = earnHoney(1, "2026-12-16");
+  assert.ok(first.amount > 0, "a full jar still earns");
+
+  for (let seed = 2; seed < 40; seed++) earnHoney(seed, "2026-12-16");
+  assert.equal(getMoyeState().honeyBalance, 250);
+  assert.equal(earnHoney(99, "2026-12-16").amount, 0);
+  assert.ok(earnHoney(99, "2026-12-17").amount > 0, "a new day earns again");
+
+  saveMoyeState({ honeyToday: { day: "2026-12-16", amount: 50 } });
+  const older = { id: "p3", name: "Third", role: "learner", curriculum: "ng-ube", theme: "space", honeyBalance: 0, streakDays: 0, progress: { completedLevels: [] } };
+  const patch = switchProfilePatch(getMoyeState(), older);
+  assert.equal(patch.honeyToday, null);
 });

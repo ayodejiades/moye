@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useSyncExternalStore } from "react";
+import { computeHoneyReward, earnedToday, localDay, type HoneyDay, type HoneyRewardResult } from "./honey";
 
 export interface AttemptLog {
   id: string;
@@ -37,6 +38,7 @@ export interface ProfileProgress {
   ownedCosmetics: string[];
   skillMastery: Record<string, { pKnown: number; tier: number }>;
   attemptLogs: AttemptLog[];
+  honeyToday: HoneyDay | null;
 }
 
 export interface MoyeAppState {
@@ -60,6 +62,7 @@ export interface MoyeAppState {
   ownedCosmetics: string[];
   skillMastery: Record<string, { pKnown: number; tier: number }>;
   attemptLogs: AttemptLog[];
+  honeyToday: HoneyDay | null;
 }
 
 export const LEVEL_SEQUENCE = ["s1", "s2", "s3", "s4"];
@@ -104,6 +107,7 @@ const DEFAULT_STATE: MoyeAppState = {
     "addition-foundations": { pKnown: 0.5, tier: 2 },
   },
   attemptLogs: [],
+  honeyToday: null,
 };
 
 const PROGRESS_KEYS: (keyof ProfileProgress)[] = [
@@ -118,6 +122,7 @@ const PROGRESS_KEYS: (keyof ProfileProgress)[] = [
   "ownedCosmetics",
   "skillMastery",
   "attemptLogs",
+  "honeyToday",
 ];
 
 /** A new child starts from the beginning, not from whoever used the device before. */
@@ -133,6 +138,7 @@ const FRESH_PROGRESS: ProfileProgress = {
   ownedCosmetics: [],
   skillMastery: { "addition-foundations": { pKnown: 0.5, tier: 2 } },
   attemptLogs: [],
+  honeyToday: null,
 };
 
 function progressOf(state: MoyeAppState): ProfileProgress {
@@ -163,7 +169,9 @@ export function switchProfilePatch(current: MoyeAppState, target: UserProfile): 
     selectedTheme: target.theme,
     honeyBalance: target.honeyBalance,
     streakDays: target.streakDays,
-    ...(saved ?? FRESH_PROGRESS),
+    // Over a fresh start, so a key missing from an older save never leaks from the child being left.
+    ...FRESH_PROGRESS,
+    ...saved,
   };
 }
 
@@ -222,6 +230,17 @@ export function getMoyeState(): MoyeAppState {
   }
 }
 
+/** Adds a lesson reward to the jar. Only what was earned today counts toward the daily cap. */
+export function earnHoney(seed: number, today: string = localDay()): HoneyRewardResult {
+  const current = getMoyeState();
+  const reward = computeHoneyReward(earnedToday(current.honeyToday, today), seed);
+  saveMoyeState({
+    honeyBalance: current.honeyBalance + reward.amount,
+    honeyToday: { day: today, amount: reward.newDailyTotal },
+  });
+  return reward;
+}
+
 export function saveMoyeState(state: Partial<MoyeAppState>): MoyeAppState {
   const current = getMoyeState();
   const updated: MoyeAppState = { ...current, ...state };
@@ -271,11 +290,6 @@ export function useMoyeStore() {
     () => true,
     () => false
   );
-
-  const addHoney = useCallback((amount: number) => {
-    const current = getMoyeState();
-    saveMoyeState({ honeyBalance: current.honeyBalance + amount });
-  }, []);
 
   const spendHoney = useCallback((amount: number): boolean => {
     const current = getMoyeState();
@@ -404,7 +418,7 @@ export function useMoyeStore() {
   return {
     state,
     mounted,
-    addHoney,
+    earnHoney,
     spendHoney,
     logAttempt,
     updateSkillMastery,

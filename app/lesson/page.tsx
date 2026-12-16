@@ -13,7 +13,6 @@ import { WorkedExamplePanel } from "@/components/worked-example";
 import { useAccessibility } from "@/lib/accessibility-context";
 import { playChime } from "@/lib/audio";
 import { LOCALE_BY_LENS } from "@/lib/content.generated";
-import { computeHoneyReward } from "@/lib/honey";
 import { getQuestionsForLevel, SKILL_TITLES, TOTAL_QUESTION_COUNT } from "@/lib/lesson-bank";
 import { SKILL_NODES } from "@/lib/levels";
 import { firstRun, isLastInRun, nextRun, type Run, type RunEvent } from "@/lib/lesson-run";
@@ -41,7 +40,7 @@ function LessonPlayerContent() {
   const router = useRouter();
   const levelId = useSearchParams().get("level") || "s1";
   const { panelOpen, setPanelOpen, readingRuler, setReadingRuler, soundEnabled, narrationLanguage } = useAccessibility();
-  const { state, addHoney, logAttempt, updateSkillMastery, completeLevelAndUnlockNext } = useMoyeStore();
+  const { state, earnHoney, logAttempt, updateSkillMastery, completeLevelAndUnlockNext } = useMoyeStore();
   const { speech, toggle: toggleSpeech, stop: stopSpeech } = useReadAloud();
 
   // The voices this device has, so the language note can say what the child will hear.
@@ -120,14 +119,13 @@ function LessonPlayerContent() {
         playChime("retry", soundEnabled);
         return;
       }
-      const reward = computeHoneyReward(state.honeyBalance, Date.now());
-      addHoney(reward.amount);
+      const reward = earnHoney(Date.now());
       sendTurn({ type: "solved", optionId, reward });
       if (isLast) completeLevelAndUnlockNext(levelId);
       playChime(isLast ? "complete" : "correct", soundEnabled);
     },
     [turn.phase, paused, rendered.options, soundEnabled, mastery, logAttempt, question, updateSkillMastery,
-      state.honeyBalance, addHoney, isLast, completeLevelAndUnlockNext, levelId],
+      earnHoney, isLast, completeLevelAndUnlockNext, levelId],
   );
 
   // Every answer is already written to the store, so leaving has nothing to save.
