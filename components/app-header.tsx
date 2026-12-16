@@ -15,7 +15,7 @@ export function AppHeader({
   children?: ReactNode;
 }) {
   return (
-    <header className="sticky top-0 z-40 bg-[var(--paper)] border-b border-[var(--border)]">
+    <header className="bg-[var(--paper)] border-b border-[var(--border)]">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
         <Link href={home} data-demo={homeDemo} className="flex items-center gap-2 min-h-11 shrink-0">
           <Image src="/moyin/face.webp" alt="" width={44} height={44} unoptimized loading="eager" />
