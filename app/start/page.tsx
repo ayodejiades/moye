@@ -1,391 +1,223 @@
 "use client";
 
+import { Suspense, useCallback, useEffect, useReducer, useRef } from "react";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import { ComfortButton } from "@/components/comfort-button";
 import { PlacementQuiz, PlacementSummary } from "@/components/placement-quiz";
-import { CONTENT_LENSES, CONTENT_LOCALES, LOCALE_BY_LENS } from "@/lib/content.generated";
-import { LEVEL_SEQUENCE } from "@/lib/moye-store";
+import { MoyinStill } from "@/components/landing/moyin-still";
+import { CONTENT_LENSES } from "@/lib/content.generated";
+import { LEVEL_SEQUENCE, useMoyeStore } from "@/lib/moye-store";
 import { levelsToUnlock, type PlacementResult } from "@/lib/placement";
-
-import { useState } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useMoyeStore } from "@/lib/moye-store";
-import { MoyinMascot } from "@/components/moyin-mascot";
+import { firstStart, nextStart, type Draft } from "@/lib/start-flow";
 import {
-  DinosaurIcon,
-  FootballIcon,
-  RocketIcon,
-  CheckIcon,
   AdaAvatar,
   ChidiAvatar,
+  DinosaurIcon,
+  FootballIcon,
   HoneyDropIcon,
-  SparkIcon,
+  RocketIcon,
 } from "@/components/ui/svg-icons";
-
-/**
- * The curriculum lenses come from content/lenses/lenses.json via lib/content-data.ts, so
- * the onboarding list, the lesson player and the committed content cannot disagree.
- */
-const CURRICULA = CONTENT_LENSES.map((lens) => {
-  const locale = CONTENT_LOCALES.find((l) => l.id === LOCALE_BY_LENS[lens.id]);
-  return {
-    id: lens.id,
-    name: lens.name,
-    region: lens.region,
-    country: locale?.country ?? lens.region,
-    currency: locale?.currencySymbol ?? "",
-  };
-});
 
 const THEMES = [
   { id: "dinosaurs", name: "Dinosaurs", Icon: DinosaurIcon },
   { id: "football", name: "Football", Icon: FootballIcon },
-  { id: "space", name: "Space Journey", Icon: RocketIcon },
+  { id: "space", name: "Space", Icon: RocketIcon },
 ];
 
-export default function StartPage() {
+const textLink = "inline-flex min-h-11 items-center text-base font-semibold text-[var(--plum-700)] hover:underline";
+
+function StartJourney() {
   const router = useRouter();
+  const mode = useSearchParams().get("mode");
   const { state, signInProfile, createProfile, saveState } = useMoyeStore();
+  const [start, send] = useReducer(nextStart, mode, firstStart);
 
-  // "signin" is the older link to the same screen; both open the saved profiles list.
-  const [authMode, setAuthMode] = useState<"signup" | "profiles">(() => {
-    if (typeof window !== "undefined") {
-      const mode = new URLSearchParams(window.location.search).get("mode");
-      if (mode === "profiles" || mode === "signin") return "profiles";
-    }
-    return "signup";
-  });
-  const [step, setStep] = useState<"details" | "theme" | "placement" | "placement-result">("details");
-  const [name, setName] = useState("Anjola");
-  const [selectedLens, setSelectedLens] = useState("ng-ube");
-  const [selectedTheme, setSelectedTheme] = useState("dinosaurs");
-
-  const [selectedProfileId, setSelectedProfileId] = useState(
-    () => state.profiles.find((p) => p.id === state.currentProfileId)?.id ?? state.profiles[0]?.id ?? "",
-  );
-  const [placement, setPlacement] = useState<PlacementResult | null>(null);
+  // Each new screen puts the reader and the keyboard at its question.
+  const boxRef = useRef<HTMLElement>(null);
+  const shown = useRef(start.at);
+  useEffect(() => {
+    if (shown.current === start.at) return;
+    shown.current = start.at;
+    boxRef.current?.querySelector("h1")?.focus();
+  }, [start.at]);
 
   /** Skipping placement is a first class choice, not a failure: start at level one. */
-  const handleStartLearning = (startingLevelId = "s1") => {
-    createProfile({
-      name,
-      curriculum: selectedLens,
-      theme: selectedTheme,
-      role: "learner",
-    });
-    saveState({
-      unlockedLevels: levelsToUnlock(startingLevelId, LEVEL_SEQUENCE),
-      currentLevelId: startingLevelId,
-    });
+  const begin = (draft: Draft, startingLevelId = "s1") => {
+    createProfile({ ...draft, role: "learner" });
+    saveState({ unlockedLevels: levelsToUnlock(startingLevelId, LEVEL_SEQUENCE), currentLevelId: startingLevelId });
     router.push(`/lesson?level=${startingLevelId}`);
   };
 
-  const handleSavedProfileSignIn = (profileId: string) => {
-    setSelectedProfileId(profileId);
-    signInProfile(profileId);
-  };
-
-  const handleContinueSavedProfile = () => {
-    if (!selectedProfile) return;
-    signInProfile(selectedProfile.id);
-    router.push("/learn");
-  };
-
-  const selectedProfile = state.profiles.find((p) => p.id === selectedProfileId);
+  const scored = useCallback((placement: PlacementResult) => send({ type: "scored", placement }), []);
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-[var(--paper)] text-[var(--plum-900)] px-6 py-12">
-      <div className="w-full max-w-lg flex justify-end mb-4">
-        <ComfortButton />
+    <div className="flex min-h-screen flex-col items-center bg-[var(--paper)] px-4 pb-16 text-[var(--plum-900)]">
+      <div className="flex h-16 w-full max-w-lg items-center justify-between">
+        {start.at === "theme" || start.at === "quiz" || start.at === "result" ? (
+          <button type="button" onClick={() => send({ type: "back" })} className={textLink}>
+            Back
+          </button>
+        ) : (
+          <Link href="/" className={textLink}>
+            Home
+          </Link>
+        )}
+        <ComfortButton quiet />
       </div>
-      <div className="w-full max-w-lg bg-white rounded-3xl p-6 sm:p-8 border-2 border-[var(--border)] shadow-sm space-y-6">
-        
-        {/* Mascot & Heading */}
-        <div className="flex flex-col items-center text-center">
-          <MoyinMascot pose={authMode === "profiles" ? "cheer" : "smile"} size={130} />
-          <h1 className="text-2xl sm:text-3xl font-bold mt-3 [text-wrap:balance]">
-            {authMode === "profiles" ? "Welcome back to Moye" : "Welcome to Moye"}
-          </h1>
-          <p className="text-sm text-[var(--fg-muted)] mt-1 [text-wrap:pretty]">
-            {authMode === "profiles"
-              ? "Pick up where you left off on this device."
-              : "Set up calm learning that meets you right where you are."}
-          </p>
-        </div>
 
-        {/* Tab Switcher: new profile or one already saved on this device */}
-        <div className="grid grid-cols-2 p-1 bg-[var(--paper)] border border-[var(--border)] rounded-xl gap-1">
-          <button
-            type="button"
-            onClick={() => setAuthMode("signup")}
-            className={`py-2 px-3 text-sm font-semibold rounded-lg transition-all ${
-              authMode === "signup"
-                ? "bg-white text-[var(--plum-900)] border border-[var(--border)] shadow-xs"
-                : "text-[var(--fg-muted)] hover:text-[var(--plum-900)]"
-            }`}
-          >
-            Create Profile
-          </button>
-          <button
-            type="button"
-            onClick={() => setAuthMode("profiles")}
-            className={`py-2 px-3 text-sm font-semibold rounded-lg transition-all ${
-              authMode === "profiles"
-                ? "bg-white text-[var(--plum-900)] border border-[var(--border)] shadow-xs"
-                : "text-[var(--fg-muted)] hover:text-[var(--plum-900)]"
-            }`}
-          >
-            Saved Profiles
-          </button>
-        </div>
-
-        {/* ==================== SIGN UP FLOW ==================== */}
-        {authMode === "signup" && (
-          <div className="space-y-6">
-            {step === "details" && (
-              <div className="space-y-6">
-                <div>
-                  <label htmlFor="child-name" className="block text-sm font-bold mb-2">
-                    What is your name?
-                  </label>
-                  <input
-                    id="child-name"
-                    type="text"
-                    data-demo="name"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder="Enter your name"
-                    className="w-full rounded-xl border-2 border-[var(--border)] px-4 py-3 text-base font-bold outline-none focus:border-[var(--plum-700)] bg-[var(--paper)] text-[var(--plum-900)]"
-                  />
-                </div>
-
-                <div data-demo="country">
-                  <label className="block text-sm font-bold mb-2">
-                    Where do you learn?
-                  </label>
-                  <div className="space-y-2">
-                    {CURRICULA.map((cur) => (
-                      <button
-                        key={cur.id}
-                        type="button"
-                        data-demo={`lens-${cur.id}`}
-                        onClick={() => {
-                          setSelectedLens(cur.id);
-                          setStep("theme");
-                        }}
-                        className={`w-full text-left p-3 rounded-xl font-bold text-sm border-2 transition-all flex items-center justify-between ${
-                          selectedLens === cur.id
-                            ? "border-[var(--plum-700)] bg-[var(--plum-100)] text-[var(--plum-900)] shadow-xs"
-                            : "border-[var(--border)] bg-white text-[var(--fg-muted)] hover:bg-[var(--paper)]"
-                        }`}
-                      >
-                        <div>
-                          <div className="font-bold">{cur.name}</div>
-                          <div className="text-xs font-normal opacity-80">{cur.region}</div>
-                        </div>
-                        {selectedLens === cur.id && <CheckIcon size={18} className="text-[var(--plum-700)]" />}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => setStep("theme")}
-                  className="btn-3d btn-3d-plum w-full text-base font-semibold py-2 px-3 flex items-center justify-center"
-                >
-                  Continue to Story Theme
-                </button>
-              </div>
-            )}
-
-            {/* Six questions to find a real starting point, skippable (features.md A2) */}
-            {step === "placement" && (
-              <PlacementQuiz
-                themeId={selectedTheme}
-                onSkip={() => handleStartLearning()}
-                onFinish={(result) => {
-                  setPlacement(result);
-                  setStep("placement-result");
-                }}
+      <main ref={boxRef} className="flex w-full max-w-lg flex-col items-center gap-6">
+        {start.at === "name" && (
+          <>
+            <MoyinStill pose="smile" eager className="h-32 w-24" />
+            <h1 tabIndex={-1} className="text-center text-3xl font-bold outline-none">
+              <label htmlFor="child-name">What is your name?</label>
+            </h1>
+            <form
+              className="flex w-full flex-col gap-3 sm:flex-row"
+              onSubmit={(e) => {
+                e.preventDefault();
+                send({ type: "next" });
+              }}
+            >
+              <input
+                id="child-name"
+                type="text"
+                data-demo="name"
+                autoComplete="off"
+                maxLength={30}
+                value={start.draft.name}
+                onChange={(e) => send({ type: "typed", name: e.target.value })}
+                className="min-h-14 w-full min-w-0 flex-1 rounded-2xl border-2 border-[var(--border)] bg-white px-4 text-lg font-bold outline-none focus:border-[var(--plum-700)]"
               />
-            )}
-
-            {step === "placement-result" && placement && (
-              <PlacementSummary
-                result={placement}
-                onContinue={() => handleStartLearning(placement.startingLevelId)}
-              />
-            )}
-
-            {step === "theme" && (
-              <div className="space-y-6">
-                <div>
-                  <label className="block text-sm font-bold mb-2">
-                    Pick your favourite story theme:
-                  </label>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    {THEMES.map((th) => (
-                      <button
-                        key={th.id}
-                        type="button"
-                        data-demo={`theme-${th.id}`}
-                        onClick={() => {
-                          setSelectedTheme(th.id);
-                          setStep("placement");
-                        }}
-                        className={`p-4 rounded-xl border-2 font-bold flex flex-col items-center gap-2 transition-all ${
-                          selectedTheme === th.id
-                            ? "border-[var(--plum-700)] bg-[var(--plum-100)] text-[var(--plum-900)] shadow-xs"
-                            : "border-[var(--border)] bg-white text-[var(--fg-muted)] hover:bg-[var(--paper)]"
-                        }`}
-                      >
-                        <th.Icon size={38} />
-                        <span className="text-sm">{th.name}</span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="flex gap-3">
-                  <button
-                    type="button"
-                    onClick={() => setStep("details")}
-                    className="w-1/3 py-2 px-3 text-sm font-semibold rounded-xl border-2 border-[var(--border)] text-[var(--plum-900)] bg-white hover:bg-[var(--paper)]"
-                  >
-                    Back
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleStartLearning()}
-                    className="btn-3d btn-3d-plum flex-1 text-base font-semibold py-2 px-3 flex items-center justify-center"
-                  >
-                    Start Learning
-                  </button>
-                </div>
-              </div>
-            )}
-
-            <div className="pt-4 border-t border-[var(--border)] flex items-center justify-center gap-1.5 text-xs sm:text-sm">
-              <span className="text-[var(--fg-muted)]">Already have a profile?</span>
-              <button
-                type="button"
-                onClick={() => setAuthMode("profiles")}
-                className="font-bold text-[var(--plum-700)] hover:text-[var(--plum-900)] underline decoration-[var(--plum-300)] underline-offset-4 cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-[var(--plum-700)] rounded-xs"
-              >
-                Saved Profiles
+              <button type="submit" className="btn-3d btn-3d-plum text-base sm:w-32">
+                Next
               </button>
+            </form>
+
+            <div data-demo="country" className="w-full">
+              <h2 className="mb-3 text-center text-2xl font-bold">Where do you learn?</h2>
+              <div className="grid gap-3 sm:grid-cols-2">
+                {CONTENT_LENSES.map((lens) => (
+                  <button
+                    key={lens.id}
+                    type="button"
+                    data-demo={`lens-${lens.id}`}
+                    onClick={() => send({ type: "place", curriculum: lens.id })}
+                    className={`btn-3d btn-3d-card flex-col text-base ${start.draft.curriculum === lens.id ? "selected" : ""}`}
+                    aria-pressed={start.draft.curriculum === lens.id}
+                  >
+                    <span>{lens.region}</span>
+                    <span className="text-base font-normal text-[var(--fg-muted)]">{lens.name}</span>
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
+
+            <button type="button" onClick={() => send({ type: "have-profile" })} className={textLink}>
+              I have a profile here
+            </button>
+          </>
         )}
 
-        {/* ==================== SAVED PROFILES ==================== */}
+        {start.at === "theme" && (
+          <>
+            <MoyinStill pose="smile" eager className="h-32 w-24" />
+            <h1 tabIndex={-1} className="text-center text-3xl font-bold outline-none">
+              What do you like?
+            </h1>
+            <div className="grid w-full gap-4 sm:grid-cols-3">
+              {THEMES.map((theme) => (
+                <button
+                  key={theme.id}
+                  type="button"
+                  data-demo={`theme-${theme.id}`}
+                  onClick={() => send({ type: "theme", theme: theme.id })}
+                  className="btn-3d btn-3d-card min-h-[120px] flex-col gap-2 text-lg"
+                >
+                  <theme.Icon size={64} />
+                  <span>{theme.name}</span>
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+
+        {/* Six questions to find a real starting point, skippable (features.md A2) */}
+        {start.at === "quiz" && (
+          <PlacementQuiz themeId={start.draft.theme} onSkip={() => begin(start.draft)} onFinish={scored} />
+        )}
+
+        {start.at === "result" && (
+          <PlacementSummary result={start.placement} onContinue={() => begin(start.draft, start.placement.startingLevelId)} />
+        )}
+
         {/* There are no accounts and no passwords. Profiles live in this browser, so this is a
             switcher, and it says so rather than asking for credentials it would never check. */}
-        {authMode === "profiles" && (
-          <div className="space-y-6">
+        {start.at === "profiles" && (
+          <>
+            <MoyinStill pose="cheer" eager className="h-32 w-24" />
+            <h1 tabIndex={-1} className="text-center text-3xl font-bold outline-none">
+              Who is learning?
+            </h1>
             {state.profiles.length > 0 ? (
-            <div>
-              <label className="block text-sm font-bold mb-2">
-                Choose a profile saved on this device:
-              </label>
-              <div className="space-y-2">
-                {state.profiles.map((p) => {
-                  const isSelected = selectedProfileId === p.id;
-                  const isAnjola = p.name.toLowerCase().includes("anjola") || p.name.toLowerCase().includes("ada");
+              <div className="flex w-full flex-col gap-3">
+                {state.profiles.map((profile, i) => {
+                  const Avatar = i % 2 === 0 ? AdaAvatar : ChidiAvatar;
                   return (
                     <button
-                      key={p.id}
+                      key={profile.id}
                       type="button"
-                      onClick={() => handleSavedProfileSignIn(p.id)}
-                      className={`w-full text-left p-3 rounded-xl font-bold text-sm border-2 transition-all flex items-center justify-between ${
-                        isSelected
-                          ? "border-[var(--plum-700)] bg-[var(--plum-100)] text-[var(--plum-900)] shadow-xs"
-                          : "border-[var(--border)] bg-white text-[var(--fg-muted)] hover:bg-[var(--paper)]"
-                      }`}
+                      onClick={() => {
+                        signInProfile(profile.id);
+                        router.push("/learn");
+                      }}
+                      className="btn-3d btn-3d-card min-h-16 justify-start gap-3 text-lg"
                     >
-                      <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-white border border-[var(--border)] flex items-center justify-center shrink-0">
-                          {isAnjola ? <AdaAvatar size={28} /> : <ChidiAvatar size={28} />}
-                        </div>
-                        <div>
-                          <div className="font-bold text-base text-[var(--plum-900)]">{p.name}</div>
-                          <div className="text-xs font-normal opacity-80">
-                            {p.curriculum === "ng-ube" ? "Nigeria Framework" : "Standard Framework"}
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-2 text-xs">
-                        <span className="flex items-center gap-1 text-[var(--honey-700)] font-semibold bg-amber-50 px-2 py-1 rounded-md border border-amber-200">
-                          <HoneyDropIcon size={14} />
-                          <span>{p.honeyBalance}</span>
-                        </span>
-                        <span className="flex items-center gap-1 text-[var(--plum-700)] font-semibold bg-[var(--plum-100)] px-2 py-1 rounded-md border border-[var(--border)]">
-                          <SparkIcon size={14} />
-                          <span>{p.streakDays}d</span>
-                        </span>
-                        {isSelected && <CheckIcon size={18} className="text-[var(--plum-700)] ml-1" />}
-                      </div>
+                      <span aria-hidden="true" className="shrink-0">
+                        <Avatar size={40} />
+                      </span>
+                      <span className="min-w-0 flex-1 truncate text-left">{profile.name}</span>
+                      <span className="flex items-center gap-1 text-base text-[var(--honey-700)]">
+                        <HoneyDropIcon size={18} />
+                        {profile.honeyBalance}
+                        <span className="sr-only">honey</span>
+                      </span>
                     </button>
                   );
                 })}
               </div>
-
-              <button
-                type="button"
-                onClick={handleContinueSavedProfile}
-                disabled={!selectedProfile}
-                className="btn-3d btn-3d-plum w-full text-base font-semibold py-2 px-3 mt-3 flex items-center justify-center"
-              >
-                {selectedProfile ? `Continue as ${selectedProfile.name}` : "Choose a profile"}
-              </button>
-            </div>
             ) : (
-              <div className="p-4 rounded-xl border-2 border-[var(--border)] bg-[var(--paper)] text-sm text-[var(--plum-900)] [text-wrap:pretty]">
-                No profiles are saved on this device yet. Create one to start learning.
-              </div>
+              <p className="text-center text-lg">No profiles are saved on this device yet.</p>
             )}
 
-            <div
-              data-demo="profiles-note"
-              className="p-4 rounded-xl border border-[var(--border)] bg-[var(--plum-100)] text-sm text-[var(--plum-900)] space-y-2 [text-wrap:pretty]"
-            >
+            <div data-demo="profiles-note" className="w-full rounded-3xl bg-[var(--plum-100)] p-6 text-base">
               <p className="font-bold">Profiles stay in this browser</p>
-              <p>
-                Moye has no accounts and no passwords. Anyone using this device can open these
-                profiles, and they do not move to another device.
+              <p className="mt-2">
+                Moye has no accounts and no passwords. Anyone using this device can open these profiles, and they do
+                not move to another device.
               </p>
             </div>
 
-            <div className="p-4 rounded-xl border-2 border-[var(--border)] bg-white space-y-3">
-              <div>
-                <p className="text-sm font-bold text-[var(--plum-900)]">Parent or teacher?</p>
-                <p className="text-sm text-[var(--fg-muted)] [text-wrap:pretty]">
-                  The weekly report and class list open straight away, with no sign in.
-                </p>
-              </div>
-              <Link
-                href="/grownups"
-                className="btn-3d btn-3d-card w-full text-base font-semibold py-2 px-3 flex items-center justify-center"
-              >
-                Open the grown ups report
+            <div className="flex flex-wrap items-center justify-center gap-x-8">
+              <button type="button" onClick={() => send({ type: "new-here" })} className={textLink}>
+                New here
+              </button>
+              <Link href="/grownups" className={textLink}>
+                Grown ups report
               </Link>
             </div>
-
-            <div className="pt-4 border-t border-[var(--border)] flex items-center justify-center gap-1.5 text-xs sm:text-sm">
-              <span className="text-[var(--fg-muted)]">New to Moye?</span>
-              <button
-                type="button"
-                onClick={() => setAuthMode("signup")}
-                className="font-bold text-[var(--plum-700)] hover:text-[var(--plum-900)] underline decoration-[var(--plum-300)] underline-offset-4 cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-[var(--plum-700)] rounded-xs"
-              >
-                Create Profile
-              </button>
-            </div>
-          </div>
+          </>
         )}
-      </div>
+      </main>
     </div>
+  );
+}
+
+export default function StartPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-[var(--paper)]" />}>
+      <StartJourney />
+    </Suspense>
   );
 }
