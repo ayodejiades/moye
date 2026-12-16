@@ -9,6 +9,8 @@ const eslintConfig = defineConfig([
   globalIgnores([
     // Default ignores of eslint-config-next:
     ".next/**",
+    // Other sessions work in copies of the project kept here.
+    ".claude/**",
     "out/**",
     "build/**",
     "next-env.d.ts",
