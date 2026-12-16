@@ -58,7 +58,7 @@ export function QuestionCard({
         <span className="h-24 w-[72px] shrink-0">
           <MoyinStill pose={pose} eager className="h-full w-full" />
         </span>
-        <h1 ref={textRef} className="relative z-[1] min-w-0 flex-1 basis-56 text-2xl sm:text-3xl font-bold leading-relaxed">
+        <h1 ref={textRef} tabIndex={-1} className="outline-none relative z-[1] min-w-0 flex-1 basis-56 text-2xl sm:text-3xl font-bold leading-relaxed">
           {highlighted(prompt, speech)}
         </h1>
       </div>

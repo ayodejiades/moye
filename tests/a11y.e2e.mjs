@@ -19,8 +19,9 @@ const PAGES = [
   { path: "/", name: "landing" },
   { path: "/start", name: "onboarding" },
   { path: "/learn", name: "learning path" },
-  { path: "/lesson?level=s1", name: "lesson" },
-  { path: "/lesson?level=r1", name: "reading lesson" },
+  { path: "/lesson?level=s1", name: "worked example" },
+  { path: "/lesson?level=s1", name: "lesson", click: "[data-demo='worked-example-continue']" },
+  { path: "/lesson?level=r1", name: "reading lesson", click: "[data-demo='worked-example-continue']" },
   { path: "/done?level=s1", name: "done for today" },
   { path: "/hive", name: "hive" },
   { path: "/grownups", name: "grown ups report" },
@@ -46,6 +47,7 @@ for (const viewport of [
     const page = await context.newPage();
     try {
       await page.goto(BASE + target.path, { waitUntil: "networkidle", timeout: 25000 });
+      if (target.click) await page.click(target.click);
       // Let reveals settle so hidden content is not reported as a contrast failure.
       await page.waitForTimeout(600);
 

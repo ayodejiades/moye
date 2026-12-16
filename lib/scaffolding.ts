@@ -59,6 +59,19 @@ export function pickExampleSource<T extends { id: string; skillId: string; tier:
   return pool[pool.length - 1];
 }
 
+/** True when a solved example comes before this question. */
+export function needsExample<T extends { id: string; skillId: string; tier: number }>(
+  questions: readonly T[],
+  current: T,
+  seenSkills: readonly string[],
+): boolean {
+  return (
+    !seenSkills.includes(current.skillId) &&
+    SUPPORTED_TIERS.includes(current.tier) &&
+    pickExampleSource(questions, current) !== null
+  );
+}
+
 /**
  * Chooses the scaffold for a question.
  *

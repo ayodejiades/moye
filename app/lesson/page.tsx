@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useCallback, useEffect, useMemo, useReducer, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AccessibilitySheet } from "@/components/accessibility-sheet";
 import { AnswerList } from "@/components/lesson/answer-list";
@@ -16,7 +16,7 @@ import { LOCALE_BY_LENS } from "@/lib/content.generated";
 import { getQuestionsForLevel, SKILL_TITLES, TOTAL_QUESTION_COUNT } from "@/lib/lesson-bank";
 import { SKILL_NODES } from "@/lib/levels";
 import { firstRun, isLastInRun, nextRun, type Run, type RunEvent } from "@/lib/lesson-run";
-import { nextTurn } from "@/lib/lesson-turn";
+import { firstTurn, nextTurn } from "@/lib/lesson-turn";
 import { updatePKnown, type MasteryUpdateResult } from "@/lib/mastery";
 import { useMoyeStore } from "@/lib/moye-store";
 import {
@@ -28,7 +28,7 @@ import {
   SUPPORTED_VOICE_LANGUAGES,
   translatedQuestionCount,
 } from "@/lib/multilingual-voice";
-import { pickExampleSource, scaffoldForQuestion } from "@/lib/scaffolding";
+import { needsExample, pickExampleSource, scaffoldForQuestion } from "@/lib/scaffolding";
 import { renderQuestion } from "@/lib/theme-resolver";
 
 type Question = ReturnType<typeof getQuestionsForLevel>[number];
@@ -59,11 +59,13 @@ function LessonPlayerContent() {
     levelQuestions,
     firstRun<Question>,
   );
-  const [turn, sendTurn] = useReducer(nextTurn, { phase: "example" });
-  const [mastery, setMastery] = useState<MasteryUpdateResult | null>(null);
-  const [paused, setPaused] = useState(false);
   // Skills this child has already worked through together (features.md B5).
   const [skillsWithExample, setSkillsWithExample] = useState<string[]>([]);
+  const [turn, sendTurn] = useReducer(nextTurn, undefined, () =>
+    firstTurn(needsExample(levelQuestions, levelQuestions[0], [])),
+  );
+  const [mastery, setMastery] = useState<MasteryUpdateResult | null>(null);
+  const [paused, setPaused] = useState(false);
 
   const question = run.queue[run.index] ?? levelQuestions[0];
   const theme = state.selectedTheme;
@@ -90,6 +92,20 @@ function LessonPlayerContent() {
     hint: exampleContent?.hint ?? "",
     alreadySeenSkill: skillsWithExample.includes(question.skillId) || !exampleContent,
   });
+  const example = turn.phase === "example" ? scaffold.example : null;
+  const heardText = example
+    ? [example.prompt, ...example.steps.map((s) => s.label), `So the answer is ${example.answer}`].join(". ")
+    : readText;
+
+  // A new question or example takes the keyboard and the screen reader with it.
+  const mainRef = useRef<HTMLElement>(null);
+  const view = `${run.index} ${turn.phase === "example" ? "example" : "question"}`;
+  const shownView = useRef(view);
+  useEffect(() => {
+    if (shownView.current === view) return;
+    shownView.current = view;
+    mainRef.current?.querySelector("h1")?.focus();
+  }, [view]);
 
   const isLast = isLastInRun(run);
   const finished = turn.phase === "right" && isLast;
@@ -97,8 +113,9 @@ function LessonPlayerContent() {
 
   const pick = useCallback(
     (optionId: string) => {
-      // After a right answer only Continue moves on. After a miss, another answer is a retry.
-      if (turn.phase === "right" || paused) return;
+      // No answers during the example. After a right answer only Continue moves on.
+      // After a miss, another answer is a retry.
+      if (turn.phase === "example" || turn.phase === "right" || paused) return;
       const option = rendered.options.find((o) => o.id === optionId);
       if (!option) return;
       playChime("tap", soundEnabled);
@@ -135,9 +152,9 @@ function LessonPlayerContent() {
     stopSpeech();
     // A miss on the last question queues it again, so "last" here means a right answer.
     if (isLast) return router.push(doneHref);
-    sendTurn({ type: "next" });
+    sendTurn({ type: "next", hasExample: needsExample(levelQuestions, run.queue[run.index + 1], skillsWithExample) });
     sendRun({ type: "next" });
-  }, [isLast, router, doneHref, stopSpeech]);
+  }, [isLast, router, doneHref, stopSpeech, levelQuestions, run, skillsWithExample]);
 
   const pause = useCallback(
     (value: boolean) => {
@@ -168,7 +185,7 @@ function LessonPlayerContent() {
         if (turn.phase === "right" || turn.phase === "almost") goOn();
       } else if (key === "r") {
         e.preventDefault();
-        toggleSpeech(readText);
+        toggleSpeech(heardText);
       } else if (key === "p") {
         e.preventDefault();
         pause(!paused);
@@ -180,7 +197,7 @@ function LessonPlayerContent() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [paused, rendered.options, pick, turn.phase, goOn, toggleSpeech, readText, pause, panelOpen, leave]);
+  }, [paused, rendered.options, pick, turn.phase, goOn, toggleSpeech, heardText, pause, panelOpen, leave]);
 
   const sentence =
     turn.phase === "right"
@@ -212,7 +229,7 @@ function LessonPlayerContent() {
       <AccessibilitySheet lessonControls={menu} />
       <LessonHeader done={run.mastered.length} total={levelQuestions.length} onLeave={leave} onMenu={() => setPanelOpen(true)} />
 
-      <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center px-4 py-6">
+      <main ref={mainRef} className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center px-4 py-6">
         {paused ? (
           <div className="flex flex-col items-center gap-4 text-center">
             <MoyinStill pose="sleepy" eager className="h-48 w-36" />
@@ -225,8 +242,19 @@ function LessonPlayerContent() {
               Stop for now
             </button>
           </div>
+        ) : example ? (
+          <WorkedExamplePanel
+            example={example}
+            skillTitle={SKILL_TITLES[question.skillId] ?? SKILL_NODES.find((n) => n.id === levelId)?.title ?? "new work"}
+            speaking={speech.state === "speaking"}
+            onRead={() => toggleSpeech(heardText)}
+            onContinue={() => {
+              stopSpeech();
+              setSkillsWithExample((seen) => [...seen, question.skillId]);
+              sendTurn({ type: "example-read" });
+            }}
+          />
         ) : (
-          <div className="flex flex-col gap-6">
             <QuestionCard
               prompt={content.prompt}
               pose={turn.phase === "right" ? "cheer" : "smile"}
@@ -254,22 +282,11 @@ function LessonPlayerContent() {
                 </>
               }
             >
-              {turn.phase === "example" && scaffold.example && (
-                <WorkedExamplePanel
-                  example={scaffold.example}
-                  skillTitle={SKILL_TITLES[question.skillId] ?? SKILL_NODES.find((n) => n.id === levelId)?.title ?? "new work"}
-                  onContinue={() => {
-                    setSkillsWithExample((seen) => [...seen, question.skillId]);
-                    sendTurn({ type: "example-read" });
-                  }}
-                />
-              )}
               <AnswerList options={rendered.options} turn={turn} onPick={pick} />
               <p data-demo="difficulty-indicator" className="text-center text-base text-[var(--fg-muted)]">
                 Moyin thinks this is: {ZONE_WORDS[mastery?.zone ?? "just-right"]}
               </p>
             </QuestionCard>
-          </div>
         )}
       </main>
 

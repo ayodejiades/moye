@@ -1,83 +1,67 @@
-"use client";
-
-import { useState } from "react";
-import { exampleIntro, type WorkedExample } from "@/lib/scaffolding";
+import { MoyinStill } from "@/components/landing/moyin-still";
 import { SpeakerIcon } from "@/components/ui/svg-icons";
-import { retainUtterance } from "@/lib/multilingual-voice";
+import { exampleIntro, type WorkedExample } from "@/lib/scaffolding";
 
 /**
  * One solved example before the child tries alone (features.md B5, SPEC.md 6.4).
  *
- * Read aloud on request, the steps listed one per line, and the answer shown as worked
- * through together. The steps are then taken away for the rest of the skill.
+ * It has the screen to itself: the child's own question comes after its one button.
  */
 export function WorkedExamplePanel({
   example,
   skillTitle,
+  speaking,
+  onRead,
   onContinue,
 }: {
   example: WorkedExample;
   skillTitle: string;
+  speaking: boolean;
+  onRead: () => void;
   onContinue: () => void;
 }) {
-  const [heard, setHeard] = useState(false);
-
-  function readAloud() {
-    if (!("speechSynthesis" in window)) return;
-    window.speechSynthesis.cancel();
-    const script = [example.prompt, ...example.steps.map((s) => s.label), example.answer].join(". ");
-    const utterance = new SpeechSynthesisUtterance(script);
-    retainUtterance(utterance);
-    utterance.rate = 0.88;
-    utterance.onstart = () => setHeard(true);
-    utterance.onend = () => setHeard(false);
-    utterance.onerror = () => setHeard(false);
-    window.speechSynthesis.speak(utterance);
-  }
-
   return (
-    <section
-      aria-labelledby="worked-example-heading"
-      data-demo="worked-example"
-      className="p-4 rounded-2xl bg-[var(--plum-100)] flex flex-col gap-3"
-    >
-      <div className="flex items-start gap-3">
-        <div className="flex-1">
-          <h3 id="worked-example-heading" className="text-base font-bold text-[var(--plum-900)] text-pretty">
-            {exampleIntro(skillTitle, true)}
-          </h3>
-          <p className="text-base text-[var(--fg-muted)] mt-1 text-pretty">{example.prompt}</p>
-        </div>
-        <button
-          type="button"
-          data-demo="worked-example-read"
-          onClick={readAloud}
-          aria-label={heard ? "Reading the example aloud" : "Read this example aloud"}
-          className="btn-3d btn-3d-card btn-3d-header shrink-0"
+    <section aria-labelledby="worked-example-heading" data-demo="worked-example" className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-center gap-3">
+        <span className="h-24 w-[72px] shrink-0">
+          <MoyinStill pose="smile" eager className="h-full w-full" />
+        </span>
+        <h1
+          id="worked-example-heading"
+          tabIndex={-1}
+          className="min-w-0 flex-1 basis-56 text-xl font-bold leading-relaxed outline-none"
         >
-          <SpeakerIcon size={16} />
-        </button>
+          {exampleIntro(skillTitle, true)}
+        </h1>
       </div>
 
-      {example.steps.length > 0 && (
-        <ol className="flex flex-col gap-1 pl-1">
+      <div className="flex flex-col gap-4 rounded-3xl bg-[var(--plum-100)] p-6">
+        <p className="text-2xl font-bold leading-relaxed text-pretty">{example.prompt}</p>
+        <ol className="flex flex-col gap-2">
           {example.steps.map((step, i) => (
-            <li key={step.label} className="flex items-start gap-2 text-base text-[var(--plum-900)]">
-              <span
-                aria-hidden="true"
-                className="text-base font-bold bg-white border border-[var(--border)] rounded-md w-6 h-6 shrink-0 flex items-center justify-center"
-              >
+            <li key={step.label} className="flex items-start gap-3 text-xl">
+              <span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-base font-bold">
                 {i + 1}
               </span>
-              <span className="pt-0.5">{step.label}</span>
+              <span>{step.label}</span>
             </li>
           ))}
         </ol>
-      )}
+        <p className="text-xl font-bold text-[var(--teal-700)]">So the answer is {example.answer}.</p>
+        <button
+          type="button"
+          data-demo="worked-example-read"
+          onClick={onRead}
+          aria-pressed={speaking}
+          aria-label={speaking ? "Stop reading aloud" : "Read this example aloud"}
+          className="btn-3d btn-3d-card btn-3d-header gap-2 self-start"
+        >
+          <SpeakerIcon size={18} />
+          <span>{speaking ? "Stop" : "Hear it"}</span>
+        </button>
+      </div>
 
-      <p className="text-base font-bold text-[var(--teal-700)]">So the answer is {example.answer}.</p>
-
-      <button type="button" data-demo="worked-example-continue" onClick={onContinue} className="btn-3d btn-3d-plum text-base self-start">
+      <button type="button" data-demo="worked-example-continue" onClick={onContinue} className="btn-3d btn-3d-plum w-full text-base sm:w-auto sm:self-center">
         Now I will try one
       </button>
     </section>

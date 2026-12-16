@@ -71,7 +71,25 @@ await page.keyboard.press("Enter");
 await page.waitForSelector("[data-demo='placement-quiz']", { timeout: 15000 });
 ok("reached the placement check without the mouse");
 await page.getByText("Skip, start from the beginning").click();
-await page.waitForSelector("[data-demo='question']", { timeout: 25000 });
+// A first lesson opens on a worked example: nothing to answer until it has been read.
+await page.waitForSelector("[data-demo='worked-example']", { timeout: 25000 });
+await page.keyboard.press("1");
+await page.keyboard.press("a");
+await page.waitForTimeout(300);
+const early = await page.locator("[data-demo='question'], [data-demo='answer-right'], [data-demo='hint'], [data-demo='honey-drop']").count();
+if (early === 0) ok("the example shows alone, and answer keys do nothing");
+else fail("the question or an answer showed during the worked example");
+let onTry = false;
+for (let i = 0; i < 6 && !onTry; i++) {
+  await page.keyboard.press("Tab");
+  onTry = await page.evaluate(() => document.activeElement?.getAttribute("data-demo") === "worked-example-continue");
+}
+if (!onTry) fail("could not Tab to Now I will try one");
+await page.keyboard.press("Enter");
+await page.waitForSelector("[data-demo='question']", { timeout: 10000 });
+const focused = await page.evaluate(() => document.activeElement?.tagName);
+if (focused === "H1") ok("focus moves to the question when it appears");
+else fail(`focus should move to the question, got ${focused}`);
 ok("reached the lesson question without the mouse");
 
 // 3. Every answer button must be focusable and show a visible focus ring.

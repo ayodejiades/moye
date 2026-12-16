@@ -70,6 +70,12 @@
     {
       "say": "Start a calm Focus Mode lesson with no timer",
       "click": "[data-demo='placement-continue']",
+      "waitFor": "[data-demo='worked-example']",
+      "waitMs": 3000
+    },
+    {
+      "say": "Moyin works one through first, then it is your turn",
+      "click": "[data-demo='worked-example-continue']",
       "waitFor": "[data-demo='question']",
       "waitMs": 3000
     },

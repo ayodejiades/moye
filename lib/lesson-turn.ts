@@ -1,4 +1,4 @@
-/** One question on screen. "example" also covers a question with no worked example to read. */
+/** One question on screen. "example" shows a solved one first, and takes no answers. */
 import type { HoneyRewardResult } from "./honey";
 
 export type Turn =
@@ -11,14 +11,20 @@ export type TurnEvent =
   | { type: "example-read" }
   | { type: "missed"; optionId: string }
   | { type: "solved"; optionId: string; reward: HoneyRewardResult }
-  | { type: "next" };
+  | { type: "next"; hasExample: boolean };
+
+/** How a question opens. */
+export function firstTurn(hasExample: boolean): Turn {
+  return hasExample ? { phase: "example" } : { phase: "asking" };
+}
 
 export function nextTurn(turn: Turn, event: TurnEvent): Turn {
-  if (event.type === "next") return turn.phase === "example" ? turn : { phase: "example" };
+  if (turn.phase === "example") return event.type === "example-read" ? { phase: "asking" } : turn;
+  if (event.type === "next") return firstTurn(event.hasExample);
   if (turn.phase === "right") return turn; // Only Continue moves on.
   switch (event.type) {
     case "example-read":
-      return turn.phase === "example" ? { phase: "asking" } : turn;
+      return turn;
     case "missed":
       return { phase: "almost", optionId: event.optionId };
     case "solved":

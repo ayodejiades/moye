@@ -528,6 +528,8 @@ Look:
 4. Feedback slides up from the bottom in one strip: icon, one sentence, one button. Honey shows in the
    same strip. Nothing covers the question.
 5. Moyin is 96px beside the question, changing pose with the turn.
+6. A worked example has the screen to itself, with one button, "Now I will try one". The question and
+   its answers come after it, and answer keys do nothing until then.
 
 ### 11.5 `/done` (102 lines)
 
