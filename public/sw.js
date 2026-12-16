@@ -33,7 +33,7 @@ const PRECACHE = [
   "/forest/toadstools.webp",
   "/forest/flowers.webp",
   "/forest/tuft.webp",
-  "/forest/bee.webp",
+  "/forest/butterfly.webp",
   "/moyin/smile.webp",
   "/moyin/smile-beanie.webp",
   "/moyin/smile-crown.webp",

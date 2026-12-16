@@ -1,4 +1,4 @@
-// Photographs the hero's 3D trees, toadstools and bees into public/forest/, so the page below the hero grows from the same models.
+// Photographs the hero's 3D trees, toadstools and butterflies into public/forest/, so the page below the hero grows from the same models.
 // Run it again after changing components/landing/stage/worlds.ts or kit.ts:
 //   node scripts/forest-stills.mjs
 // Needs the dev dependencies, Playwright's Chromium and cwebp (brew install webp).
@@ -17,9 +17,9 @@ const esbuild = createRequire(import.meta.url)(join(store, found, "node_modules/
 
 const entry = `
 import { createBase } from "./components/landing/stage/base";
-import { buildThing, flower, mushroom, tree } from "./components/landing/stage/worlds";
-import { add, blob, C } from "./components/landing/stage/kit";
-import { ConeGeometry, Group } from "three";
+import { flower, mushroom, tree } from "./components/landing/stage/worlds";
+import { add, ball, blob, C } from "./components/landing/stage/kit";
+import { ConeGeometry, CylinderGeometry, Group } from "three";
 
 const at = (g, x, z, s, ry = 0) => { const o = new Group(); o.position.set(x, 0, z); o.scale.setScalar(s); o.rotation.y = ry; g.add(o); return o; };
 const pieces = {
@@ -46,12 +46,18 @@ const pieces = {
       add(g, blade, kit.mat(i % 2 ? "#6DBB8E" : "#8FCF9C", 1), [u * 1.3, 0, Math.sin(i * 5) * 0.15], [1, 1, 0.5], [0, 0, -u * 0.9 + Math.sin(i * 3) * 0.15]);
     }
   },
-  bee: (g, kit) => {
-    const { holder, before, after } = buildThing("meadow", kit, 0);
-    before.visible = false;
-    after.visible = true;
-    holder.position.y = 0.5;
-    g.add(holder);
+  butterfly: (g, kit) => {
+    const b = at(g, 0, 0, 1);
+    b.position.y = 0.6;
+    for (const side of [-1, 1]) {
+      add(b, ball(1, 32), kit.mat(C.rose, 0.7), [side * 0.4, 0.2, 0], [0.4, 0.34, 0.06], [0, side * 0.35, side * 0.5]);
+      add(b, ball(1, 32), kit.mat(C.lilac, 0.7), [side * 0.3, -0.25, 0], [0.28, 0.24, 0.06], [0, side * 0.35, side * -0.45]);
+      add(b, ball(1, 16), kit.mat(C.cream, 0.8), [side * 0.48, 0.26, 0.08], [0.1, 0.09, 0.03]);
+      add(b, ball(0.045, 10), kit.mat(C.ink), [side * 0.17, 0.57, 0.05]);
+      add(b, new CylinderGeometry(0.014, 0.014, 0.34, 6), kit.mat(C.ink), [side * 0.09, 0.42, 0.05], [1, 1, 1], [0, 0, side * -0.5]);
+    }
+    add(b, ball(1, 20), kit.mat(C.ink, 0.8), [0, -0.05, 0.1], [0.085, 0.36, 0.085]);
+    add(b, ball(0.14, 20), kit.mat(C.ink, 0.8), [0, 0.3, 0.1]);
   },
 };
 

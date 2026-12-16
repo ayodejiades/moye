@@ -387,9 +387,9 @@ html.large-text-mode body {
   100% { opacity: 1;   transform: scale(1) translateY(0); }
 }
 
-@keyframes forest-sway {
-  from { transform: rotate(-1.6deg); }
-  to { transform: rotate(1.6deg); }
+@keyframes forest-rustle {
+  30% { transform: rotate(-3deg); }
+  70% { transform: rotate(2deg); }
 }
 
 @keyframes forest-hover {
@@ -439,14 +439,23 @@ html.large-text-mode body {
     animation: moyin-blink 6s ease-in-out infinite;
   }
 
-  /* The woods below the hero: leaves lean with the same wind, bees hang in the air. */
-  .forest-sway {
+  /* The woods below the hero: a plant rustles once when touched, and a butterfly drifts only while its glade is on screen. */
+  .forest-rustle {
     transform-origin: 50% 100%;
-    animation: forest-sway 7s ease-in-out var(--d, 0s) infinite alternate;
+  }
+
+  .forest-rustle:hover,
+  .forest-rustle:active {
+    animation: forest-rustle 300ms ease-in-out;
   }
 
   .forest-hover {
     animation: forest-hover 4s ease-in-out var(--d, 0s) infinite alternate;
+    animation-play-state: paused;
+  }
+
+  [data-inview="true"] .forest-hover {
+    animation-play-state: running;
   }
 
   /* Pause ambient loops while their section is off screen (set data-inview on the wrapper) */

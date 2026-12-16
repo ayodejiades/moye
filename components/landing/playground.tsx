@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { Reveal } from "@/components/reveal";
 import { NoiseToy } from "./noise-toy";
-import { Glade, Sides } from "./forest";
+import { Glade } from "./forest";
 import { ClimbToy } from "./climb-toy";
 import { JarToy } from "./jar-toy";
 import { ReadingToy } from "./reading-toy";
 
-const ROW = "relative mx-auto grid max-w-6xl gap-6 px-4 sm:px-6";
+const ROW = "mx-auto grid max-w-6xl gap-6 px-4 pt-6 sm:px-6";
 
 /** Four things Moye does. Each is one idea with one gesture, and runs the app's own rules. */
 export function Playground() {
@@ -14,8 +14,7 @@ export function Playground() {
     <section aria-label="Try Moye" className="bg-[var(--forest)]">
       <Glade kind="edge" />
 
-      <div className={`${ROW} pt-6 lg:grid-cols-12`}>
-        <Sides />
+      <div className={`${ROW} lg:grid-cols-12`}>
         <Reveal className="lg:col-span-7">
           <NoiseToy />
         </Reveal>
@@ -27,7 +26,6 @@ export function Playground() {
       <Glade kind="left" />
 
       <div className={ROW}>
-        <Sides flip />
         <Reveal>
           <ClimbToy />
         </Reveal>
@@ -36,7 +34,6 @@ export function Playground() {
       <Glade kind="right" />
 
       <div className={ROW}>
-        <Sides />
         <Reveal>
           <ReadingToy />
         </Reveal>

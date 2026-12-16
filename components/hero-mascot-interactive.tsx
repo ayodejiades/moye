@@ -403,6 +403,11 @@ export function HeroMascotInteractive({ children }: { children: ReactNode }) {
           </div>
         </div>
       </div>
+
+      {/* The page's own meadow rises over the hero, so every world meets the woods as one land meets the next. */}
+      <svg viewBox="0 0 1440 60" preserveAspectRatio="none" className="pointer-events-none relative block h-8 w-full sm:h-12" aria-hidden="true">
+        <path d="M0 38 C240 6 480 6 720 28 S1200 58 1440 18 V61 H0Z" fill="var(--meadow)" />
+      </svg>
     </section>
   );
 }
