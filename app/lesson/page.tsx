@@ -12,6 +12,7 @@ import { MoyinStill } from "@/components/landing/moyin-still";
 import { WorkedExamplePanel } from "@/components/worked-example";
 import { useAccessibility } from "@/lib/accessibility-context";
 import { playChime } from "@/lib/audio";
+import { ENERGY_KEY, sessionQuestions, todaysEnergy, type EnergyLevel } from "@/lib/energy";
 import { LOCALE_BY_LENS } from "@/lib/content.generated";
 import { getQuestionsForLevel, SKILL_TITLES, TOTAL_QUESTION_COUNT } from "@/lib/lesson-bank";
 import { SKILL_NODES } from "@/lib/levels";
@@ -36,6 +37,15 @@ type Question = ReturnType<typeof getQuestionsForLevel>[number];
 /** What the estimate says, in words. */
 const ZONE_WORDS = { remedial: "Still new", "just-right": "Getting there", mastered: "Solid" } as const;
 
+/** Today's check in, read once as the lesson opens so it cannot change halfway. */
+function storedEnergy(): EnergyLevel | null {
+  try {
+    return todaysEnergy(window.localStorage.getItem(ENERGY_KEY));
+  } catch {
+    return null;
+  }
+}
+
 function LessonPlayerContent() {
   const router = useRouter();
   const levelId = useSearchParams().get("level") || "s1";
@@ -54,9 +64,13 @@ function LessonPlayerContent() {
   }, []);
 
   const levelQuestions = getQuestionsForLevel(levelId);
+  const [energy] = useState(storedEnergy);
+  const [session] = useState(() => sessionQuestions(levelQuestions, energy));
+  // A tired child's three questions end kindly, but the level waits for a fuller day.
+  const coversLevel = energy !== "tired";
   const [run, sendRun] = useReducer(
     (current: Run<Question>, event: RunEvent) => nextRun(current, event),
-    levelQuestions,
+    session,
     firstRun<Question>,
   );
   const [turn, sendTurn] = useReducer(nextTurn, { phase: "example" });
@@ -65,7 +79,7 @@ function LessonPlayerContent() {
   // Skills this child has already worked through together (features.md B5).
   const [skillsWithExample, setSkillsWithExample] = useState<string[]>([]);
 
-  const question = run.queue[run.index] ?? levelQuestions[0];
+  const question = run.queue[run.index] ?? session[0];
   const theme = state.selectedTheme;
   const locale = LOCALE_BY_LENS[state.selectedCurriculum] ?? "en-NG";
   const rendered = useMemo(() => renderQuestion(question, theme, locale), [question, theme, locale]);
@@ -121,11 +135,11 @@ function LessonPlayerContent() {
       }
       const reward = earnHoney(Date.now());
       sendTurn({ type: "solved", optionId, reward });
-      if (isLast) completeLevelAndUnlockNext(levelId);
+      if (isLast && coversLevel) completeLevelAndUnlockNext(levelId);
       playChime(isLast ? "complete" : "correct", soundEnabled);
     },
     [turn.phase, paused, rendered.options, soundEnabled, mastery, logAttempt, question, updateSkillMastery,
-      earnHoney, isLast, completeLevelAndUnlockNext, levelId],
+      earnHoney, isLast, coversLevel, completeLevelAndUnlockNext, levelId],
   );
 
   // Every answer is already written to the store, so leaving has nothing to save.
@@ -185,7 +199,7 @@ function LessonPlayerContent() {
   const sentence =
     turn.phase === "right"
       ? finished
-        ? "Level finished."
+        ? coversLevel ? "Level finished." : "All done for now."
         : getEncouragementPhrase("correct", narrationLanguage, run.index)
       : `${narrationLanguage === "en" ? "Almost." : getEncouragementPhrase("retry", narrationLanguage, run.index)} ${content.hint}`;
 
@@ -210,7 +224,7 @@ function LessonPlayerContent() {
   return (
     <div className="flex min-h-screen flex-col bg-[var(--paper)] text-[var(--plum-900)]">
       <AccessibilitySheet lessonControls={menu} />
-      <LessonHeader done={run.mastered.length} total={levelQuestions.length} onLeave={leave} onMenu={() => setPanelOpen(true)} />
+      <LessonHeader done={run.mastered.length} total={session.length} onLeave={leave} onMenu={() => setPanelOpen(true)} />
 
       <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center px-4 py-6">
         {paused ? (

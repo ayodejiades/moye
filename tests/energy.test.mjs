@@ -4,6 +4,8 @@ import {
   planForEnergy,
   energyGreeting,
   focusMinutesHeld,
+  sessionQuestions,
+  todaysEnergy,
   ENERGY_LEVELS,
 } from "../lib/energy.ts";
 
@@ -90,4 +92,23 @@ test("[B10] focus held comes only from measured timestamps", () => {
   // Unsorted input still gives the same answer.
   assert.equal(focusMinutesHeld([base + 180_000, base, base + 60_000]), 3);
   assert.equal(focusMinutesHeld([base, Number.NaN, base + 120_000]), 2, "a corrupt stamp is ignored");
+});
+
+test("the check in sets how long today's lesson is", () => {
+  const level = [..."111112222233333"].map((tier, id) => ({ id, tier: Number(tier) }));
+  assert.equal(sessionQuestions(level, null), level);
+  assert.deepEqual(sessionQuestions(level, "tired").map((q) => q.tier), [1, 1, 1]);
+  assert.equal(sessionQuestions(level, "okay").length, 8);
+  assert.deepEqual(sessionQuestions(level, "full").map((q) => q.tier), [2, 2, 2, 2, 2, 3, 3, 3, 3, 3]);
+  assert.equal(sessionQuestions([{ tier: 1 }], "full").length, 1, "a level with nothing harder still opens");
+});
+
+test("only today's check in counts", () => {
+  const now = new Date(2026, 11, 16, 15);
+  const saved = (energy, at) => JSON.stringify({ energy, at: at.getTime() });
+  assert.equal(todaysEnergy(saved("tired", new Date(2026, 11, 16, 8)), now), "tired");
+  assert.equal(todaysEnergy(saved("tired", new Date(2026, 11, 15, 23)), now), null);
+  assert.equal(todaysEnergy(saved("asleep", now), now), null);
+  assert.equal(todaysEnergy("not json", now), null);
+  assert.equal(todaysEnergy(null, now), null);
 });

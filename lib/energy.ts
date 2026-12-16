@@ -8,13 +8,17 @@
  *
  * Everything is a pure function so the same answer always produces the same plan.
  */
+import { localDay } from "./honey";
 
 export type EnergyLevel = "full" | "okay" | "tired";
 
+/** Where the last check in is kept on this device. */
+export const ENERGY_KEY = "moye_energy_checkin";
+
 export const ENERGY_LEVELS: { id: EnergyLevel; label: string; blurb: string }[] = [
-  { id: "full", label: "Full of energy", blurb: "Ready to go." },
-  { id: "okay", label: "Okay", blurb: "Doing fine." },
-  { id: "tired", label: "Tired", blurb: "A bit sleepy." },
+  { id: "full", label: "Full of energy", blurb: "Skip the warm up." },
+  { id: "okay", label: "Okay", blurb: "A shorter lesson." },
+  { id: "tired", label: "Tired", blurb: "Just 3 questions." },
 ];
 
 export interface SessionPlan {
@@ -86,6 +90,26 @@ export function planForEnergy(
     honeyScale: 1,
     suggestBreak: false,
   };
+}
+
+/** Today's answer from storage, or null. Yesterday's tiredness says nothing about today. */
+export function todaysEnergy(raw: string | null, now: Date = new Date()): EnergyLevel | null {
+  try {
+    const saved = JSON.parse(raw ?? "null") as { energy?: unknown; at?: unknown } | null;
+    const known = ENERGY_LEVELS.find((level) => level.id === saved?.energy);
+    if (!known || typeof saved?.at !== "number") return null;
+    return localDay(new Date(saved.at)) === localDay(now) ? known.id : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The questions one lesson asks. With no check in, the whole level. */
+export function sessionQuestions<Q extends { tier: number }>(questions: Q[], energy: EnergyLevel | null): Q[] {
+  if (!energy) return questions;
+  const { startTier, questionTarget } = planForEnergy(energy, []);
+  const fromTier = questions.filter((q) => q.tier >= startTier);
+  return (fromTier.length ? fromTier : questions).slice(0, questionTarget);
 }
 
 /** One warm line for the start of the session. Never mentions a score or a target. */
