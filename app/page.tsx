@@ -1,18 +1,11 @@
 import type { CSSProperties } from "react";
 import Link from "next/link";
-import { MoyinMascot } from "@/components/moyin-mascot";
-import {
-  CalmFocusIllustration,
-  AdaptiveMasteryIllustration,
-  HoneyRewardsIllustration,
-  NeurodiversityIllustration,
-  DuoStayMotivatedIllustration,
-} from "@/components/ui/svg-icons";
+import Image from "next/image";
 import { HeroMascotInteractive } from "@/components/hero-mascot-interactive";
-import { InteractiveAppShowcase } from "@/components/interactive-showcase";
 import { ComfortButton } from "@/components/comfort-button";
 import { Reveal } from "@/components/reveal";
-import { InViewFloat } from "@/components/inview-float";
+import { Playground } from "@/components/landing/playground";
+import { NightFooter } from "@/components/landing/night-footer";
 
 /** Stagger index for the hero entrance. Read by .hero-enter in app/globals.css. */
 const step = (i: number) => ({ "--i": i }) as CSSProperties;
@@ -93,7 +86,7 @@ export default function LandingPage() {
       <header className="sticky top-0 z-40 bg-[var(--paper)] border-b border-[var(--border)]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
           <Link href="/" className="flex items-center gap-2 min-h-11 shrink-0">
-            <MoyinMascot pose="cheer" size={32} />
+            <Image src="/moyin/face.webp" alt="" width={44} height={44} unoptimized loading="eager" />
             <span className="text-2xl font-bold tracking-tight text-[var(--plum-900)] lowercase select-none">
               moye
             </span>
@@ -101,22 +94,10 @@ export default function LandingPage() {
 
           <nav aria-label="Primary navigation" className="flex items-center gap-2 sm:gap-4 text-sm font-semibold text-[var(--fg-muted)]">
             <Link
-              href="/proof"
-              className="hidden sm:inline-flex sm:items-center min-h-11 hover:text-[var(--plum-700)] transition-colors"
-            >
-              How Moye Decides
-            </Link>
-            <Link
               href="/grownups"
               className="hidden sm:inline-flex sm:items-center min-h-11 hover:text-[var(--plum-700)] transition-colors"
             >
-              For Teachers
-            </Link>
-            <Link
-              href="/start?mode=profiles"
-              className="hidden sm:inline-flex sm:items-center min-h-11 hover:text-[var(--plum-700)] transition-colors"
-            >
-              Saved Profiles
+              For Grown Ups
             </Link>
             <ComfortButton quiet />
             <Link
@@ -131,76 +112,27 @@ export default function LandingPage() {
       </header>
 
       <main id="main" tabIndex={-1}>
-        {/* Hero Section */}
-        <section className="relative overflow-hidden pt-8 pb-16 sm:py-16 flex flex-col items-center justify-center text-center w-full">
-          <svg
-            aria-hidden="true"
-            className="absolute inset-0 w-full h-full pointer-events-none z-0"
-            viewBox="0 0 800 600"
-            preserveAspectRatio="xMidYMid slice"
-          >
-            <rect width="800" height="600" fill="var(--paper)" />
-            {Array.from({ length: 24 }).map((_, i) => {
-              const cx = 400;
-              const cy = 700;
-              const angleStep = 360 / 24;
-              const halfAngle = angleStep / 2;
-              const startAngle = ((i * angleStep - halfAngle - 90) * Math.PI) / 180;
-              const endAngle = (((i + 1) * angleStep - halfAngle - 90) * Math.PI) / 180;
-              const r = 1100;
-              const x1 = cx + r * Math.cos(startAngle);
-              const y1 = cy + r * Math.sin(startAngle);
-              const x2 = cx + r * Math.cos(endAngle);
-              const y2 = cy + r * Math.sin(endAngle);
-              return i % 2 === 0 ? (
-                <polygon key={i} points={`${cx},${cy} ${x1},${y1} ${x2},${y2}`} fill="var(--plum-100)" />
-              ) : null;
-            })}
-          </svg>
-
-          <div className="max-w-3xl mx-auto px-6 flex flex-col items-center gap-4 relative z-10">
+        {/* Hero: the words are server rendered, the toy below them loads after. */}
+        <HeroMascotInteractive>
+          <div className="relative z-10 mx-auto flex max-w-4xl flex-col items-center gap-3 px-4 text-center">
             <h1
               style={step(0)}
-              className="hero-enter text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight text-[var(--plum-900)] leading-tight"
+              className="hero-enter text-4xl sm:text-5xl font-bold tracking-tight text-[var(--hero-ink)] leading-tight"
             >
-              Learn at your pace <br className="hidden sm:inline" />
-              <span className="text-[var(--plum-700)]">with Moye</span>
+              Learn at your pace with Moye
             </h1>
 
-            <p
-              style={step(1)}
-              className="hero-enter text-base sm:text-lg text-[var(--fg-muted)] max-w-xl font-medium"
-            >
-              Short, gentle lessons that adjust to each child. No timers and no shame. Moyin the honey badger sits
-              beside them the whole way.
+            <p style={step(1)} className="hero-enter text-base sm:text-lg text-[var(--hero-muted)] max-w-2xl font-medium">
+              Short, gentle lessons that adjust to each child. No timers, no shame.
             </p>
 
-            <div style={step(2)} className="hero-enter pt-2 flex flex-col sm:flex-row gap-4 w-full sm:w-auto justify-center">
-              <Link
-                href="/start"
-                data-demo="start"
-                className="btn-3d btn-3d-plum text-base min-w-[220px]"
-              >
+            <div style={step(2)} className="hero-enter pt-1 flex flex-wrap gap-3 justify-center">
+              <Link href="/start" data-demo="start" className="btn-3d btn-3d-plum text-base sm:min-w-40">
                 Get Started
-              </Link>
-              <Link href="/proof" className="btn-3d btn-3d-card text-base">
-                How Moye Decides
               </Link>
             </div>
           </div>
-
-          {/* Solid plum ground: full bleed arc flush with the section edges */}
-          <div className="pointer-events-none absolute bottom-0 left-0 right-0 h-52 sm:h-64 bg-[var(--plum-900)] rounded-[50%_50%_0_0/100%_100%_0_0]" />
-
-          {/* Mascot Scene: no fixed height, so it always sits below the copy and buttons
-              and can never cover them, whatever the card inside grows to. */}
-          <div
-            style={step(3)}
-            className="hero-enter relative w-full max-w-5xl mx-auto mt-8 flex justify-center select-none z-0"
-          >
-            <HeroMascotInteractive />
-          </div>
-        </section>
+        </HeroMascotInteractive>
 
         {/* Curriculum strip */}
         <Reveal>
@@ -212,11 +144,11 @@ export default function LandingPage() {
           >
             <div className="mx-auto w-max flex items-center gap-4 whitespace-nowrap">
               <span className="text-xs font-bold text-[var(--fg-muted)] shrink-0">Aligned to</span>
-              <div className="flex items-center gap-2 text-xs font-bold text-[var(--plum-900)] shrink-0">
+              <div className="flex items-center gap-6 text-sm font-semibold text-[var(--plum-900)] shrink-0">
                 {FRAMEWORKS.map((f) => (
                   <span
                     key={f.name}
-                    className="bg-[var(--plum-100)] px-3 py-2 rounded-md border border-[var(--border)] inline-flex items-center gap-2 shrink-0"
+                    className="inline-flex items-center gap-2 shrink-0"
                   >
                     <FrameworkFlag flag={f.flag} />
                     <span>{f.name}</span>
@@ -227,216 +159,10 @@ export default function LandingPage() {
           </div>
         </Reveal>
 
-        {/* Five stories, alternating two column rows */}
-        <section className="max-w-5xl mx-auto px-6 py-20">
-          <div className="space-y-24">
-            <Reveal>
-              <div className="flex flex-col md:flex-row items-center gap-12">
-                <div className="flex-1 flex justify-center">
-                  <div className="p-8 bg-white rounded-3xl border-2 border-[var(--border)]">
-                    <CalmFocusIllustration size={160} />
-                  </div>
-                </div>
-                <div className="flex-1 space-y-4 text-center md:text-left">
-                  <h2 className="text-3xl sm:text-4xl font-bold text-[var(--plum-900)] leading-tight">
-                    Short, calm lessons. No timer, no panic.
-                  </h2>
-                  <p className="text-base text-[var(--fg-muted)] leading-relaxed">
-                    Many apps rush children with a clock and a buzzer. Moye shows one gentle question at a time, with
-                    big tap targets and no guilt.
-                  </p>
-                </div>
-              </div>
-            </Reveal>
-
-            <Reveal>
-              <div className="flex flex-col md:flex-row-reverse items-center gap-12">
-                <div className="flex-1 flex justify-center">
-                  <div className="p-8 bg-white rounded-3xl border-2 border-[var(--border)]">
-                    <AdaptiveMasteryIllustration size={160} />
-                  </div>
-                </div>
-                <div className="flex-1 space-y-4 text-center md:text-left">
-                  <h2 className="text-3xl sm:text-4xl font-bold text-[var(--plum-900)] leading-tight">
-                    Meets each child where they are.
-                  </h2>
-                  <p className="text-base text-[var(--fg-muted)] leading-relaxed">
-                    Plain code, not a chatbot, decides the difficulty. After every answer Moye checks what the child
-                    has understood and picks the next question: gentle support when stuck, a fresh challenge when
-                    thriving.
-                  </p>
-                </div>
-              </div>
-            </Reveal>
-
-            <Reveal>
-              <div className="flex flex-col md:flex-row items-center gap-12">
-                <div className="flex-1 flex justify-center">
-                  <div className="p-8 bg-white rounded-3xl border-2 border-[var(--border)]">
-                    <DuoStayMotivatedIllustration size={160} />
-                  </div>
-                </div>
-                <div className="flex-1 space-y-4 text-center md:text-left">
-                  <h2 className="text-3xl sm:text-4xl font-bold text-[var(--plum-900)] leading-tight">
-                    Stay Motivated
-                  </h2>
-                  <p className="text-base text-[var(--fg-muted)] leading-relaxed">
-                    Small daily streaks, warm celebrations, and rest tokens that never scold. A child can stop for
-                    the day without losing anything.
-                  </p>
-                </div>
-              </div>
-            </Reveal>
-
-            <Reveal>
-              <div className="flex flex-col md:flex-row-reverse items-center gap-12">
-                <div className="flex-1 flex justify-center">
-                  <div className="p-8 bg-white rounded-3xl border-2 border-[var(--border)]">
-                    <HoneyRewardsIllustration size={160} />
-                  </div>
-                </div>
-                <div className="flex-1 space-y-4 text-center md:text-left">
-                  <h2 className="text-3xl sm:text-4xl font-bold text-[var(--plum-900)] leading-tight">
-                    Earn honey drops for Moyin&apos;s cozy hive.
-                  </h2>
-                  <p className="text-base text-[var(--fg-muted)] leading-relaxed">
-                    Children earn honey only for finished focus work. They spend it on an acorn cap, a knitted scarf,
-                    a honeycomb crown, or a friendly bee to keep Moyin company. A daily cap tells them when they are
-                    done for today.
-                  </p>
-                </div>
-              </div>
-            </Reveal>
-
-            <Reveal>
-              <div className="flex flex-col md:flex-row items-center gap-12">
-                <div className="flex-1 flex justify-center">
-                  <div className="p-8 bg-white rounded-3xl border-2 border-[var(--border)]">
-                    <NeurodiversityIllustration size={160} />
-                  </div>
-                </div>
-                <div className="flex-1 space-y-4 text-center md:text-left">
-                  <h2 className="text-3xl sm:text-4xl font-bold text-[var(--plum-900)] leading-tight">
-                    Designed for ADHD, dyslexia, and active minds.
-                  </h2>
-                  <p className="text-base text-[var(--fg-muted)] leading-relaxed">
-                    Wider letter spacing with an OpenDyslexic option, a Calm Motion switch, tinted backgrounds, and
-                    read aloud on every question. Built in from the first screen.
-                  </p>
-                </div>
-              </div>
-            </Reveal>
-          </div>
-        </section>
-
-        <Reveal>
-          <InteractiveAppShowcase />
-        </Reveal>
-
-        {/* One real result from the model, recomputed on the page (features.md C4) */}
-
-        {/* Bottom Call to Action */}
-        <section className="max-w-4xl mx-auto px-6 py-20 text-center flex flex-col items-center gap-6">
-          <Reveal className="flex w-full flex-col items-center text-center">
-            <InViewFloat>
-              <MoyinMascot pose="idle" size={130} />
-            </InViewFloat>
-            <h2 className="text-3xl sm:text-5xl font-bold tracking-tight text-[var(--plum-900)] mt-6">
-              Start learning with Moye today.
-            </h2>
-            <p className="text-base text-[var(--fg-muted)] max-w-lg mt-4">
-              Free to use. No ads and no countdown stress. Join Moyin the honey badger for calm learning that meets
-              every child where they are.
-            </p>
-            <Link
-              href="/start"
-              data-demo="start-footer"
-              className="btn-3d btn-3d-plum text-base min-w-[220px] mt-4"
-            >
-              Get Started
-            </Link>
-          </Reveal>
-        </section>
+        <Playground />
       </main>
 
-      <footer className="border-t border-[var(--border)] bg-[var(--paper)] py-12 px-6 text-xs text-[var(--fg-muted)]">
-        <div className="max-w-6xl mx-auto grid grid-cols-2 sm:grid-cols-4 gap-8">
-          <div className="space-y-2">
-            <span className="font-bold text-[var(--plum-900)] text-sm block">Learning</span>
-            <ul className="space-y-1">
-              <li>
-                <Link href="/start" className="inline-flex items-center min-h-11 hover:underline">
-                  Focus Mode
-                </Link>
-              </li>
-              <li>
-                <Link href="/learn" className="inline-flex items-center min-h-11 hover:underline">
-                  Skill Graph Map
-                </Link>
-              </li>
-              <li>
-                <Link href="/hive" className="inline-flex items-center min-h-11 hover:underline">
-                  Moyin&apos;s Hive
-                </Link>
-              </li>
-            </ul>
-          </div>
-          <div className="space-y-2">
-            <span className="font-bold text-[var(--plum-900)] text-sm block">Grownups</span>
-            <ul className="space-y-1">
-              <li>
-                <Link href="/grownups" className="inline-flex items-center min-h-11 hover:underline">
-                  Teacher Portal
-                </Link>
-              </li>
-              <li>
-                <Link href="/grownups" className="inline-flex items-center min-h-11 hover:underline">
-                  Weekly Reports
-                </Link>
-              </li>
-              <li>
-                <Link href="/proof" className="inline-flex items-center min-h-11 hover:underline">
-                  How Moye Decides
-                </Link>
-              </li>
-            </ul>
-          </div>
-          <div className="space-y-2">
-            <span className="font-bold text-[var(--plum-900)] text-sm block">Curriculum</span>
-            <ul className="space-y-1">
-              <li>
-                <span className="inline-flex items-center min-h-11">Nigeria UBE</span>
-              </li>
-              <li>
-                <span className="inline-flex items-center min-h-11">England National Curriculum</span>
-              </li>
-              <li>
-                <span className="inline-flex items-center min-h-11">US Common Core</span>
-              </li>
-            </ul>
-          </div>
-          <div className="space-y-2">
-            <span className="font-bold text-[var(--plum-900)] text-sm block">Privacy</span>
-            <ul className="space-y-1">
-              <li>
-                <Link href="/privacy" className="inline-flex items-center min-h-11 hover:underline">
-                  What Moye keeps
-                </Link>
-              </li>
-              <li>
-                <span className="inline-flex items-center min-h-11">No ads, no tracking</span>
-              </li>
-              <li>
-                <span className="inline-flex items-center min-h-11">No countdown timers</span>
-              </li>
-            </ul>
-          </div>
-        </div>
-
-        <div className="max-w-6xl mx-auto border-t border-[var(--border)] mt-8 pt-6 flex items-center justify-center gap-4">
-          <span>&copy; 2026 Moye</span>
-        </div>
-      </footer>
+      <NightFooter />
     </div>
   );
 }

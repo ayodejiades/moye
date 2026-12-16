@@ -331,6 +331,31 @@ html.large-text-mode body {
   box-shadow: 0 4px 0 var(--plum-700);
 }
 
+/* Landing hero worlds. Keep in step with LOOKS in components/landing/stage/worlds.ts. */
+.hero-world {
+  --hero-ink: var(--plum-900);
+  --hero-muted: #4A3A66;
+  --hero-ground: #86C79B;
+  background-color: #DDF1F3;
+  transition: background-color 300ms ease-out;
+}
+.hero-world[data-world="dinosaurs"] {
+  --hero-ground: #EFB49C;
+  background-color: #FCE6DD;
+}
+.hero-world[data-world="space"] {
+  --hero-ink: #FFFFFF;
+  --hero-muted: #E4DAF7;
+  --hero-ground: #8E78C9;
+  background-color: #2A1B4D;
+}
+/* The plum button's dark edge vanishes on the night sky, so it steps one shade lighter. */
+.btn-3d-night.btn-3d-plum,
+.hero-world[data-world="space"] a.btn-3d-plum {
+  background-color: #7C5CC4;
+  box-shadow: 0 4px 0 #5B3A9E;
+}
+
 /* =========================================================================
    MOYE CALM MOTION (docs/SPEC.md section 4)
    Rules: animate transform and opacity only. One shot motion is 300ms or less.
@@ -357,11 +382,6 @@ html.large-text-mode body {
   0%   { opacity: 0.7; transform: scale(0.92) translateY(4px); }
   60%  { opacity: 1;   transform: scale(1.03) translateY(-2px); }
   100% { opacity: 1;   transform: scale(1) translateY(0); }
-}
-
-@keyframes duo-float {
-  0%, 100% { transform: translate3d(0, 0, 0); }
-  50%      { transform: translate3d(0, -4px, 0); }
 }
 
 @keyframes moyin-breathe {
@@ -394,11 +414,6 @@ html.large-text-mode body {
     animation: duo-speech-pop 280ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
   }
 
-  .duo-mascot-float {
-    animation: duo-float 4.2s ease-in-out infinite;
-    transform-origin: center bottom;
-  }
-
   .moyin-head {
     transform-box: fill-box;
     transform-origin: 50% 100%;
@@ -413,8 +428,7 @@ html.large-text-mode body {
 
   /* Pause ambient loops while their section is off screen (set data-inview on the wrapper) */
   [data-inview="false"] .moyin-head,
-  [data-inview="false"] .moyin-eyes,
-  [data-inview="false"].duo-mascot-float {
+  [data-inview="false"] .moyin-eyes {
     animation-play-state: paused;
   }
 

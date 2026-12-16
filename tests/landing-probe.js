@@ -89,7 +89,7 @@
   else add("R11 hero mascot found", "P1", false, "no button with aria-label containing Moyin");
 
   // R12 layout shift
-  let cls = 0; try { const po = new PerformanceObserver((l) => { for (const e of l.entries) if (!e.hadRecentInput) cls += e.value; }); po.observe({ type: "layout-shift", buffered: true }); await sleep(100); po.disconnect(); } catch {}
+  let cls = 0; try { const po = new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) cls += e.value; }); po.observe({ type: "layout-shift", buffered: true }); await sleep(100); po.disconnect(); } catch {}
   add("R12 cumulative layout shift 0.1 or less", "P1", cls <= 0.1, `CLS ${cls.toFixed(3)}`);
 
   // R13 primary CTA is above the fold

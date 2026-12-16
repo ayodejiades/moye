@@ -281,7 +281,7 @@ There is no model API key, because the app makes no model calls.
 | `pnpm build` | production build |
 | `pnpm start` | serve the production build |
 | `pnpm test` | unit tests for the decision logic (10) |
-| `pnpm test:landing` | landing page standards: motion, contrast, honesty, semantics (39) |
+| `pnpm test:landing` | landing page standards: motion, contrast, honesty, semantics (41) |
 | `pnpm test:features` | placement, review, scaffolding, energy, focus, classroom, content and the privacy promises (110) |
 | `pnpm test:demo-path` | walks the 20-step demo path online **and** with the network off |
 | `pnpm test:keyboard` | completes a lesson with no mouse at all |
@@ -313,7 +313,7 @@ pkill -9 -f "next-server" && DEMO_MODE=1 pnpm start -p 3111
 
 ```
 app/
-  page.tsx          landing, with a live answerable question
+  page.tsx          landing, a 3D meadow with four toys that run the real rules
   start/            name, country, placement quiz, theme
   learn/            path map, review cards, energy check-in
   lesson/           Focus Mode player, worked examples, read aloud

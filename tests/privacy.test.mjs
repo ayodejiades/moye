@@ -139,6 +139,6 @@ test("[D4] the privacy page promises no account, and none is asked for", () => {
 });
 
 test("[D4] the privacy page is reachable and linked from the footer", () => {
-  const footer = readFileSync("app/page.tsx", "utf8");
-  assert.match(footer, /href="\/privacy"/, "the landing footer must link to the privacy page");
+  const footer = readFileSync("components/landing/night-footer.tsx", "utf8");
+  assert.match(footer, /href: "\/privacy"/, "the landing footer must link to the privacy page");
 });

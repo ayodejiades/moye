@@ -33,7 +33,7 @@ export function ComfortButton({
         title="Comfort settings"
         className={
           quiet
-            ? "inline-flex items-center justify-center min-h-11 min-w-11 rounded-lg text-[var(--fg-muted)] hover:text-[var(--plum-700)] hover:bg-[var(--plum-50,transparent)] transition-colors"
+            ? "inline-flex items-center justify-center min-h-11 min-w-11 rounded-lg text-[var(--fg-muted)] hover:text-[var(--plum-700)] hover:bg-[var(--plum-100)] transition-colors"
             : "btn-3d btn-3d-card btn-3d-header gap-2"
         }
       >

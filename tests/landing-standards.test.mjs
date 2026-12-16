@@ -16,15 +16,11 @@ const read = (p) => (existsSync(resolve(ROOT, p)) ? readFileSync(resolve(ROOT, p
 const LANDING = [
   "app/page.tsx",
   "components/hero-mascot-interactive.tsx",
-  "components/interactive-showcase.tsx",
   "components/reveal.tsx",
   "components/comfort-button.tsx",
   "components/accessibility-sheet.tsx",
-  // Showcase parts. fixes.md C4 requires the split, so these are audited in their own right.
-  "components/showcase/showcase-tabs.tsx",
-  "components/showcase/focus-screen.tsx",
-  "components/showcase/phone-frame.tsx",
-  "components/showcase/story-cards.tsx",
+  // The playground toys and the night footer.
+  ...["playground", "toy-card", "noise-toy", "climb-toy", "jar-toy", "reading-toy", "night-footer"].map((n) => `components/landing/${n}.tsx`),
 ];
 const MASCOT = ["components/moyin-mascot.tsx", "components/ui/svg-icons.tsx"];
 const CSS_PATH = "app/globals.css";
@@ -384,10 +380,13 @@ test("[P0] A1 page has a <main id=\"main\"> landmark and a skip link", () => {
   matches(page, /href="#main"/, "Add a visually hidden skip link <a href=\"#main\"> as the first focusable element.");
 });
 
-test("[P0] A2 showcase tabs use real tab semantics and arrow key navigation", () => {
-  const s = stripJsComments(read("components/interactive-showcase.tsx"));
-  for (const need of ['role="tablist"', 'role="tab"', "aria-selected", 'role="tabpanel"', "aria-controls", "ArrowRight", "ArrowLeft"]) assert.ok(s.includes(need), `interactive-showcase.tsx is missing ${need}`);
-  assert.ok((s.match(/onClick=\{\(\) => setActiveTab\(/g) || []).length <= 1, "Four copy pasted tab buttons: build them with TABS.map(...).");
+test("[P0] A2 canvases are hidden from assistive tech and every 3D scene has a drawn fallback", () => {
+  const files = landing().filter(([, s]) => /<canvas\b/.test(s));
+  assert.ok(files.length >= 4, `Expected the hero, jar, climb and footer scenes, found ${files.length}`);
+  for (const [name, s] of files) {
+    matches(s, /aria-hidden="true"/, `${name}: a canvas says nothing to a screen reader. Hide it and put real buttons and text beside it.`);
+    matches(s, /<MoyinStill/, `${name}: show the picture of Moyin when 3D cannot run.`);
+  }
 });
 
 test("[P1] A3 mascot speech bubble is announced and the mascot has an accessible role", () => {
@@ -410,15 +409,12 @@ test("[P1] A5 the accessibility sheet is reachable from the landing page (SPEC 5
   matches(src, /AccessibilitySheet/, "Render <AccessibilitySheet /> (with a header button labelled \"Comfort settings\") so visitors can turn Calm Motion on. This is also the WCAG 2.2.2 pause mechanism for ambient motion.");
 });
 
-test("[P2] A6 showcase answers expose state to assistive tech", () => {
-  // Read every showcase part: fixes.md C4 splits these across files, so checking only
-  // the orchestrator would miss the markup entirely.
-  const s = ["components/interactive-showcase.tsx", ...LANDING.filter((p) => p.includes("/showcase/"))]
-    .filter((p) => existsSync(resolve(ROOT, p)))
-    .map((p) => stripJsComments(read(p)))
-    .join("\n");
-  matches(s, /aria-pressed|aria-checked/, "Answer buttons need aria-pressed.");
-  matches(s, /aria-live/, "Feedback (Spot on / Almost) must be in an aria-live region.");
+test("[P2] A6 toy answers expose state to assistive tech", () => {
+  for (const toy of ["noise-toy", "climb-toy", "jar-toy"]) {
+    matches(stripJsComments(read(`components/landing/${toy}.tsx`)), /aria-live/, `${toy}: feedback must be in an aria-live region.`);
+  }
+  matches(stripJsComments(read("components/landing/noise-toy.tsx")), /aria-pressed/, "Answer buttons need aria-pressed.");
+  matches(stripJsComments(read("components/landing/climb-toy.tsx")), /aria-current/, "The ledge Moyin stands on needs aria-current.");
 });
 
 // =====================================================================
@@ -462,7 +458,9 @@ test("[P1] C3 eslint has zero warnings", () => {
   catch (e) { assert.fail(`eslint reported problems:\n${String(e.stdout).slice(0, 1500)}`); }
 });
 
-test("[P2] C4 showcase is split into small components", () => {
-  const n = read("components/interactive-showcase.tsx").split("\n").length;
-  assert.ok(n <= 400, `components/interactive-showcase.tsx is ${n} lines (max 400). Split into showcase-tabs.tsx, phone-frame.tsx and one file per tab panel.`);
+test("[P2] C4 landing parts stay small", () => {
+  for (const p of LANDING.filter((f) => f.startsWith("components/"))) {
+    const n = read(p).split("\n").length;
+    assert.ok(n <= 500, `${p} is ${n} lines (max 500). Split it.`);
+  }
 });

@@ -1,3 +1,4 @@
+import { useId } from "react";
 import React from "react";
 
 export type MoyinPose = "idle" | "cheer" | "think" | "sleepy" | "body-double" | "smile";
@@ -719,6 +720,8 @@ export function MoyinMascot({
 
 export interface MoyinPeekingProps {
   className?: string;
+  /** Set when Moyin looks over a wall or hill: hides the chin behind it. */
+  overEdge?: boolean;
   width?: number | string;
   height?: number | string;
   pose?: "smile" | "cheer" | "think" | "sleepy";
@@ -736,7 +739,9 @@ export function MoyinPeeking({
   height,
   pose = "smile",
   showPaws = true,
+  overEdge = false,
 }: MoyinPeekingProps) {
+  const clip = useId();
   return (
     <div
       className={`relative inline-flex items-center justify-center aspect-[72/52] ${className}`}
@@ -750,6 +755,17 @@ export function MoyinPeeking({
         aria-hidden="true"
       >
         {/* Breathing group: the head scales slowly so Moyin breathes while idle. */}
+        <defs>
+          {/* The stripes stop where the head stops. */}
+          <clipPath id={`${clip}-head`}>
+            <circle cx="50" cy="42" r="28" />
+          </clipPath>
+          {/* Over an edge, the chin is hidden behind it and only the paws show. */}
+          <clipPath id={`${clip}-edge`}>
+            <rect x="0" y="0" width="100" height="62" />
+          </clipPath>
+        </defs>
+        <g clipPath={overEdge ? `url(#${clip}-edge)` : undefined}>
         <g className="moyin-head">
         {/* Badger Ears */}
         <ellipse cx="26" cy="30" rx="10" ry="12" fill="#2A1B4D" />
@@ -765,14 +781,16 @@ export function MoyinPeeking({
 
         {/* Outer White Badger Stripe */}
         <path
-          d="M 40 14 Q 50 11 60 14 L 56 46 Q 50 49 44 46 Z"
+          d="M 38 10 H 62 L 56 46 Q 50 49 44 46 Z"
           fill="#FFFDF7"
+          clipPath={`url(#${clip}-head)`}
         />
 
         {/* Signature Warm Honey Forehead Stripe */}
         <path
-          d="M 46 13 Q 50 11 54 13 L 53 43 Q 50 45 47 43 Z"
+          d="M 45 10 H 55 L 52.4 34 Q 50 37.5 47.6 34 Z"
           fill="#F5A524"
+          clipPath={`url(#${clip}-head)`}
         />
 
         {/* Rosy Blush Cheeks */}
@@ -795,12 +813,12 @@ export function MoyinPeeking({
         ) : pose === "think" ? (
           <>
             {/* Thoughtful curved brows */}
-            <path d="M 39 36 Q 43 33.5 47 35.5" stroke="#2A1B4D" strokeWidth="1.8" fill="none" strokeLinecap="round" />
-            <path d="M 53 34 Q 56.5 31.5 61 33.5" stroke="#2A1B4D" strokeWidth="2" fill="none" strokeLinecap="round" />
-            <circle cx="44" cy="40.5" r="3.8" fill="#2A1B4D" />
-            <circle cx="45.5" cy="39" r="1.4" fill="#FFF" />
-            <circle cx="58" cy="40.5" r="3.8" fill="#2A1B4D" />
-            <circle cx="59.5" cy="39" r="1.4" fill="#FFF" />
+            <path d="M 37.5 37 Q 41 34.8 45 36.6" stroke="#2A1B4D" strokeWidth="1.8" fill="none" strokeLinecap="round" />
+            <path d="M 55 35 Q 58.5 32.4 62.5 34.4" stroke="#2A1B4D" strokeWidth="2" fill="none" strokeLinecap="round" />
+            <circle cx="42" cy="43" r="4.2" fill="#2A1B4D" />
+            <circle cx="43.6" cy="41.2" r="1.5" fill="#FFF" />
+            <circle cx="58" cy="43" r="4.2" fill="#2A1B4D" />
+            <circle cx="59.6" cy="41.2" r="1.5" fill="#FFF" />
           </>
         ) : (
           <>
@@ -827,6 +845,7 @@ export function MoyinPeeking({
         ) : (
           <path d="M 46 52.5 Q 50 57.5 54 52.5" stroke="#2A1B4D" strokeWidth="2.2" fill="#E88AA6" strokeLinecap="round" />
         )}
+        </g>
         </g>
 
         {/* Paws Resting on the Edge. Outside the breathing group so they stay planted. */}

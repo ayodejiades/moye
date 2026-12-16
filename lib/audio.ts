@@ -85,3 +85,32 @@ export function playChime(type: ChimeType, enabled = true) {
     // Audio synthesis fallback silently ignored
   }
 }
+
+/** C major pentatonic: any two of these sound pleasant together, so there is no wrong note. */
+const SCALE = [261.63, 293.66, 329.63, 392, 440, 523.25, 587.33, 659.25, 783.99, 880];
+let shared: AudioContext | null = null;
+
+/**
+ * One short, soft note for a tap on a toy. `step` climbs the scale, so counting up sounds
+ * like going up. Uses a single shared AudioContext because browsers limit how many may exist.
+ */
+export function playNote(step: number, enabled: boolean) {
+  if (!enabled || typeof window === "undefined" || !("AudioContext" in window)) return;
+  try {
+    shared ??= new AudioContext();
+    if (shared.state === "suspended") void shared.resume();
+    const now = shared.currentTime;
+    const osc = shared.createOscillator();
+    const gain = shared.createGain();
+    osc.type = "triangle";
+    osc.frequency.value = SCALE[Math.max(0, Math.min(SCALE.length - 1, Math.round(step)))];
+    gain.gain.setValueAtTime(0, now);
+    gain.gain.linearRampToValueAtTime(0.11, now + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+    osc.connect(gain).connect(shared.destination);
+    osc.start(now);
+    osc.stop(now + 0.42);
+  } catch {
+    // Sound is extra. The same feedback is on screen.
+  }
+}
