@@ -3,8 +3,8 @@
 // Every claim on this page is checked by tests/privacy.test.mjs, which greps the repo for
 // analytics, cookies, remote storage and outbound requests. If someone adds tracking,
 // that test fails and this page stops being true.
-import Link from "next/link";
-import { MoyinMascot } from "@/components/moyin-mascot";
+import { AppHeader } from "@/components/app-header";
+import { MoyinStill } from "@/components/landing/moyin-still";
 
 export const metadata = {
   title: "Privacy: Moye",
@@ -13,22 +13,13 @@ export const metadata = {
 
 export default function PrivacyPage() {
   return (
-    <main className="min-h-screen flex flex-col bg-[var(--paper)] text-[var(--plum-900)]">
-      <header className="border-b border-[var(--border)] bg-white">
-        <div className="max-w-3xl mx-auto px-6 py-4 flex items-center justify-between gap-3">
-          <Link href="/" className="text-2xl font-bold lowercase tracking-tight min-h-11 inline-flex items-center">
-            moye
-          </Link>
-          <Link href="/" data-demo="privacy-home" className="btn-3d btn-3d-card btn-3d-header">
-            Back to the start
-          </Link>
-        </div>
-      </header>
+    <div className="min-h-screen flex flex-col bg-[var(--paper)] text-[var(--plum-900)]">
+      <AppHeader home="/" homeDemo="privacy-home" />
 
-      <div className="flex-1 max-w-3xl mx-auto px-6 py-10 flex flex-col gap-8">
-        <div className="flex items-center gap-4">
-          <MoyinMascot pose="smile" size={80} />
-          <div>
+      <main className="flex-1 max-w-3xl mx-auto px-4 sm:px-6 py-10 flex flex-col gap-8">
+        <div className="flex flex-wrap items-center gap-4">
+          <MoyinStill pose="smile" eager className="h-20 w-16 shrink-0" />
+          <div className="flex-1 basis-56">
             <h1 className="text-3xl font-bold tracking-tight">What Moye keeps</h1>
             <p className="text-base text-[var(--fg-muted)] mt-1 text-pretty">
               The short version: everything stays on this device, and nothing is sent anywhere.
@@ -41,7 +32,7 @@ export default function PrivacyPage() {
             What Moye stores
           </h2>
           <p className="text-base text-[var(--fg-muted)] text-pretty">
-            Four things, all saved in this browser on this device. Clearing your browser data removes
+            Three things, all saved in this browser on this device. Clearing your browser data removes
             all of them.
           </p>
           <ul className="flex flex-col gap-2">
@@ -49,7 +40,7 @@ export default function PrivacyPage() {
               {
                 what: "Learning progress",
                 detail:
-                  "Which questions were answered, what was learned, honey earned and levels finished. Stored as moye_global_state.",
+                  "Names and country typed at the start, which questions were answered, what was learned, honey earned and levels finished. Stored as moye_global_state.",
               },
               {
                 what: "Comfort settings",
@@ -61,9 +52,9 @@ export default function PrivacyPage() {
                 detail: "Whether you felt full of energy, okay or tired last time. Stored as moye_energy_checkin.",
               },
             ].map((item) => (
-              <li key={item.what} className="p-4 rounded-xl bg-white border border-[var(--border)]">
+              <li key={item.what} className="p-4 rounded-2xl bg-[var(--surface)] border border-[var(--border)]">
                 <span className="block font-bold text-[var(--plum-900)]">{item.what}</span>
-                <span className="block text-sm text-[var(--fg-muted)] mt-1 text-pretty">{item.detail}</span>
+                <span className="block text-base text-[var(--fg-muted)] mt-1 text-pretty">{item.detail}</span>
               </li>
             ))}
           </ul>
@@ -110,17 +101,17 @@ export default function PrivacyPage() {
             Removing everything
           </h2>
           <p className="text-base text-[var(--fg-muted)] text-pretty">
-            Clearing this browser&apos;s site data for Moye removes all four items above, immediately
+            Clearing this browser&apos;s site data for Moye removes all three items above, immediately
             and permanently. There is nothing held anywhere else, so there is nothing else to ask
             anyone to delete.
           </p>
         </section>
 
-        <p className="text-sm text-[var(--fg-muted)]">
+        <p className="text-base text-[var(--fg-muted)]">
           Last reviewed with the code in this repository. If that code changes, the checks behind
           this page run again.
         </p>
-      </div>
-    </main>
+      </main>
+    </div>
   );
 }
