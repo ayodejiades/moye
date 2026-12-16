@@ -3,11 +3,13 @@ import { Color, CylinderGeometry, Group, MathUtils, Mesh, MeshPhysicalMaterial, 
 import { createBase, Spring, type SceneHandle } from "./base";
 import { buildDrop, honeyMaterial } from "./honey";
 import { add, C, HILL_R, turned } from "./kit";
-import { createRig } from "./rig";
+import { createRig, type Mood } from "./rig";
 
 export interface JarScene extends SceneHandle {
   /** 0 is empty, 1 is full. Full puts Moyin to sleep. */
   setLevel(level: number): void;
+  /** Overrides what the level chose, until the level is set again. */
+  setMood(mood: Mood): void;
 }
 
 const JAR_X = 1.35;
@@ -108,6 +110,10 @@ export function createJarScene(canvas: HTMLCanvasElement, onLost: () => void): J
       base.frame(w, h, view, 0.2, view / 2 - (112 / h) * view, 1.1);
       base.wake();
       base.draw();
+    },
+    setMood(mood) {
+      rig.setMood(mood);
+      base.wake();
     },
     setLevel(next) {
       const rising = next > level.target;

@@ -1,87 +1,54 @@
 "use client";
 
 import { Suspense } from "react";
-import { useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { useMoyeStore } from "@/lib/moye-store";
-import { MoyinMascot } from "@/components/moyin-mascot";
-import { HoneyJarIcon, SparkIcon, CheckIcon } from "@/components/ui/svg-icons";
+import { useSearchParams } from "next/navigation";
+import { ChildMoyin } from "@/components/child-moyin";
 import { ComfortButton } from "@/components/comfort-button";
+import { DoneJar } from "@/components/done-jar";
+import { DEFAULT_HONEY_CONFIG } from "@/lib/honey";
+import { SKILL_NODES } from "@/lib/levels";
+import { useMoyeStore } from "@/lib/moye-store";
 
 function DoneContent() {
-  const { state } = useMoyeStore();
-  const searchParams = useSearchParams();
-  const levelParam = searchParams.get("level") || "s1";
-
-  const levelNames: Record<string, string> = {
-    s1: "Level 1: Counting & Stories",
-    s2: "Level 2: Money & Snacks",
-    s3: "Level 3: Bundles of Ten",
-    s4: "Level 4: Dino Shapes",
-  };
-
-  const currentLevelName = levelNames[levelParam] || "Level 1";
+  const { state, mounted } = useMoyeStore();
+  const levelId = useSearchParams().get("level") || "s1";
+  const level = SKILL_NODES.find((n) => n.id === levelId) ?? SKILL_NODES[0];
+  // The jar scene shows Moyin bare, so a dressed child keeps their own Moyin instead.
+  const dressed = Boolean(state.equippedHat || state.equippedGlasses || state.equippedScarf || state.equippedPet);
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-[var(--paper)] text-[var(--plum-900)] px-6 py-12">
-      <div className="w-full max-w-md flex justify-end mb-4">
-        <ComfortButton />
+    <div className="flex min-h-screen flex-col items-center bg-[var(--paper)] px-4 pb-16 text-[var(--plum-900)]">
+      <div className="flex h-16 w-full max-w-lg items-center justify-end">
+        <ComfortButton quiet />
       </div>
-      <div
-        data-demo="done-for-today"
-        className="max-w-md w-full bg-white rounded-3xl p-8 border-2 border-[var(--border)] shadow-sm text-center space-y-6"
-      >
-        <div className="flex justify-center">
-          <MoyinMascot pose="sleepy" size={160} />
+
+      <main data-demo="done-for-today" className="flex w-full max-w-lg flex-col items-center gap-6 text-center">
+        <div className="flex min-h-96 w-full max-w-sm items-end justify-center overflow-hidden rounded-3xl bg-[var(--plum-900)]">
+          {!mounted ? null : dressed ? (
+            <span className="pb-6">
+              <ChildMoyin pose="sleepy" size={256} />
+            </span>
+          ) : (
+            <DoneJar level={Math.min(1, state.honeyBalance / DEFAULT_HONEY_CONFIG.dailyCap)} />
+          )}
         </div>
 
-        <div className="space-y-2">
-          <div className="inline-flex items-center gap-1.5 bg-teal-50 border border-[var(--teal-500)] text-[var(--teal-700)] px-3 py-1 rounded-lg text-xs font-bold">
-            <CheckIcon size={14} />
-            <span>{currentLevelName} Complete (15 Questions Mastered)</span>
-          </div>
+        <h1 className="text-3xl font-bold">Done for today. Rest anytime.</h1>
+        <p className="text-lg text-[var(--fg-muted)]">
+          {state.completedLevels.includes(level.id)
+            ? `You finished ${level.title}.`
+            : `${level.title} will wait for you.`}
+        </p>
+        <p className="text-lg font-bold text-[var(--honey-700)]">{state.honeyBalance} honey in your jar</p>
 
-          <h1 className="text-3xl font-bold tracking-tight text-[var(--plum-900)]">
-            Done for today. Rest anytime.
-          </h1>
-          <p className="text-base text-[var(--fg-muted)] leading-relaxed">
-            All 15 questions mastered. Next level unlocked automatically! Moyin is proud of you.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-2 gap-4 py-2">
-          <div className="bg-amber-50 rounded-2xl p-4 border border-[var(--honey-500)] flex flex-col items-center">
-            <HoneyJarIcon size={34} />
-            <span className="text-xl font-bold text-[var(--honey-700)] mt-1">+{state.honeyBalance}</span>
-            <span className="text-xs font-semibold text-[var(--honey-700)]">Honey Earned</span>
-          </div>
-          <div className="bg-[var(--plum-100)] rounded-2xl p-4 border border-[var(--plum-500)] flex flex-col items-center">
-            <SparkIcon size={34} />
-            <span className="text-xl font-bold text-[var(--plum-900)] mt-1">{state.streakDays} Days</span>
-            <span className="text-xs font-semibold text-[var(--plum-700)]">Spark Streak</span>
-          </div>
-        </div>
-
-        <div className="bg-purple-50/60 rounded-2xl p-4 text-xs text-[var(--plum-700)] text-left">
-          <span className="font-bold">Next level ready: </span>
-          <span>Explore the next unlocked node on your learning path!</span>
-        </div>
-
-        <div className="flex flex-col gap-3 pt-2">
-          <Link
-            href="/learn"
-            className="btn-3d btn-3d-teal w-full text-base py-3"
-          >
-            Continue to Next Level
-          </Link>
-          <Link
-            href="/hive"
-            className="btn-3d btn-3d-honey w-full text-base"
-          >
-            Visit Moyin&apos;s Hive
-          </Link>
-        </div>
-      </div>
+        <Link href="/learn" className="btn-3d btn-3d-plum w-full max-w-xs text-base">
+          Back to the path
+        </Link>
+        <Link href="/hive" className="inline-flex min-h-11 items-center text-base font-semibold text-[var(--plum-700)] hover:underline">
+          See Moyin&apos;s hive
+        </Link>
+      </main>
     </div>
   );
 }
