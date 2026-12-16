@@ -10,10 +10,17 @@ const lexend = Lexend({
   weight: ["400", "500", "600", "700"],
 });
 
+const title = "Moye: Calm Adaptive Learning with Moyin";
+const description =
+  "Short, gentle lessons that adjust to each child. No timers and no shame. Moyin the honey badger sits beside them the whole way.";
+
 export const metadata: Metadata = {
-  title: "Moye: Calm Adaptive Learning with Moyin",
-  description:
-    "Short, gentle lessons that adjust to each child. No timers and no shame. Moyin the honey badger sits beside them the whole way.",
+  // Shared links need a full address. The picture is app/opengraph-image.jpg, made by scripts/moyin-stills.mjs.
+  metadataBase: new URL("https://moye-bay.vercel.app"),
+  title,
+  description,
+  openGraph: { title, description, siteName: "Moye", type: "website", locale: "en_GB" },
+  twitter: { card: "summary_large_image", title, description },
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
