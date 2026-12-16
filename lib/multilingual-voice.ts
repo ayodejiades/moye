@@ -77,7 +77,7 @@ export const LOCALIZED_ENCOURAGEMENTS: Record<
     correct: [
       "Well done! You solved it calmly.",
       "Nice thinking! That is correct.",
-      "Sweet success! More honey for you.",
+      "Sweet success! You did it.",
       "Wonderful effort! Your spark is bright.",
     ],
     retry: [
@@ -207,7 +207,7 @@ export const QUESTION_LOCALIZATIONS: Record<
     pcm: {
       prompt: "Rex get 3 fossil stones inside nest and find 3 more for road. How many stones now?",
       hint: "Double of 3 na 6!",
-      readAloud: "Count 3 plus 3 items.",
+      readAloud: "Rex get 3 fossil stones inside nest and find 3 more for road. How many stones now?",
     },
     yo: {
       prompt: "Rex ni okuta 3 ninu ite, o si tun ri 3 sii lori ona. Eelo ni okuta re nisisiyi?",
@@ -234,7 +234,7 @@ export const QUESTION_LOCALIZATIONS: Record<
     pcm: {
       prompt: "Five fossil stones dey near water and two dey for grass. How many altogether?",
       hint: "Count up from 5: 6, 7!",
-      readAloud: "Add 5 and 2.",
+      readAloud: "Five fossil stones dey near water and two dey for grass. How many altogether?",
     },
     yo: {
       prompt: "Okuta 5 wa legbee odo ati 2 lori koriko. Melo ni lapapo?",
@@ -286,13 +286,17 @@ export const QUESTION_LOCALIZATIONS: Record<
   },
 };
 
+/** The hand written rows talk about Rex and fossil stones, so they fit this theme only. */
+export const TRANSLATED_THEME = "dinosaurs";
+
 /** Get localized prompt, hint, and read aloud text for a question */
 export function getLocalizedQuestionContent(
   questionId: string,
   language: VoiceLanguage,
-  defaults: { prompt: string; hint: string; readAloud: string }
+  defaults: { prompt: string; hint: string; readAloud: string },
+  themeId: string = TRANSLATED_THEME,
 ): { prompt: string; hint: string; readAloud: string } {
-  if (language === "en") return defaults;
+  if (!hasQuestionTranslation(questionId, language, themeId) || language === "en") return defaults;
   const qMap = QUESTION_LOCALIZATIONS[questionId];
   if (qMap && qMap[language]) {
     const loc = qMap[language]!;
@@ -314,8 +318,13 @@ export function translatedQuestionCount(language: VoiceLanguage): number {
 }
 
 /** True when this question is shown and read in the chosen language, not in English. */
-export function hasQuestionTranslation(questionId: string, language: VoiceLanguage): boolean {
-  return language === "en" || Boolean(QUESTION_LOCALIZATIONS[questionId]?.[language]);
+export function hasQuestionTranslation(
+  questionId: string,
+  language: VoiceLanguage,
+  themeId: string = TRANSLATED_THEME,
+): boolean {
+  if (language === "en") return true;
+  return themeId === TRANSLATED_THEME && Boolean(QUESTION_LOCALIZATIONS[questionId]?.[language]);
 }
 
 /**
@@ -336,7 +345,7 @@ export function languageCoverageNote(language: VoiceLanguage, totalQuestions: nu
   if (language === "en") return `All ${totalQuestions} questions.`;
   const label = SUPPORTED_VOICE_LANGUAGES.find((l) => l.id === language)?.label ?? language;
   const count = translatedQuestionCount(language);
-  return `${count} of ${totalQuestions} questions are written in ${label} so far. The rest stay in English.`;
+  return `${count} of ${totalQuestions} questions are written in ${label} so far, for the Dinosaurs theme. The rest stay in English.`;
 }
 
 /** What the child will actually hear, given the voices this device has. */

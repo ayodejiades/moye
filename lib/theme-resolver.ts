@@ -1,4 +1,5 @@
 import { type Question, type ThemeWordBank, type LocalePack } from "./content-schema";
+import { nounFor } from "./plural";
 
 export const DINOSAURS_THEME: ThemeWordBank = {
   id: "dinosaurs",
@@ -32,8 +33,8 @@ export const SPACE_THEME: ThemeWordBank = {
   icon: "space",
   items: {
     hero: "Comet Moyin",
-    item_plural: "bright stars",
-    item_singular: "bright star",
+    item_plural: "stars",
+    item_singular: "star",
     collector: "sky watcher",
     habitat: "night sky",
   },
@@ -148,6 +149,10 @@ export function renderQuestion(
 
   const replaceSlots = (text: string) => {
     return text
+      // A count in front picks the noun: "1 football", "8 footballs", "3 gold stars".
+      .replace(/\b(\d+) ((?:[a-z]+ )?){theme_items}/g, (_, count: string, word: string) =>
+        `${count} ${word}${nounFor(Number(count), theme.items.item_singular, theme.items.item_plural)}`,
+      )
       .replace(/{theme_hero}/g, theme.items.hero)
       .replace(/{theme_items}/g, theme.items.item_plural)
       .replace(/{theme_item}/g, theme.items.item_singular)

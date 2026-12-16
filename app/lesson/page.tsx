@@ -71,7 +71,7 @@ function LessonPlayerContent() {
   const theme = state.selectedTheme;
   const locale = LOCALE_BY_LENS[state.selectedCurriculum] ?? "en-NG";
   const rendered = useMemo(() => renderQuestion(question, theme, locale), [question, theme, locale]);
-  const content = getLocalizedQuestionContent(question.id, narrationLanguage, rendered);
+  const content = getLocalizedQuestionContent(question.id, narrationLanguage, rendered, theme);
   const readText = content.readAloud || content.prompt;
   const language = SUPPORTED_VOICE_LANGUAGES.find((l) => l.id === narrationLanguage)?.label ?? narrationLanguage;
   const voiceNote = languageVoiceNote(narrationLanguage, deviceVoices);
@@ -82,7 +82,7 @@ function LessonPlayerContent() {
   const exampleRendered = exampleSource ? renderQuestion(exampleSource, theme, locale) : null;
   const exampleContent =
     exampleSource && exampleRendered
-      ? getLocalizedQuestionContent(exampleSource.id, narrationLanguage, exampleRendered)
+      ? getLocalizedQuestionContent(exampleSource.id, narrationLanguage, exampleRendered, theme)
       : null;
   const scaffold = scaffoldForQuestion({
     tier: question.tier,
@@ -94,7 +94,7 @@ function LessonPlayerContent() {
   });
   const example = turn.phase === "example" ? scaffold.example : null;
   const heardText = example
-    ? [example.prompt, ...example.steps.map((s) => s.label), `So the answer is ${example.answer}`].join(". ")
+    ? [example.prompt, ...example.steps.map((s) => s.label), `The answer is: ${example.answer}`].join(". ")
     : readText;
 
   // A new question or example takes the keyboard and the screen reader with it.
@@ -268,12 +268,13 @@ function LessonPlayerContent() {
                   )}
                   {narrationLanguage !== "en" && (
                     <div data-demo="language-note" className="space-y-1 text-base text-[var(--fg-muted)]">
-                      {hasQuestionTranslation(question.id, narrationLanguage) ? (
+                      {hasQuestionTranslation(question.id, narrationLanguage, theme) ? (
                         <p>English: {rendered.prompt}</p>
                       ) : (
                         <p>
                           Not yet written in {language}, so this question is in English. {language} covers{" "}
-                          {translatedQuestionCount(narrationLanguage)} of {TOTAL_QUESTION_COUNT} questions so far.
+                          {translatedQuestionCount(narrationLanguage)} of {TOTAL_QUESTION_COUNT} questions so far, all in the
+                          Dinosaurs theme.
                         </p>
                       )}
                       {voiceNote && <p>{voiceNote}</p>}

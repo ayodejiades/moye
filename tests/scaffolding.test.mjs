@@ -47,26 +47,21 @@ test("[B5] scaffolding is only for the supported tiers", () => {
   assert.equal(scaffoldForQuestion({ ...base, tier: 3 }).level, "none");
 });
 
-test("[B5] hints become one step per instruction", () => {
-  // Each clause becomes its own step, and a count sequence becomes one step per number
-  // so a child can put a finger on each.
-  assert.deepEqual(buildSteps("Start with 4, then count up two more: 5, 6").map((s) => s.label), [
+test("[B5] hints become one step per sentence", () => {
+  assert.deepEqual(buildSteps("Start with 4. Count up two more, to 5 and then 6.").map((s) => s.label), [
     "Start with 4",
-    "count up two more",
-    "5",
-    "6",
+    "Count up two more, to 5 and then 6",
   ]);
 });
 
-test("[B5] a hint with no separator is shown whole, never mangled", () => {
+test("[B5] a hint of one sentence is shown whole, never mangled", () => {
   assert.deepEqual(buildSteps("Double 3 is 6").map((s) => s.label), ["Double 3 is 6"]);
   assert.deepEqual(buildSteps("").map((s) => s.label), []);
   assert.deepEqual(buildSteps("   ").map((s) => s.label), []);
 });
 
-test("[B5] trailing exclamation is trimmed once, not left dangling", () => {
-  const steps = buildSteps("Start at 6: 7, 8, 9!");
-  assert.deepEqual(steps.map((s) => s.label), ["Start at 6", "7", "8", "9"]);
+test("[B5] the last full stop or exclamation is trimmed once, not left dangling", () => {
+  assert.deepEqual(buildSteps("Count them. You get 9!").map((s) => s.label), ["Count them", "You get 9"]);
 });
 
 test("[B5] the intro invites the child in without saying it is easy", () => {

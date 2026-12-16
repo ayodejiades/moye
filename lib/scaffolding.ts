@@ -111,23 +111,16 @@ export function scaffoldForQuestion(input: {
 }
 
 /**
- * Turns a hint sentence into separate steps.
- *
- * The hints in the lesson bank are written as instructions ("Start with 4, then count up
- * two more: 5, 6!"), so splitting on the natural separators gives a child-sized step
- * list. If a hint has no separator, it is shown whole rather than mangled.
+ * Turns a hint into steps, one for each sentence. The hints in the lesson bank are written
+ * as whole sentences, so a step is never a bare number or half a thought.
  */
 export function buildSteps(hint: string): WorkedStep[] {
-  const trimmed = hint.trim();
-  if (!trimmed) return [];
-
-  const parts = trimmed
-    .split(/,\s*(?:then\s+)?|\s+then\s+|:/i)
-    .map((part) => part.replace(/!\s*$/, "").trim())
-    .filter((part) => part.length > 0);
-
-  if (parts.length <= 1) return [{ label: trimmed.replace(/!\s*$/, "") }];
-  return parts.map((label) => ({ label }));
+  return hint
+    .trim()
+    .split(/(?<=[.!?])\s+/)
+    .map((part) => part.replace(/[.!]$/, "").trim())
+    .filter((part) => part.length > 0)
+    .map((label) => ({ label }));
 }
 
 /**

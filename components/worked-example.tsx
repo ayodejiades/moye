@@ -47,7 +47,7 @@ export function WorkedExamplePanel({
             </li>
           ))}
         </ol>
-        <p className="text-xl font-bold text-[var(--teal-700)]">So the answer is {example.answer}.</p>
+        <p className="text-xl font-bold text-[var(--teal-700)]">The answer is: {example.answer.replace(/\.$/, "")}.</p>
         <button
           type="button"
           data-demo="worked-example-read"

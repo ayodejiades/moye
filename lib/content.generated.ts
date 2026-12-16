@@ -175,8 +175,8 @@ export const CONTENT_THEMES: ThemeWordBank[] = [
     "icon": "space",
     "items": {
       "hero": "Comet Moyin",
-      "item_plural": "bright stars",
-      "item_singular": "bright star",
+      "item_plural": "stars",
+      "item_singular": "star",
       "collector": "sky watcher",
       "habitat": "night sky"
     }
@@ -197,7 +197,7 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "tier": 1,
         "promptTemplate": "{theme_hero} found 4 {theme_items} in the morning and 2 more in the afternoon. How many {theme_items} altogether?",
         "readAloudText": "{theme_hero} found 4 {theme_items} in the morning and 2 more in the afternoon. How many {theme_items} altogether?",
-        "hint": "Start with 4, then count up two more: 5, 6!",
+        "hint": "Start with 4. Count up two more, to 5 and then 6.",
         "options": [
           {
             "id": "opt-1",
@@ -224,8 +224,8 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "skillId": "count-within-10",
         "tier": 1,
         "promptTemplate": "{theme_hero} has 3 {theme_items} in a nest and finds 3 more on the path. How many {theme_items} now?",
-        "readAloudText": "Count 3 plus 3 items.",
-        "hint": "Double 3 is 6!",
+        "readAloudText": "{theme_hero} has 3 {theme_items} in a nest and finds 3 more on the path. How many {theme_items} now?",
+        "hint": "Start with 3. Count up three more, to 4, 5 and 6.",
         "options": [
           {
             "id": "opt-1-2a",
@@ -252,8 +252,8 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "skillId": "count-within-10",
         "tier": 1,
         "promptTemplate": "There are 5 {theme_items} near the river and 2 {theme_items} on the grass. How many in total?",
-        "readAloudText": "Add 5 and 2.",
-        "hint": "Count up from 5: 6, 7!",
+        "readAloudText": "There are 5 {theme_items} near the river and 2 {theme_items} on the grass. How many in total?",
+        "hint": "Start with 5. Count up two more, to 6 and then 7.",
         "options": [
           {
             "id": "opt-1-3a",
@@ -280,8 +280,8 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "skillId": "count-within-10",
         "tier": 2,
         "promptTemplate": "Moyin spotted 6 {theme_items} in a row, then 3 more flew down. How many are there altogether?",
-        "readAloudText": "What is 6 plus 3?",
-        "hint": "Start at 6: 7, 8, 9!",
+        "readAloudText": "Moyin spotted 6 {theme_items} in a row, then 3 more flew down. How many are there altogether?",
+        "hint": "Start with 6. Count up three more, to 7, 8 and 9.",
         "options": [
           {
             "id": "opt-1-4a",
@@ -307,9 +307,9 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "id": "q-math-1-5",
         "skillId": "count-within-10",
         "tier": 1,
-        "promptTemplate": "{kid} gathered 7 {theme_items} and was gifted 1 more. How many {theme_items} does {kid} have?",
-        "readAloudText": "What is 7 plus 1?",
-        "hint": "One more than 7 is 8.",
+        "promptTemplate": "{kid} gathered 7 {theme_items} and was given 1 more. How many {theme_items} does {kid} have now?",
+        "readAloudText": "{kid} gathered 7 {theme_items} and was given 1 more. How many {theme_items} does {kid} have now?",
+        "hint": "Start with 7. One more makes 8.",
         "options": [
           {
             "id": "opt-1-5a",
@@ -335,9 +335,9 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "id": "q-math-1-6",
         "skillId": "count-within-10",
         "tier": 2,
-        "promptTemplate": "Two friends shared: {kid} brought 2 {theme_items} and Moyin brought 5 {theme_items}. How many do they have combined?",
-        "readAloudText": "Combine 2 and 5 items.",
-        "hint": "Adding 2 to 5 gives 7.",
+        "promptTemplate": "{kid} brought 2 {theme_items} and Moyin brought 5 {theme_items}. How many do they have together?",
+        "readAloudText": "{kid} brought 2 {theme_items} and Moyin brought 5 {theme_items}. How many do they have together?",
+        "hint": "Start with 5. Count up two more, to 6 and then 7.",
         "options": [
           {
             "id": "opt-1-6a",
@@ -363,9 +363,9 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "id": "q-math-1-7",
         "skillId": "count-within-10",
         "tier": 2,
-        "promptTemplate": "Look closely: 4 {theme_items} on the left branch and 4 {theme_items} on the right branch. How many in total?",
-        "readAloudText": "Count 4 plus 4 items.",
-        "hint": "4 plus 4 equals 8.",
+        "promptTemplate": "{kid} put 4 {theme_items} in a red box and 4 {theme_items} in a blue box. How many are there in total?",
+        "readAloudText": "{kid} put 4 {theme_items} in a red box and 4 {theme_items} in a blue box. How many are there in total?",
+        "hint": "Start with 4. Count up four more, to 5, 6, 7 and 8.",
         "options": [
           {
             "id": "opt-1-7a",
@@ -391,9 +391,9 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "id": "q-math-1-8",
         "skillId": "count-within-10",
         "tier": 1,
-        "promptTemplate": "{theme_hero} had 1 {theme_items} in a pouch and found 8 more in the valley. What is the total count?",
-        "readAloudText": "What is 1 plus 8?",
-        "hint": "Start at 8 and add 1 more: 9!",
+        "promptTemplate": "{theme_hero} had 1 {theme_items} in a bag and found 8 more on the way home. How many is that altogether?",
+        "readAloudText": "{theme_hero} had 1 {theme_items} in a bag and found 8 more on the way home. How many is that altogether?",
+        "hint": "Start with 8. One more makes 9.",
         "options": [
           {
             "id": "opt-1-8a",
@@ -419,9 +419,9 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "id": "q-math-1-9",
         "skillId": "count-within-10",
         "tier": 2,
-        "promptTemplate": "During morning exploration, 5 {theme_items} were counted. In the afternoon, 4 more were seen. How many altogether?",
-        "readAloudText": "Calculate 5 plus 4 items.",
-        "hint": "Think: 5 plus 5 would be 10, so 5 plus 4 is 9.",
+        "promptTemplate": "{kid} counted 5 {theme_items} in the morning and 4 more in the afternoon. How many altogether?",
+        "readAloudText": "{kid} counted 5 {theme_items} in the morning and 4 more in the afternoon. How many altogether?",
+        "hint": "5 and 5 make 10. 5 and 4 is one less, so it makes 9.",
         "options": [
           {
             "id": "opt-1-9a",
@@ -448,8 +448,8 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "skillId": "count-within-10",
         "tier": 2,
         "promptTemplate": "There were 3 green {theme_items} and 6 gold {theme_items}. How many {theme_items} are there in all?",
-        "readAloudText": "Count 3 plus 6.",
-        "hint": "Start with 6: 7, 8, 9!",
+        "readAloudText": "There were 3 green {theme_items} and 6 gold {theme_items}. How many {theme_items} are there in all?",
+        "hint": "Start with 6. Count up three more, to 7, 8 and 9.",
         "options": [
           {
             "id": "opt-1-10a",
@@ -475,9 +475,9 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "id": "q-math-1-11",
         "skillId": "count-within-10",
         "tier": 2,
-        "promptTemplate": "Moyin discovered 2 shiny {theme_items} under a rock and 7 more by the stream. What is the sum?",
-        "readAloudText": "Calculate 2 plus 7.",
-        "hint": "Count 2 up from 7: 8, 9!",
+        "promptTemplate": "Moyin found 2 {theme_items} in a box and 7 more in a bag. How many altogether?",
+        "readAloudText": "Moyin found 2 {theme_items} in a box and 7 more in a bag. How many altogether?",
+        "hint": "Start with 7. Count up two more, to 8 and then 9.",
         "options": [
           {
             "id": "opt-1-11a",
@@ -503,9 +503,9 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "id": "q-math-1-12",
         "skillId": "count-within-10",
         "tier": 3,
-        "promptTemplate": "8 {theme_items} were already in the basket. Moyin added 2 more. How many {theme_items} are in the basket now?",
-        "readAloudText": "What is 8 plus 2?",
-        "hint": "8 and 2 make a friendly 10!",
+        "promptTemplate": "There were 8 {theme_items} in a basket. Moyin added 2 more. How many {theme_items} are in the basket now?",
+        "readAloudText": "There were 8 {theme_items} in a basket. Moyin added 2 more. How many {theme_items} are in the basket now?",
+        "hint": "Start with 8. Count up two more, to 9 and then 10.",
         "options": [
           {
             "id": "opt-1-12a",
@@ -531,9 +531,9 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "id": "q-math-1-13",
         "skillId": "count-within-10",
         "tier": 3,
-        "promptTemplate": "{kid} lined up 6 {theme_items} and a friend placed 4 more alongside them. What is the total count?",
-        "readAloudText": "Count 6 plus 4.",
-        "hint": "6 plus 4 makes 10.",
+        "promptTemplate": "{kid} lined up 6 {theme_items} and a friend added 4 more. How many are there altogether?",
+        "readAloudText": "{kid} lined up 6 {theme_items} and a friend added 4 more. How many are there altogether?",
+        "hint": "Start with 6. Count up four more, to 7, 8, 9 and 10.",
         "options": [
           {
             "id": "opt-1-13a",
@@ -559,9 +559,9 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "id": "q-math-1-14",
         "skillId": "count-within-10",
         "tier": 3,
-        "promptTemplate": "A classic pair: 5 {theme_items} on one stone plate and 5 {theme_items} on the second plate. How many total?",
-        "readAloudText": "Add 5 and 5.",
-        "hint": "Two hands of 5 make 10!",
+        "promptTemplate": "There are 5 {theme_items} on one shelf and 5 {theme_items} on another shelf. How many altogether?",
+        "readAloudText": "There are 5 {theme_items} on one shelf and 5 {theme_items} on another shelf. How many altogether?",
+        "hint": "Hold up 5 fingers and then 5 more. Count them all and you get 10.",
         "options": [
           {
             "id": "opt-1-14a",
@@ -587,9 +587,9 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "id": "q-math-1-15",
         "skillId": "count-within-10",
         "tier": 3,
-        "promptTemplate": "Final challenge for Level 1: {kid} has 9 {theme_items} and finds 1 special {theme_items}. How many now?",
-        "readAloudText": "Count 9 plus 1.",
-        "hint": "One more than 9 gives 10!",
+        "promptTemplate": "Last one in this level. {kid} has 9 {theme_items} and finds 1 more. How many {theme_items} now?",
+        "readAloudText": "Last one in this level. {kid} has 9 {theme_items} and finds 1 more. How many {theme_items} now?",
+        "hint": "Start with 9. One more makes 10.",
         "options": [
           {
             "id": "opt-1-15a",
@@ -625,8 +625,8 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "skillId": "money-simple",
         "tier": 1,
         "promptTemplate": "Moyin bought a snack for {currency}5 and a drink for {currency}3. How much did Moyin spend in total?",
-        "readAloudText": "Moyin bought a snack and a drink. How much did Moyin spend in total?",
-        "hint": "Add 5 and 3 together.",
+        "readAloudText": "Moyin bought a snack for {currency}5 and a drink for {currency}3. How much did Moyin spend in total?",
+        "hint": "Start with 5. Add 3 more to make 8.",
         "options": [
           {
             "id": "opt-2-1a",
@@ -652,9 +652,9 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "id": "q-math-2-2",
         "skillId": "money-simple",
         "tier": 1,
-        "promptTemplate": "{kid} bought fresh fruit for {currency}4 and biscuits for {currency}4. What was the total price?",
-        "readAloudText": "Add 4 and 4 currency units.",
-        "hint": "4 plus 4 equals 8.",
+        "promptTemplate": "{kid} bought fruit for {currency}4 and biscuits for {currency}4. How much was that altogether?",
+        "readAloudText": "{kid} bought fruit for {currency}4 and biscuits for {currency}4. How much was that altogether?",
+        "hint": "4 and 4 make 8.",
         "options": [
           {
             "id": "opt-2-2a",
@@ -680,9 +680,9 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "id": "q-math-2-3",
         "skillId": "money-simple",
         "tier": 1,
-        "promptTemplate": "A small notebook costs {currency}6 and a pencil costs {currency}2. How much for both items?",
-        "readAloudText": "What is 6 plus 2?",
-        "hint": "6 plus 2 equals 8.",
+        "promptTemplate": "A notebook costs {currency}6 and a pencil costs {currency}2. How much for both?",
+        "readAloudText": "A notebook costs {currency}6 and a pencil costs {currency}2. How much for both?",
+        "hint": "Start with 6. Add 2 more to make 8.",
         "options": [
           {
             "id": "opt-2-3a",
@@ -708,9 +708,9 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "id": "q-math-2-4",
         "skillId": "money-simple",
         "tier": 2,
-        "promptTemplate": "Moyin bought a meatpie for {currency}7 and a chilled water for {currency}3. How much did Moyin pay?",
-        "readAloudText": "Calculate 7 plus 3.",
-        "hint": "7 plus 3 makes 10.",
+        "promptTemplate": "Moyin bought a meat pie for {currency}7 and a bottle of water for {currency}3. How much did Moyin pay?",
+        "readAloudText": "Moyin bought a meat pie for {currency}7 and a bottle of water for {currency}3. How much did Moyin pay?",
+        "hint": "Start with 7. Add 3 more to make 10.",
         "options": [
           {
             "id": "opt-2-4a",
@@ -736,9 +736,9 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "id": "q-math-2-5",
         "skillId": "money-simple",
         "tier": 2,
-        "promptTemplate": "{kid} had a {currency}10 note. {kid} spent {currency}4 on plantain chips. How much change was left?",
-        "readAloudText": "Take 4 away from 10.",
-        "hint": "10 minus 4 equals 6.",
+        "promptTemplate": "{kid} had a {currency}10 note and spent {currency}4 on plantain chips. How much change did {kid} get?",
+        "readAloudText": "{kid} had a {currency}10 note and spent {currency}4 on plantain chips. How much change did {kid} get?",
+        "hint": "Start with 10. Take away 4 and you have 6.",
         "options": [
           {
             "id": "opt-2-5a",
@@ -764,9 +764,9 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "id": "q-math-2-6",
         "skillId": "money-simple",
         "tier": 2,
-        "promptTemplate": "Two snack items cost {currency}5 each. What is the total cost for both?",
-        "readAloudText": "What is 5 plus 5?",
-        "hint": "5 plus 5 is 10.",
+        "promptTemplate": "Two snacks cost {currency}5 each. How much for both?",
+        "readAloudText": "Two snacks cost {currency}5 each. How much for both?",
+        "hint": "5 and 5 make 10.",
         "options": [
           {
             "id": "opt-2-6a",
@@ -792,9 +792,9 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "id": "q-math-2-7",
         "skillId": "money-simple",
         "tier": 2,
-        "promptTemplate": "A fruit snack costs {currency}8 and honey candy costs {currency}4. How much total did Moyin spend?",
-        "readAloudText": "Add 8 and 4.",
-        "hint": "8 plus 2 is 10, plus 2 more is 12.",
+        "promptTemplate": "Moyin bought fruit for {currency}8 and honey candy for {currency}4. How much did Moyin spend in total?",
+        "readAloudText": "Moyin bought fruit for {currency}8 and honey candy for {currency}4. How much did Moyin spend in total?",
+        "hint": "8 and 2 make 10. Add 2 more to make 12.",
         "options": [
           {
             "id": "opt-2-7a",
@@ -820,9 +820,9 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "id": "q-math-2-8",
         "skillId": "money-simple",
         "tier": 2,
-        "promptTemplate": "Lunch cost {currency}9 and a hibiscus juice was {currency}6. What is the combined bill?",
-        "readAloudText": "What is 9 plus 6?",
-        "hint": "9 plus 1 is 10, plus 5 more is 15.",
+        "promptTemplate": "Lunch costs {currency}9 and juice costs {currency}6. How much is that together?",
+        "readAloudText": "Lunch costs {currency}9 and juice costs {currency}6. How much is that together?",
+        "hint": "9 and 1 make 10. Add 5 more to make 15.",
         "options": [
           {
             "id": "opt-2-8a",
@@ -848,9 +848,9 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "id": "q-math-2-9",
         "skillId": "money-simple",
         "tier": 2,
-        "promptTemplate": "You hand the shopkeeper a {currency}15 voucher and buy an item for {currency}5. What is your change?",
-        "readAloudText": "Subtract 5 from 15.",
-        "hint": "15 minus 5 leaves 10.",
+        "promptTemplate": "{kid} has {currency}15 and buys a toy for {currency}5. How much is left?",
+        "readAloudText": "{kid} has {currency}15 and buys a toy for {currency}5. How much is left?",
+        "hint": "Start with 15. Take away 5 and you have 10.",
         "options": [
           {
             "id": "opt-2-9a",
@@ -876,8 +876,8 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "id": "q-math-2-10",
         "skillId": "money-simple",
         "tier": 3,
-        "promptTemplate": "{kid} picked a hive scarf treat for {currency}10 and honey candy for {currency}8. How much in all?",
-        "readAloudText": "Add 10 and 8.",
+        "promptTemplate": "{kid} bought a scarf for {currency}10 and honey candy for {currency}8. How much was that in all?",
+        "readAloudText": "{kid} bought a scarf for {currency}10 and honey candy for {currency}8. How much was that in all?",
         "hint": "10 and 8 make 18.",
         "options": [
           {
@@ -904,9 +904,9 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "id": "q-math-2-11",
         "skillId": "money-simple",
         "tier": 3,
-        "promptTemplate": "{kid} has a {currency}20 bill. {kid} purchases a storybook for {currency}12. How much money remains?",
-        "readAloudText": "Subtract 12 from 20.",
-        "hint": "20 minus 10 is 10, minus 2 is 8.",
+        "promptTemplate": "{kid} has a {currency}20 note and buys a storybook for {currency}12. How much money is left?",
+        "readAloudText": "{kid} has a {currency}20 note and buys a storybook for {currency}12. How much money is left?",
+        "hint": "Take 10 from 20 and you have 10. Take 2 more and you have 8.",
         "options": [
           {
             "id": "opt-2-11a",
@@ -932,9 +932,9 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "id": "q-math-2-12",
         "skillId": "money-simple",
         "tier": 3,
-        "promptTemplate": "Chin-chin snacks cost {currency}6 and puff-puff treats cost {currency}7. How much do both cost together?",
-        "readAloudText": "Calculate 6 plus 7.",
-        "hint": "6 plus 6 is 12, plus 1 more is 13.",
+        "promptTemplate": "Chin chin costs {currency}6 and puff puff costs {currency}7. How much do they cost together?",
+        "readAloudText": "Chin chin costs {currency}6 and puff puff costs {currency}7. How much do they cost together?",
+        "hint": "6 and 6 make 12. Add 1 more to make 13.",
         "options": [
           {
             "id": "opt-2-12a",
@@ -960,9 +960,9 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "id": "q-math-2-13",
         "skillId": "money-simple",
         "tier": 3,
-        "promptTemplate": "A special meal is {currency}14 and a natural juice is {currency}6. What is the total sum?",
-        "readAloudText": "What is 14 plus 6?",
-        "hint": "14 plus 6 equals 20.",
+        "promptTemplate": "A meal costs {currency}14 and a juice costs {currency}6. How much altogether?",
+        "readAloudText": "A meal costs {currency}14 and a juice costs {currency}6. How much altogether?",
+        "hint": "14 and 6 make 20.",
         "options": [
           {
             "id": "opt-2-13a",
@@ -970,7 +970,7 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
             "isCorrect": true
           },
           {
-            "id": "opt-2-2b",
+            "id": "opt-2-13b",
             "text": "{currency}19",
             "isCorrect": false,
             "misconceptionTag": "off-by-one"
@@ -988,9 +988,9 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "id": "q-math-2-14",
         "skillId": "money-simple",
         "tier": 3,
-        "promptTemplate": "Moyin held a {currency}20 note and spent {currency}15 on sweet honey bread. How much change returned?",
-        "readAloudText": "Take 15 from 20.",
-        "hint": "20 minus 15 leaves 5.",
+        "promptTemplate": "Moyin had a {currency}20 note and spent {currency}15 on honey bread. How much change did Moyin get?",
+        "readAloudText": "Moyin had a {currency}20 note and spent {currency}15 on honey bread. How much change did Moyin get?",
+        "hint": "Start with 20. Take away 15 and you have 5.",
         "options": [
           {
             "id": "opt-2-14a",
@@ -1016,9 +1016,9 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "id": "q-math-2-15",
         "skillId": "money-simple",
         "tier": 3,
-        "promptTemplate": "Final challenge for Level 2: A snack is {currency}11 and a drink is {currency}9. How much in total?",
-        "readAloudText": "What is 11 plus 9?",
-        "hint": "11 plus 9 makes an exact 20!",
+        "promptTemplate": "Last one in this level. A snack is {currency}11 and a drink is {currency}9. How much in total?",
+        "readAloudText": "Last one in this level. A snack is {currency}11 and a drink is {currency}9. How much in total?",
+        "hint": "11 and 9 make 20.",
         "options": [
           {
             "id": "opt-2-15a",
@@ -1054,8 +1054,8 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "skillId": "place-value-tens",
         "tier": 1,
         "promptTemplate": "If you have 3 bundles of 10 {theme_items} and 4 single {theme_items}, what number is that?",
-        "readAloudText": "If you have 3 tens and 4 ones, what number is that?",
-        "hint": "3 tens is 30, plus 4 more is 34.",
+        "readAloudText": "If you have 3 bundles of 10 {theme_items} and 4 single {theme_items}, what number is that?",
+        "hint": "3 tens make 30. Add 4 more to make 34.",
         "options": [
           {
             "id": "opt-3-1a",
@@ -1081,9 +1081,9 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "id": "q-math-3-2",
         "skillId": "place-value-tens",
         "tier": 1,
-        "promptTemplate": "{kid} counts 2 bundles of 10 twigs and 5 loose twigs. What is the total count?",
-        "readAloudText": "What number has 2 tens and 5 ones?",
-        "hint": "2 tens is 20, plus 5 is 25.",
+        "promptTemplate": "{kid} counts 2 bundles of 10 twigs and 5 loose twigs. How many twigs is that?",
+        "readAloudText": "{kid} counts 2 bundles of 10 twigs and 5 loose twigs. How many twigs is that?",
+        "hint": "2 tens make 20. Add 5 more to make 25.",
         "options": [
           {
             "id": "opt-3-2a",
@@ -1109,9 +1109,9 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "id": "q-math-3-3",
         "skillId": "place-value-tens",
         "tier": 1,
-        "promptTemplate": "In a discovery bag, there are 4 bundles of 10 {theme_items} and 2 singles. What number is that?",
-        "readAloudText": "4 tens and 2 ones make what number?",
-        "hint": "40 plus 2 gives 42.",
+        "promptTemplate": "In a bag there are 4 bundles of 10 {theme_items} and 2 more. What number is that?",
+        "readAloudText": "In a bag there are 4 bundles of 10 {theme_items} and 2 more. What number is that?",
+        "hint": "4 tens make 40. Add 2 more to make 42.",
         "options": [
           {
             "id": "opt-3-3a",
@@ -1137,9 +1137,9 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "id": "q-math-3-4",
         "skillId": "place-value-tens",
         "tier": 2,
-        "promptTemplate": "There are 5 bundles of 10 {theme_items} and zero loose single items. What number is this?",
-        "readAloudText": "What is 5 tens and 0 ones?",
-        "hint": "5 tens with 0 ones is 50.",
+        "promptTemplate": "There are 5 bundles of 10 {theme_items} and no single ones. What number is this?",
+        "readAloudText": "There are 5 bundles of 10 {theme_items} and no single ones. What number is this?",
+        "hint": "5 tens and no ones make 50.",
         "options": [
           {
             "id": "opt-3-4a",
@@ -1165,9 +1165,9 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "id": "q-math-3-5",
         "skillId": "place-value-tens",
         "tier": 2,
-        "promptTemplate": "You tie 1 bundle of 10 stones and have 9 loose stones beside it. What is the total?",
-        "readAloudText": "What is 1 ten and 9 ones?",
-        "hint": "10 plus 9 is 19.",
+        "promptTemplate": "{kid} ties 1 bundle of 10 sticks and has 9 loose sticks beside it. How many sticks is that?",
+        "readAloudText": "{kid} ties 1 bundle of 10 sticks and has 9 loose sticks beside it. How many sticks is that?",
+        "hint": "1 ten is 10. Add 9 more to make 19.",
         "options": [
           {
             "id": "opt-3-5a",
@@ -1193,9 +1193,9 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "id": "q-math-3-6",
         "skillId": "place-value-tens",
         "tier": 2,
-        "promptTemplate": "6 bundles of 10 {theme_items} and 3 single items represent which number?",
-        "readAloudText": "6 tens and 3 ones.",
-        "hint": "60 plus 3 is 63.",
+        "promptTemplate": "What number is 6 bundles of 10 {theme_items} and 3 single ones?",
+        "readAloudText": "What number is 6 bundles of 10 {theme_items} and 3 single ones?",
+        "hint": "6 tens make 60. Add 3 more to make 63.",
         "options": [
           {
             "id": "opt-3-6a",
@@ -1221,9 +1221,9 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "id": "q-math-3-7",
         "skillId": "place-value-tens",
         "tier": 2,
-        "promptTemplate": "{kid} asks: in the number 47, how many full bundles of 10 are there?",
-        "readAloudText": "How many tens are in 47?",
-        "hint": "The tens digit is the first number: 4.",
+        "promptTemplate": "How many bundles of 10 are in the number 47?",
+        "readAloudText": "How many bundles of 10 are in the number 47?",
+        "hint": "Look at the first digit of 47. It is 4.",
         "options": [
           {
             "id": "opt-3-7a",
@@ -1249,9 +1249,9 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "id": "q-math-3-8",
         "skillId": "place-value-tens",
         "tier": 2,
-        "promptTemplate": "{kid} wonders: in the number 28, what digit represents the single loose ones?",
-        "readAloudText": "What is the ones digit in 28?",
-        "hint": "The ones digit is at the right: 8.",
+        "promptTemplate": "In the number 28, which digit shows the ones?",
+        "readAloudText": "In the number 28, which digit shows the ones?",
+        "hint": "Look at the digit on the right of 28. It is 8.",
         "options": [
           {
             "id": "opt-3-8a",
@@ -1277,9 +1277,9 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "id": "q-math-3-9",
         "skillId": "place-value-tens",
         "tier": 3,
-        "promptTemplate": "7 bundles of 10 {theme_items} and 5 singles are placed on a table. What number is that?",
-        "readAloudText": "7 tens and 5 ones.",
-        "hint": "70 plus 5 is 75.",
+        "promptTemplate": "{kid} puts 7 bundles of 10 {theme_items} and 5 single ones on a table. What number is that?",
+        "readAloudText": "{kid} puts 7 bundles of 10 {theme_items} and 5 single ones on a table. What number is that?",
+        "hint": "7 tens make 70. Add 5 more to make 75.",
         "options": [
           {
             "id": "opt-3-9a",
@@ -1305,9 +1305,9 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "id": "q-math-3-10",
         "skillId": "place-value-tens",
         "tier": 3,
-        "promptTemplate": "{kid} packed 3 bundles of 10 items and 8 loose items. Which two-digit number is that?",
-        "readAloudText": "3 tens and 8 ones.",
-        "hint": "30 plus 8 equals 38.",
+        "promptTemplate": "{kid} packed 3 bundles of 10 blocks and 8 loose blocks. How many blocks is that?",
+        "readAloudText": "{kid} packed 3 bundles of 10 blocks and 8 loose blocks. How many blocks is that?",
+        "hint": "3 tens make 30. Add 8 more to make 38.",
         "options": [
           {
             "id": "opt-3-10a",
@@ -1333,9 +1333,9 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "id": "q-math-3-11",
         "skillId": "place-value-tens",
         "tier": 3,
-        "promptTemplate": "{kid} compares collections. Which is greater: 5 bundles of 10 (50) or 2 bundles of 10 (20)?",
+        "promptTemplate": "Which is greater, 50 or 20?",
         "readAloudText": "Which is greater, 50 or 20?",
-        "hint": "5 tens is more than 2 tens.",
+        "hint": "50 is 5 tens and 20 is 2 tens. 5 tens is more, so pick 50.",
         "options": [
           {
             "id": "opt-3-11a",
@@ -1361,9 +1361,9 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "id": "q-math-3-12",
         "skillId": "place-value-tens",
         "tier": 3,
-        "promptTemplate": "8 bundles of 10 {theme_items} and 1 single item make what number?",
-        "readAloudText": "8 tens and 1 one.",
-        "hint": "80 plus 1 is 81.",
+        "promptTemplate": "What number is 8 bundles of 10 {theme_items} and 1 single one?",
+        "readAloudText": "What number is 8 bundles of 10 {theme_items} and 1 single one?",
+        "hint": "8 tens make 80. Add 1 more to make 81.",
         "options": [
           {
             "id": "opt-3-12a",
@@ -1389,9 +1389,9 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "id": "q-math-3-13",
         "skillId": "place-value-tens",
         "tier": 3,
-        "promptTemplate": "{kid} counts: the number 64 is made of 6 tens and how many ones?",
-        "readAloudText": "64 is 6 tens and how many ones?",
-        "hint": "Look at the second digit: 4.",
+        "promptTemplate": "The number 64 is made of 6 tens and how many ones?",
+        "readAloudText": "The number 64 is made of 6 tens and how many ones?",
+        "hint": "Look at the second digit of 64. It is 4.",
         "options": [
           {
             "id": "opt-3-13a",
@@ -1417,9 +1417,9 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "id": "q-math-3-14",
         "skillId": "place-value-tens",
         "tier": 3,
-        "promptTemplate": "{kid} stacked 9 bundles of 10 and 9 single loose items. What number is that?",
-        "readAloudText": "9 tens and 9 ones.",
-        "hint": "90 plus 9 is 99.",
+        "promptTemplate": "{kid} stacked 9 bundles of 10 blocks and 9 loose blocks. What number is that?",
+        "readAloudText": "{kid} stacked 9 bundles of 10 blocks and 9 loose blocks. What number is that?",
+        "hint": "9 tens make 90. Add 9 more to make 99.",
         "options": [
           {
             "id": "opt-3-14a",
@@ -1445,9 +1445,9 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "id": "q-math-3-15",
         "skillId": "place-value-tens",
         "tier": 3,
-        "promptTemplate": "Final challenge for Level 3: 10 full bundles of 10 {theme_items} combine to make what number?",
-        "readAloudText": "What is 10 tens?",
-        "hint": "10 bundles of 10 make 100!",
+        "promptTemplate": "Last one in this level. What number do 10 bundles of 10 {theme_items} make?",
+        "readAloudText": "Last one in this level. What number do 10 bundles of 10 {theme_items} make?",
+        "hint": "Count in tens, ten times. You get to 100.",
         "options": [
           {
             "id": "opt-3-15a",
@@ -1482,9 +1482,9 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "id": "q-math-4-1",
         "skillId": "shapes-geometry",
         "tier": 1,
-        "promptTemplate": "{kid} builds with blocks. How many straight sides does a triangle block have?",
-        "readAloudText": "How many sides on a triangle?",
-        "hint": "Tri means three! A triangle has 3 sides.",
+        "promptTemplate": "{kid} builds with blocks. How many straight sides does a triangle have?",
+        "readAloudText": "{kid} builds with blocks. How many straight sides does a triangle have?",
+        "hint": "Tri means three. A triangle has 3 sides.",
         "options": [
           {
             "id": "opt-4-1a",
@@ -1510,9 +1510,9 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "id": "q-math-4-2",
         "skillId": "shapes-geometry",
         "tier": 1,
-        "promptTemplate": "{kid} asks: how many corners does a square tile have?",
-        "readAloudText": "Count the corners on a square.",
-        "hint": "A square has 4 corners and 4 equal sides.",
+        "promptTemplate": "How many corners does a square have?",
+        "readAloudText": "How many corners does a square have?",
+        "hint": "A square has 4 sides. It has 4 corners too.",
         "options": [
           {
             "id": "opt-4-2a",
@@ -1538,9 +1538,9 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "id": "q-math-4-3",
         "skillId": "shapes-geometry",
         "tier": 1,
-        "promptTemplate": "{kid} wonders: which friendly shape has 0 straight sides and 0 sharp corners?",
-        "readAloudText": "Which shape has no straight sides?",
-        "hint": "A circle is perfectly curved and round.",
+        "promptTemplate": "Which shape has no straight sides and no corners?",
+        "readAloudText": "Which shape has no straight sides and no corners?",
+        "hint": "Think of a wheel. It is round all the way.",
         "options": [
           {
             "id": "opt-4-3a",
@@ -1566,9 +1566,9 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "id": "q-math-4-4",
         "skillId": "shapes-geometry",
         "tier": 1,
-        "promptTemplate": "{kid} draws a door-shaped rectangle with 4 straight sides. How many corners does it have?",
-        "readAloudText": "How many corners on a rectangle?",
-        "hint": "Every 4-sided box has 4 corners.",
+        "promptTemplate": "{kid} draws a rectangle that looks like a door. How many corners does it have?",
+        "readAloudText": "{kid} draws a rectangle that looks like a door. How many corners does it have?",
+        "hint": "Put a finger on each corner of a door. There are 4.",
         "options": [
           {
             "id": "opt-4-4a",
@@ -1594,9 +1594,9 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "id": "q-math-4-5",
         "skillId": "shapes-geometry",
         "tier": 2,
-        "promptTemplate": "{kid} stacks a pentagon building block. How many sides does it have?",
-        "readAloudText": "How many sides on a pentagon?",
-        "hint": "Penta means 5 sides.",
+        "promptTemplate": "How many sides does a pentagon have?",
+        "readAloudText": "How many sides does a pentagon have?",
+        "hint": "Penta means five.",
         "options": [
           {
             "id": "opt-4-5a",
@@ -1622,9 +1622,9 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "id": "q-math-4-6",
         "skillId": "shapes-geometry",
         "tier": 2,
-        "promptTemplate": "{kid} counts the faces. How many square faces make up a clean wooden cube box?",
-        "readAloudText": "Count the faces on a cube.",
-        "hint": "Think of playing dice: 1 through 6!",
+        "promptTemplate": "How many faces does a cube have?",
+        "readAloudText": "How many faces does a cube have?",
+        "hint": "Think of a dice. Its numbers go from 1 to 6.",
         "options": [
           {
             "id": "opt-4-6a",
@@ -1650,9 +1650,9 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "id": "q-math-4-7",
         "skillId": "shapes-geometry",
         "tier": 2,
-        "promptTemplate": "{kid} inspects a honeycomb cell with 6 equal straight edges. What shape is it?",
-        "readAloudText": "A 6-sided shape is called what?",
-        "hint": "Hex means 6: it is a hexagon!",
+        "promptTemplate": "{kid} looks at a honeycomb cell with 6 straight sides. What shape is it?",
+        "readAloudText": "{kid} looks at a honeycomb cell with 6 straight sides. What shape is it?",
+        "hint": "Hex means six.",
         "options": [
           {
             "id": "opt-4-7a",
@@ -1678,9 +1678,9 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "id": "q-math-4-8",
         "skillId": "shapes-geometry",
         "tier": 2,
-        "promptTemplate": "{kid} asks: which curved shape looks like an unpeeled fossil egg or stretched circle?",
-        "readAloudText": "An egg-like shape is called an oval.",
-        "hint": "An oval is an elongated circle.",
+        "promptTemplate": "Which shape looks like a stretched circle?",
+        "readAloudText": "Which shape looks like a stretched circle?",
+        "hint": "It is shaped like an egg.",
         "options": [
           {
             "id": "opt-4-8a",
@@ -1706,9 +1706,9 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "id": "q-math-4-9",
         "skillId": "shapes-geometry",
         "tier": 2,
-        "promptTemplate": "{kid} folds a paper butterfly down the middle and both sides match perfectly. It has:",
-        "readAloudText": "When both sides match, what is that called?",
-        "hint": "Both sides mirror each other: symmetry!",
+        "promptTemplate": "{kid} folds a paper butterfly in half and both sides match. What is that called?",
+        "readAloudText": "{kid} folds a paper butterfly in half and both sides match. What is that called?",
+        "hint": "The two sides are like a mirror.",
         "options": [
           {
             "id": "opt-4-9a",
@@ -1734,9 +1734,9 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "id": "q-math-4-10",
         "skillId": "shapes-geometry",
         "tier": 2,
-        "promptTemplate": "{kid} reads a stop sign with 8 straight sides. What geometric shape is this?",
-        "readAloudText": "What shape has 8 sides?",
-        "hint": "Octo means 8 (like an octopus!): an octagon.",
+        "promptTemplate": "A stop sign has 8 straight sides. What shape is it?",
+        "readAloudText": "A stop sign has 8 straight sides. What shape is it?",
+        "hint": "Octo means eight, like an octopus.",
         "options": [
           {
             "id": "opt-4-10a",
@@ -1762,9 +1762,9 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "id": "q-math-4-11",
         "skillId": "shapes-geometry",
         "tier": 3,
-        "promptTemplate": "{kid} measures a shape with 3 sharp corners and 3 straight sides. It is a:",
-        "readAloudText": "3 corners and 3 sides.",
-        "hint": "Any 3-sided shape is a triangle.",
+        "promptTemplate": "A shape has 3 corners and 3 straight sides. What is it?",
+        "readAloudText": "A shape has 3 corners and 3 straight sides. What is it?",
+        "hint": "Tri means three.",
         "options": [
           {
             "id": "opt-4-11a",
@@ -1790,9 +1790,9 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "id": "q-math-4-12",
         "skillId": "shapes-geometry",
         "tier": 3,
-        "promptTemplate": "{kid} asks: how many right-angle (square) corners are inside a rectangle?",
-        "readAloudText": "Count the square corners in a rectangle.",
-        "hint": "All 4 corners of a rectangle are right angles.",
+        "promptTemplate": "How many square corners does a rectangle have?",
+        "readAloudText": "How many square corners does a rectangle have?",
+        "hint": "Every corner of a rectangle is square. There are 4.",
         "options": [
           {
             "id": "opt-4-12a",
@@ -1818,24 +1818,24 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "id": "q-math-4-13",
         "skillId": "shapes-geometry",
         "tier": 3,
-        "promptTemplate": "{kid} examines a fossil cylinder tube. How many flat circular ends does it have?",
-        "readAloudText": "How many circle ends on a cylinder?",
-        "hint": "One circle at the top, one at the bottom: 2 ends.",
+        "promptTemplate": "How many flat round ends does a cylinder have?",
+        "readAloudText": "How many flat round ends does a cylinder have?",
+        "hint": "Look at a tin of milk. It has one end on top and one at the bottom.",
         "options": [
           {
             "id": "opt-4-13a",
-            "text": "2 circular ends",
+            "text": "2 ends",
             "isCorrect": true
           },
           {
             "id": "opt-4-13b",
-            "text": "1 circular end",
+            "text": "1 end",
             "isCorrect": false,
             "misconceptionTag": "cone-confusion"
           },
           {
             "id": "opt-4-13c",
-            "text": "3 circular ends",
+            "text": "3 ends",
             "isCorrect": false,
             "misconceptionTag": "over-count"
           }
@@ -1846,9 +1846,9 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "id": "q-math-4-14",
         "skillId": "shapes-geometry",
         "tier": 3,
-        "promptTemplate": "{kid} checks a rhombus (diamond shape). How many equal straight sides does it have?",
-        "readAloudText": "How many sides on a rhombus?",
-        "hint": "A diamond rhombus has 4 equal sides.",
+        "promptTemplate": "How many equal sides does a rhombus have?",
+        "readAloudText": "How many equal sides does a rhombus have?",
+        "hint": "A rhombus looks like a diamond. All of its sides match.",
         "options": [
           {
             "id": "opt-4-14a",
@@ -1874,24 +1874,24 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "id": "q-math-4-15",
         "skillId": "shapes-geometry",
         "tier": 3,
-        "promptTemplate": "Final challenge for Level 4: {kid} puts two identical right-angled triangles together along their longest diagonal. What shape do they make?",
-        "readAloudText": "Two triangles joined together can make a rectangle.",
-        "hint": "Two triangles form a 4-sided rectangle or square!",
+        "promptTemplate": "Last one in this level. {kid} joins two matching triangles with square corners along their longest sides. Which shape can they make?",
+        "readAloudText": "Last one in this level. {kid} joins two matching triangles with square corners along their longest sides. Which shape can they make?",
+        "hint": "Think of cutting a sheet of paper from corner to corner.",
         "options": [
           {
             "id": "opt-4-15a",
-            "text": "A Rectangle",
+            "text": "A rectangle",
             "isCorrect": true
           },
           {
             "id": "opt-4-15b",
-            "text": "A Circle",
+            "text": "A circle",
             "isCorrect": false,
             "misconceptionTag": "curves-confusion"
           },
           {
             "id": "opt-4-15c",
-            "text": "A Pentagon",
+            "text": "A pentagon",
             "isCorrect": false,
             "misconceptionTag": "sides-confusion"
           }
@@ -1911,7 +1911,7 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "id": "q-read-1-1",
         "skillId": "letter-s-sound",
         "tier": 1,
-        "promptTemplate": "Which word begins with the sound you hear: sss like a snake?",
+        "promptTemplate": "Which word begins with the sound sss, like a snake?",
         "readAloudText": "Which word begins with the sound sss, like a snake?",
         "hint": "The snake sound is sss. Find the word that starts with s.",
         "options": [
@@ -1941,7 +1941,7 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "tier": 2,
         "promptTemplate": "Listen for the sh sound. Which word has sh at the start?",
         "readAloudText": "Listen for the sh sound. Which word has sh at the start?",
-        "hint": "Sh is two letters together: s and h.",
+        "hint": "Sh is one sound made by two letters, s and h.",
         "options": [
           {
             "id": "q-read-1-2-o1",
@@ -1969,7 +1969,7 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "tier": 3,
         "promptTemplate": "Which word has the sh sound in the middle?",
         "readAloudText": "Which word has the sh sound in the middle?",
-        "hint": "Look inside the word, not at the beginning.",
+        "hint": "Look in the middle of the word, past the first sound.",
         "options": [
           {
             "id": "q-read-1-3-o1",
@@ -2004,9 +2004,9 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "id": "q-read-2-1",
         "skillId": "blend-two-sounds",
         "tier": 1,
-        "promptTemplate": "Blend the sounds: a, t, at. Which word did you make?",
-        "readAloudText": "Blend the sounds a, t, at. Which word did you make?",
-        "hint": "Say a, then t, then run them together fast.",
+        "promptTemplate": "Blend the sounds a, t. Which word did you make?",
+        "readAloudText": "Blend the sounds a, t. Which word did you make?",
+        "hint": "Say a, then t. Now say them fast.",
         "options": [
           {
             "id": "q-read-2-1-o1",
@@ -2032,9 +2032,9 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "id": "q-read-2-2",
         "skillId": "blend-two-sounds",
         "tier": 2,
-        "promptTemplate": "Blend the sounds: sh, op, shop.",
-        "readAloudText": "Blend the sounds sh, op, shop.",
-        "hint": "Keep the sh sound together and add op.",
+        "promptTemplate": "Blend the sounds sh, op. Which word did you make?",
+        "readAloudText": "Blend the sounds sh, op. Which word did you make?",
+        "hint": "Keep the sh sound together. Add op to the end.",
         "options": [
           {
             "id": "q-read-2-2-o1",
@@ -2062,7 +2062,7 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "tier": 3,
         "promptTemplate": "Blend three sounds: c, a, t. Which word is it?",
         "readAloudText": "Blend three sounds: c, a, t. Which word is it?",
-        "hint": "Three sounds, blended without a gap.",
+        "hint": "Say all three sounds close together, with no gap.",
         "options": [
           {
             "id": "q-read-2-3-o1",
@@ -2090,7 +2090,7 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "tier": 1,
         "promptTemplate": "How many sounds are in the word sun?",
         "readAloudText": "How many sounds are in the word sun?",
-        "hint": "Stretch it slowly: s, u, n.",
+        "hint": "Stretch it slowly, sss uuu nnn. Count each sound.",
         "options": [
           {
             "id": "q-read-3-1-o1",
@@ -2146,7 +2146,7 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "tier": 3,
         "promptTemplate": "How many sounds are in the word fish?",
         "readAloudText": "How many sounds are in the word fish?",
-        "hint": "Remember that sh is one sound, not two.",
+        "hint": "Remember that sh is one sound.",
         "options": [
           {
             "id": "q-read-3-3-o1",
@@ -2181,9 +2181,9 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "id": "q-read-4-1",
         "skillId": "sight-word-the",
         "tier": 1,
-        "promptTemplate": "Which word is the, the word we use all the time?",
-        "readAloudText": "Which word is the, the word we use all the time?",
-        "hint": "It is only three letters and starts with th.",
+        "promptTemplate": "Which word says the?",
+        "readAloudText": "Which word says the?",
+        "hint": "It has three letters and starts with th.",
         "options": [
           {
             "id": "q-read-4-1-o1",
@@ -2209,9 +2209,9 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "id": "q-read-4-2",
         "skillId": "sight-word-the",
         "tier": 2,
-        "promptTemplate": "Read the word you already know: was",
-        "readAloudText": "Read the word you already know: was",
-        "hint": "Say it straight through without breaking it.",
+        "promptTemplate": "Which word says was?",
+        "readAloudText": "Which word says was?",
+        "hint": "Say each one. Pick the word that is spelled right.",
         "options": [
           {
             "id": "q-read-4-2-o1",
@@ -2237,9 +2237,9 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "id": "q-read-4-3",
         "skillId": "sight-word-the",
         "tier": 3,
-        "promptTemplate": "Which sentence uses the sight word correctly?",
-        "readAloudText": "Which sentence uses the sight word correctly?",
-        "hint": "The word goes in the gap, and it says the.",
+        "promptTemplate": "Which sentence is in the right order?",
+        "readAloudText": "Which sentence is in the right order?",
+        "hint": "Say each one out loud. Pick the one that sounds like talking.",
         "options": [
           {
             "id": "q-read-4-3-o1",
@@ -2295,7 +2295,7 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "tier": 2,
         "promptTemplate": "Which word rhymes with ship?",
         "readAloudText": "Which word rhymes with ship?",
-        "hint": "It ends in the same ip sound.",
+        "hint": "It ends with the same ip sound.",
         "options": [
           {
             "id": "q-read-5-2-o1",
@@ -2388,7 +2388,7 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "tier": 2,
         "promptTemplate": "How many syllables are in banana?",
         "readAloudText": "How many syllables are in banana?",
-        "hint": "ba, na, na. Count them.",
+        "hint": "Say it slowly and clap, ba na na. Count your claps.",
         "options": [
           {
             "id": "q-read-6-2-o1",
@@ -2470,9 +2470,9 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "id": "q-read-7-2",
         "skillId": "word-meaning",
         "tier": 2,
-        "promptTemplate": "The opposite of fast is what?",
-        "readAloudText": "The opposite of fast is what?",
-        "hint": "Think of a slow animal.",
+        "promptTemplate": "What is the opposite of fast?",
+        "readAloudText": "What is the opposite of fast?",
+        "hint": "Think of how a snail moves.",
         "options": [
           {
             "id": "q-read-7-2-o1",
@@ -2582,18 +2582,18 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "id": "q-read-8-3",
         "skillId": "read-a-sentence",
         "tier": 3,
-        "promptTemplate": "Read it: Moyin was cold, so he put on his scarf. Why did he put it on?",
-        "readAloudText": "Read it: Moyin was cold, so he put on his scarf. Why did he put it on?",
-        "hint": "The first word explains the reason.",
+        "promptTemplate": "Read it: Moyin was cold, so she put on her scarf. Why did she put it on?",
+        "readAloudText": "Read it: Moyin was cold, so she put on her scarf. Why did she put it on?",
+        "hint": "Look at how Moyin felt before she got the scarf.",
         "options": [
           {
             "id": "q-read-8-3-o1",
-            "text": "Because he was cold",
+            "text": "Because she was cold",
             "isCorrect": true
           },
           {
             "id": "q-read-8-3-o2",
-            "text": "Because he was hungry",
+            "text": "Because she was hungry",
             "isCorrect": false,
             "misconceptionTag": "blend-error"
           },
@@ -2612,7 +2612,7 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "tier": 1,
         "promptTemplate": "Which letter comes after b?",
         "readAloudText": "Which letter comes after b?",
-        "hint": "Say the alphabet slowly and listen.",
+        "hint": "Say the alphabet slowly. Listen for what comes after b.",
         "options": [
           {
             "id": "q-read-9-1-o1",
@@ -2640,7 +2640,7 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "tier": 2,
         "promptTemplate": "Which letter comes before m?",
         "readAloudText": "Which letter comes before m?",
-        "hint": "It is the one just before m.",
+        "hint": "Say the alphabet. Stop just before you reach m.",
         "options": [
           {
             "id": "q-read-9-2-o1",
@@ -2668,7 +2668,7 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "tier": 3,
         "promptTemplate": "Which letter is in the middle of the word cat?",
         "readAloudText": "Which letter is in the middle of the word cat?",
-        "hint": "c, a, t. The middle one is the answer.",
+        "hint": "Say c, a, t. Pick the sound in the middle.",
         "options": [
           {
             "id": "q-read-9-3-o1",
@@ -2694,8 +2694,8 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "id": "q-read-10-1",
         "skillId": "reading-fluency",
         "tier": 1,
-        "promptTemplate": "Read the pattern out loud: a, a, a, a, ?",
-        "readAloudText": "Read the pattern out loud: a, a, a, a, what comes next?",
+        "promptTemplate": "Read the pattern: a, a, a, a. What comes next?",
+        "readAloudText": "Read the pattern: a, a, a, a. What comes next?",
         "hint": "The pattern repeats.",
         "options": [
           {
@@ -2722,9 +2722,9 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "id": "q-read-10-2",
         "skillId": "reading-fluency",
         "tier": 2,
-        "promptTemplate": "Read the pattern: cat, cat, dog, cat, cat, ?",
-        "readAloudText": "Read the pattern: cat, cat, dog, cat, cat, what comes next?",
-        "hint": "Every third word is the odd one.",
+        "promptTemplate": "Read the pattern: cat, cat, dog, cat, cat. What comes next?",
+        "readAloudText": "Read the pattern: cat, cat, dog, cat, cat. What comes next?",
+        "hint": "Two cats come first, then one dog.",
         "options": [
           {
             "id": "q-read-10-2-o1",
