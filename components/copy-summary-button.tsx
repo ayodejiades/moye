@@ -41,19 +41,19 @@ export function CopySummaryButton({ summary }: { summary: SummaryInput }) {
   }
 
   return (
-    <div className="flex flex-col gap-1">
+    <div className="flex flex-col gap-2">
       <button
         type="button"
         data-demo="copy-summary"
         onClick={copy}
-        className="btn-3d btn-3d-card text-base gap-2 self-start"
+        className="btn-3d btn-3d-plum text-base gap-2 self-start"
       >
         {copied ? <CheckIcon size={16} /> : null}
-        <span>{copied ? "Copied" : "Copy this week's summary"}</span>
+        <span>{copied ? "Copied" : "Copy summary"}</span>
       </button>
       {failed && (
-        <p className="text-sm text-[var(--fg-muted)]">
-          Copy did not work in this browser. The full summary is on the page below.
+        <p className="text-base text-[var(--fg-muted)]">
+          Copy did not work in this browser. Select the words above and copy them.
         </p>
       )}
     </div>
