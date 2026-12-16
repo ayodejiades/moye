@@ -1,124 +1,109 @@
 "use client";
 
+import { useState, type ComponentType } from "react";
 import { AppHeader, HoneyCount } from "@/components/app-header";
+import { ChildMoyin } from "@/components/child-moyin";
 import { HiveShareImage } from "@/components/hive-share-image";
-
-import { useState } from "react";
-import { useMoyeStore } from "@/lib/moye-store";
-import { MoyinMascot } from "@/components/moyin-mascot";
+import { MoyinMeadow } from "@/components/hive/moyin-meadow";
 import { HIVE_COSMETICS, type HiveCosmetic } from "@/lib/honey";
+import { useMoyeStore } from "@/lib/moye-store";
+import { canShowIn3D, hatIn3D } from "@/lib/outfit";
 import {
-  HoneyDropIcon,
   AcornHatIcon,
-  HoneyCrownIcon,
-  ExplorerHatIcon,
-  FlowerCrownIcon,
-  BeanieIcon,
-  WizardHatIcon,
-  ReadingGlassesIcon,
-  StarGlassesIcon,
-  SunglassesIcon,
   AviatorGlassesIcon,
-  ScarfIcon,
-  GoldenScarfIcon,
-  StarCapeIcon,
-  LeafCowlIcon,
+  BeanieIcon,
   BeeIcon,
-  LadybugIcon,
-  FireflyIcon,
-  SnailIcon,
-  HoneycombLampIcon,
-  HologramGlobeIcon,
-  CushionNookIcon,
   BookshelfIcon,
   CheckIcon,
+  CushionNookIcon,
+  ExplorerHatIcon,
+  FireflyIcon,
+  FlowerCrownIcon,
+  GoldenScarfIcon,
+  HologramGlobeIcon,
+  HoneycombLampIcon,
+  HoneyCrownIcon,
+  HoneyDropIcon,
+  LadybugIcon,
+  LeafCowlIcon,
+  ReadingGlassesIcon,
+  ScarfIcon,
+  SnailIcon,
+  StarCapeIcon,
+  StarGlassesIcon,
+  SunglassesIcon,
+  WizardHatIcon,
 } from "@/components/ui/svg-icons";
 
 const CATEGORIES = [
-  { id: "all", label: "All Items" },
+  { id: "all", label: "Everything" },
   { id: "hat", label: "Hats" },
   { id: "glasses", label: "Glasses" },
   { id: "scarf", label: "Scarves" },
-  { id: "pet", label: "Companions" },
-  { id: "decor", label: "Hive Decor" },
+  { id: "pet", label: "Friends" },
+  { id: "decor", label: "Room" },
 ] as const;
+type CategoryId = (typeof CATEGORIES)[number]["id"];
 
-export default function HiveCosmeticsPage() {
+const ICONS: Record<string, ComponentType<{ size?: number }>> = {
+  "hat-acorn": AcornHatIcon,
+  "hat-honey-crown": HoneyCrownIcon,
+  "hat-safari": ExplorerHatIcon,
+  "hat-flower-wreath": FlowerCrownIcon,
+  "hat-cozy-beanie": BeanieIcon,
+  "hat-star-wizard": WizardHatIcon,
+  "glasses-reading": ReadingGlassesIcon,
+  "glasses-star": StarGlassesIcon,
+  "glasses-sunglasses": SunglassesIcon,
+  "glasses-aviator": AviatorGlassesIcon,
+  "scarf-teal": ScarfIcon,
+  "scarf-honey-stripe": GoldenScarfIcon,
+  "scarf-star-cape": StarCapeIcon,
+  "scarf-leaf-cowl": LeafCowlIcon,
+  "pet-bee": BeeIcon,
+  "pet-ladybug": LadybugIcon,
+  "pet-firefly": FireflyIcon,
+  "pet-snail": SnailIcon,
+  "decor-honeycomb-lamp": HoneycombLampIcon,
+  "decor-hologram-globe": HologramGlobeIcon,
+  "decor-cushion-pile": CushionNookIcon,
+  "decor-bookshelf": BookshelfIcon,
+};
+
+/** Where each piece of room decor stands in the picture. */
+const DECOR_PLACE: Record<string, string> = {
+  "decor-honeycomb-lamp": "bottom-3 left-4",
+  "decor-cushion-pile": "bottom-3 left-4",
+  "decor-hologram-globe": "top-3 right-4",
+  "decor-bookshelf": "bottom-3 right-4",
+};
+
+export default function HivePage() {
   const { state, buyAndEquipCosmetic, toggleEquipCosmetic } = useMoyeStore();
-  const [activeCategory, setActiveCategory] = useState<string>("all");
+  const [category, setCategory] = useState<CategoryId>("all");
+  /** The tile waiting for a second tap, so honey is never spent by accident. */
+  const [asking, setAsking] = useState<string | null>(null);
+  const [cheers, setCheers] = useState(0);
 
-  const handleBuy = (item: HiveCosmetic) => {
-    buyAndEquipCosmetic(item.id, item.cost, item.category);
-  };
+  const worn = [state.equippedHat, state.equippedGlasses, state.equippedScarf, state.equippedPet, state.equippedDecor];
+  const Decor = state.equippedDecor ? ICONS[state.equippedDecor] : null;
 
-  const handleToggleEquip = (item: HiveCosmetic) => {
-    toggleEquipCosmetic(item.id, item.category);
-  };
-
-  const isEquipped = (item: HiveCosmetic) => {
-    if (item.category === "hat") return state.equippedHat === item.id;
-    if (item.category === "glasses") return state.equippedGlasses === item.id;
-    if (item.category === "scarf") return state.equippedScarf === item.id;
-    if (item.category === "pet") return state.equippedPet === item.id;
-    if (item.category === "decor") return state.equippedDecor === item.id;
-    return false;
-  };
-
-  const renderCosmeticIcon = (item: HiveCosmetic) => {
-    switch (item.id) {
-      case "hat-acorn":
-        return <AcornHatIcon size={30} />;
-      case "hat-honey-crown":
-        return <HoneyCrownIcon size={30} />;
-      case "hat-safari":
-        return <ExplorerHatIcon size={30} />;
-      case "hat-flower-wreath":
-        return <FlowerCrownIcon size={30} />;
-      case "hat-cozy-beanie":
-        return <BeanieIcon size={30} />;
-      case "hat-star-wizard":
-        return <WizardHatIcon size={30} />;
-      case "glasses-reading":
-        return <ReadingGlassesIcon size={30} />;
-      case "glasses-star":
-        return <StarGlassesIcon size={30} />;
-      case "glasses-sunglasses":
-        return <SunglassesIcon size={30} />;
-      case "glasses-aviator":
-        return <AviatorGlassesIcon size={30} />;
-      case "scarf-teal":
-        return <ScarfIcon size={30} />;
-      case "scarf-honey-stripe":
-        return <GoldenScarfIcon size={30} />;
-      case "scarf-star-cape":
-        return <StarCapeIcon size={30} />;
-      case "scarf-leaf-cowl":
-        return <LeafCowlIcon size={30} />;
-      case "pet-bee":
-        return <BeeIcon size={30} />;
-      case "pet-ladybug":
-        return <LadybugIcon size={30} />;
-      case "pet-firefly":
-        return <FireflyIcon size={30} />;
-      case "pet-snail":
-        return <SnailIcon size={30} />;
-      case "decor-honeycomb-lamp":
-        return <HoneycombLampIcon size={30} />;
-      case "decor-hologram-globe":
-        return <HologramGlobeIcon size={30} />;
-      case "decor-cushion-pile":
-        return <CushionNookIcon size={30} />;
-      case "decor-bookshelf":
-        return <BookshelfIcon size={30} />;
-      default:
-        return <HoneyDropIcon size={30} />;
+  function tap(item: HiveCosmetic) {
+    if (state.ownedCosmetics.includes(item.id)) {
+      setAsking(null);
+      if (!worn.includes(item.id)) setCheers((n) => n + 1);
+      toggleEquipCosmetic(item.id, item.category);
+    } else if (state.honeyBalance < item.cost || asking !== item.id) {
+      setAsking(item.id);
+    } else {
+      setAsking(null);
+      setCheers((n) => n + 1);
+      buyAndEquipCosmetic(item.id, item.cost, item.category);
     }
-  };
+  }
 
-  const visibleCosmetics =
-    activeCategory === "all"
-      ? HIVE_COSMETICS
-      : HIVE_COSMETICS.filter((c) => c.category === activeCategory);
+  const asked = HIVE_COSMETICS.find((c) => c.id === asking);
+  const items = category === "all" ? HIVE_COSMETICS : HIVE_COSMETICS.filter((c) => c.category === category);
 
   return (
     <div className="min-h-screen flex flex-col bg-[var(--paper)] text-[var(--plum-900)]">
@@ -126,149 +111,103 @@ export default function HiveCosmeticsPage() {
         <HoneyCount amount={state.honeyBalance} />
       </AppHeader>
 
-      <main className="flex-1 max-w-4xl mx-auto px-6 py-8 flex flex-col items-center w-full space-y-8">
-        {/* Moyin in Hive Showcase */}
-        <div className="relative w-full max-w-md bg-white rounded-3xl p-6 border-2 border-[var(--border)] shadow-sm text-center flex flex-col items-center">
-          <div className="relative flex items-center justify-center min-h-[170px] w-full">
-            {/* Room Decor placed beside Moyin */}
-            {state.equippedDecor === "decor-honeycomb-lamp" && (
-              <div className="absolute bottom-2 left-4 flex flex-col items-center z-10" title="Honeycomb Nightlight">
-                <HoneycombLampIcon size={44} />
-              </div>
-            )}
-            {state.equippedDecor === "decor-hologram-globe" && (
-              <div className="absolute top-2 right-4 flex flex-col items-center z-10" title="Starlight Hologram Globe">
-                <HologramGlobeIcon size={52} />
-              </div>
-            )}
-            {state.equippedDecor === "decor-cushion-pile" && (
-              <div className="absolute bottom-2 left-4 flex flex-col items-center z-10" title="Plump Lavender Beanbag">
-                <CushionNookIcon size={44} />
-              </div>
-            )}
-            {state.equippedDecor === "decor-bookshelf" && (
-              <div className="absolute bottom-2 right-4 flex flex-col items-center z-10" title="Little Forest Bookshelf">
-                <BookshelfIcon size={44} />
-              </div>
-            )}
+      <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-8 px-4 sm:px-6 py-6">
+        <h1 className="sr-only">Moyin&apos;s hive</h1>
 
-            <MoyinMascot
-              pose="cheer"
-              size={170}
-              hat={state.equippedHat}
-              glasses={state.equippedGlasses}
-              scarf={state.equippedScarf}
-              pet={state.equippedPet}
-            />
-          </div>
-          <h2 className="text-xl font-bold mt-2 [text-wrap:balance]">Moyin&apos;s Cozy Corner</h2>
-          <p className="text-xs text-[var(--fg-muted)] [text-wrap:pretty]">
-            {state.equippedHat || state.equippedGlasses || state.equippedScarf || state.equippedPet || state.equippedDecor
-              ? "Looking sharp with the new gear!"
-              : "Earn honey in lessons to unlock hats, glasses, scarves, companions, and hive decor."}
-          </p>
-        </div>
-
-        {/* Category Filter Tabs */}
-        <div className="w-full">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="text-xl font-bold">Hive Shop</h3>
-            <span className="text-xs font-semibold text-[var(--fg-muted)]">
-              {visibleCosmetics.length} {visibleCosmetics.length === 1 ? "item" : "items"}
+        {/* The sky colour of the meadow scene, so the canvas has no edge. */}
+        <div className="relative h-[50vh] min-h-80 max-h-[480px] overflow-hidden rounded-3xl bg-[#DDF1F3]">
+          {canShowIn3D(state) ? (
+            <MoyinMeadow hat={hatIn3D(state.equippedHat)} cheers={cheers} />
+          ) : (
+            <span className="absolute inset-x-0 bottom-4 flex justify-center">
+              <ChildMoyin pose="cheer" size={240} />
             </span>
-          </div>
-
-          <div className="flex flex-wrap gap-2 mb-6">
-            {CATEGORIES.map((cat) => {
-              const isActive = activeCategory === cat.id;
-              return (
-                <button
-                  key={cat.id}
-                  type="button"
-                  onClick={() => setActiveCategory(cat.id)}
-                  style={isActive ? { color: "#FFFFFF" } : undefined}
-                  className={`py-2 px-3 rounded-lg text-sm font-semibold transition-colors cursor-pointer ${
-                    isActive
-                      ? "bg-[var(--plum-900)] !text-white text-white shadow-xs"
-                      : "bg-white border border-[var(--border)] text-[var(--plum-900)] hover:bg-[var(--plum-100)]"
-                  }`}
-                >
-                  <span
-                    style={isActive ? { color: "#FFFFFF" } : undefined}
-                    className={isActive ? "!text-white text-white" : ""}
-                  >
-                    {cat.label}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Cosmetics Shop Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {visibleCosmetics.map((item) => {
-              const isOwned = state.ownedCosmetics.includes(item.id);
-              const canAfford = state.honeyBalance >= item.cost;
-
-              return (
-                <div
-                  key={item.id}
-                  className="bg-white rounded-2xl p-4 border-2 border-[var(--border)] shadow-xs flex items-center justify-between gap-4"
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="h-12 w-12 rounded-xl bg-[var(--plum-100)] flex items-center justify-center shrink-0">
-                      {renderCosmeticIcon(item)}
-                    </div>
-                    <div>
-                      <div className="font-bold text-base">{item.name}</div>
-                      <div className="text-xs text-[var(--fg-muted)] [text-wrap:pretty]">{item.description}</div>
-                      <div className="text-xs font-bold text-[var(--honey-700)] mt-0.5">
-                        {item.cost} honey
-                      </div>
-                    </div>
-                  </div>
-
-                  {isOwned ? (
-                    <button
-                      type="button"
-                      data-demo="owned"
-                      onClick={() => handleToggleEquip(item)}
-                      className={`px-3 py-1.5 rounded-xl border text-xs font-bold shrink-0 inline-flex items-center gap-1 cursor-pointer transition-colors ${
-                        isEquipped(item)
-                          ? "bg-teal-50 border-[var(--teal-500)] text-[var(--teal-700)] hover:bg-teal-100"
-                          : "bg-zinc-100 border-zinc-300 text-zinc-600 hover:bg-zinc-200"
-                      }`}
-                    >
-                      <CheckIcon size={14} />
-                      <span>{isEquipped(item) ? "Wearing" : "Equip"}</span>
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      data-demo={item.id === "hat-acorn" ? "buy-hat" : undefined}
-                      disabled={!canAfford}
-                      onClick={() => handleBuy(item)}
-                      className={`btn-3d text-xs py-2 px-3 shrink-0 ${
-                        canAfford ? "btn-3d-honey" : "bg-zinc-200 text-zinc-500 cursor-not-allowed"
-                      }`}
-                    >
-                      Unlock
-                    </button>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-
-          {/* Save the hive as a picture: drawn on this device, never uploaded (features.md B7) */}
-          <div className="w-full mt-8 bg-white rounded-2xl border-2 border-[var(--border)] p-4 flex flex-col items-center text-center gap-2">
-            <h2 className="text-base font-bold text-[var(--plum-900)]">Keep a picture</h2>
-            <p className="text-sm text-[var(--fg-muted)]">
-              A picture of Moyin with the outfit they are wearing. Saved to this device only.
-            </p>
-            <HiveShareImage />
-          </div>
+          )}
+          {Decor && (
+            <span aria-hidden="true" className={`pointer-events-none absolute ${DECOR_PLACE[state.equippedDecor!]}`}>
+              <Decor size={64} />
+            </span>
+          )}
         </div>
+
+        <section aria-labelledby="shop-heading" className="flex flex-col gap-4">
+          <h2 id="shop-heading" className="text-2xl font-bold">
+            Dress up Moyin
+          </h2>
+
+          <div className="flex flex-wrap gap-2">
+            {CATEGORIES.map((c) => (
+              <button
+                key={c.id}
+                type="button"
+                aria-pressed={category === c.id}
+                onClick={() => setCategory(c.id)}
+                className={`btn-3d btn-3d-card btn-3d-header ${category === c.id ? "selected" : ""}`}
+              >
+                {c.label}
+              </button>
+            ))}
+          </div>
+
+          <ul className="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-4 sm:grid-cols-4">
+            {items.map((item) => {
+              const owned = state.ownedCosmetics.includes(item.id);
+              const on = worn.includes(item.id);
+              const short = item.cost - state.honeyBalance;
+              const Icon = ICONS[item.id] ?? HoneyDropIcon;
+              return (
+                <li key={item.id} className="flex">
+                  <button
+                    type="button"
+                    data-demo={owned ? "owned" : item.id === "hat-cozy-beanie" ? "buy-hat" : undefined}
+                    aria-pressed={owned ? on : undefined}
+                    onClick={() => tap(item)}
+                    className={`btn-3d btn-3d-card relative h-auto min-h-40 w-full flex-col gap-2 text-center text-base ${on ? "selected outline outline-4 -outline-offset-2 outline-[var(--plum-700)]" : ""}`}
+                  >
+                    {on && (
+                      <span className="absolute right-2 top-2 text-[var(--plum-700)]">
+                        <CheckIcon size={24} />
+                      </span>
+                    )}
+                    <span className="flex h-16 w-16 shrink-0 items-center justify-center">
+                      <Icon size={64} />
+                    </span>
+                    <span className="max-w-full break-words leading-tight">{item.name}</span>
+                    {owned ? (
+                      <span className="text-base font-normal text-[var(--fg-muted)]">{on ? "Wearing" : "Yours"}</span>
+                    ) : asking === item.id && short <= 0 ? (
+                      <span className="text-base font-bold text-[var(--plum-700)]">Tap again to get it</span>
+                    ) : (
+                      <span className="text-base font-bold text-[var(--honey-700)]">
+                        <span className="mr-1 inline-block align-middle">
+                          <HoneyDropIcon size={16} />
+                        </span>
+                        {short > 0 ? `${short} more honey` : `${item.cost} honey`}
+                      </span>
+                    )}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+
+          {/* Says aloud what the tile says, for a child who cannot see it change. */}
+          <p role="status" className="sr-only">
+            {asked &&
+              (state.honeyBalance < asked.cost
+                ? `${asked.cost - state.honeyBalance} more honey for the ${asked.name}.`
+                : `Tap again to get the ${asked.name}.`)}
+          </p>
+        </section>
+
+        {/* Save the hive as a picture: drawn on this device, never uploaded (features.md B7) */}
+        <section className="flex flex-col items-center gap-2 rounded-3xl bg-[var(--plum-100)] p-6 text-center">
+          <h2 className="text-lg font-bold">Keep a picture</h2>
+          <p className="text-base text-[var(--fg-muted)]">
+            A picture of Moyin with the outfit they are wearing. Saved to this device only.
+          </p>
+          <HiveShareImage />
+        </section>
       </main>
     </div>
   );

@@ -1,0 +1,151 @@
+{
+  "baseUrl": "${DEPLOY_URL}",
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "_note": "Selectors are targets for the builder: add matching data-demo attributes. Full narrative in docs/SPEC.md section 7. Steps 4 to 12 cover the onboarding placement check added in features.md A2, which finds the child's real starting point before the first lesson. It is skippable, so a short demo can jump straight from step 4 to the Skip control.",
+  "steps": [
+    {
+      "say": "Meet Moyin, a learning app that meets kids where they are",
+      "goto": "/",
+      "waitMs": 3000
+    },
+    {
+      "say": "Pick a name, country and school curriculum",
+      "click": "[data-demo='start']",
+      "fill": {
+        "[data-demo='name']": "Anjola"
+      },
+      "waitFor": "[data-demo='country']",
+      "waitMs": 3000
+    },
+    {
+      "say": "Lessons follow the local curriculum and currency",
+      "click": "[data-demo='lens-ng-ube']",
+      "waitFor": "[data-demo='theme-dinosaurs']",
+      "waitMs": 3000
+    },
+    {
+      "say": "Six short questions find the right starting point, no timer",
+      "click": "[data-demo='theme-dinosaurs']",
+      "waitFor": "[data-demo='placement-quiz']",
+      "waitMs": 3000
+    },
+    {
+      "say": "Answering question 1 of 6 during placement",
+      "click": "[data-demo='answer-right']",
+      "waitMs": 3000
+    },
+    {
+      "say": "Answering question 2 of 6 during placement",
+      "click": "[data-demo='answer-right']",
+      "waitMs": 3000
+    },
+    {
+      "say": "Answering question 3 of 6 during placement",
+      "click": "[data-demo='answer-right']",
+      "waitMs": 3000
+    },
+    {
+      "say": "Answering question 4 of 6 during placement",
+      "click": "[data-demo='answer-right']",
+      "waitMs": 3000
+    },
+    {
+      "say": "Answering question 5 of 6 during placement",
+      "click": "[data-demo='answer-right']",
+      "waitMs": 3000
+    },
+    {
+      "say": "Answering question 6 of 6 during placement",
+      "click": "[data-demo='answer-right']",
+      "waitMs": 3000
+    },
+    {
+      "say": "Moyin found a good place to start",
+      "waitFor": "[data-demo='placement-result']",
+      "waitMs": 3000
+    },
+    {
+      "say": "Start a calm Focus Mode lesson with no timer",
+      "click": "[data-demo='placement-continue']",
+      "waitFor": "[data-demo='question']",
+      "waitMs": 3000
+    },
+    {
+      "say": "Every question can be read aloud",
+      "click": "[data-demo='read-aloud']",
+      "waitMs": 3000
+    },
+    {
+      "say": "A wrong answer gets a hint, never shame",
+      "click": "[data-demo='answer-wrong']",
+      "waitFor": "[data-demo='hint']",
+      "waitMs": 3000
+    },
+    {
+      "say": "The right answer earns honey",
+      "click": "[data-demo='answer-right']",
+      "waitFor": "[data-demo='honey-drop']",
+      "waitMs": 3000
+    },
+    {
+      "say": "Difficulty adapts to the learner",
+      "waitFor": "[data-demo='difficulty-indicator']",
+      "waitMs": 3000
+    },
+    {
+      "say": "Dyslexia-friendly mode in one tap",
+      "click": "[data-demo='a11y-open']",
+      "waitFor": "[data-demo='a11y-dyslexia']",
+      "waitMs": 3000
+    },
+    {
+      "say": "Done for today, with a rested Moyin",
+      "goto": "/done",
+      "waitFor": "[data-demo='done-for-today']",
+      "waitMs": 3000
+    },
+    {
+      "say": "Tap a hat once to choose it",
+      "goto": "/hive",
+      "click": "[data-demo='buy-hat']",
+      "waitFor": "[data-demo='buy-hat']",
+      "waitMs": 2000
+    },
+    {
+      "say": "Tap again to spend honey on it",
+      "click": "[data-demo='buy-hat']",
+      "waitFor": "[data-demo='owned']",
+      "waitMs": 6000
+    },
+    {
+      "say": "Teachers and parents get a plain-language report",
+      "goto": "/grownups",
+      "waitFor": "[data-demo='weekly-report']",
+      "waitMs": 7000
+    },
+    {
+      "say": "How Moye decides, with the maths shown",
+      "goto": "/proof",
+      "waitFor": "[data-demo='proof-not-yet']",
+      "waitMs": 5000
+    },
+    {
+      "say": "A wrong attempt lowers the estimate gently",
+      "click": "[data-demo='proof-not-yet']",
+      "waitMs": 5000
+    },
+    {
+      "say": "Honey has a daily cap",
+      "click": "[data-demo='proof-honey-tab']",
+      "waitMs": 3500
+    },
+    {
+      "say": "The cap holds at fifty drops",
+      "click": "[data-demo='proof-cap']",
+      "waitMs": 5000
+    }
+  ]
+}
