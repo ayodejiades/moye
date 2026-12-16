@@ -1,6 +1,6 @@
 "use client";
 
-import { ComfortButton } from "@/components/comfort-button";
+import { AppHeader, HoneyCount } from "@/components/app-header";
 import { ReviewCard } from "@/components/review-card";
 import { EnergyCheckIn } from "@/components/energy-checkin";
 import { FocusAndFeelings } from "@/components/focus-and-feelings";
@@ -10,7 +10,6 @@ import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useMoyeStore } from "@/lib/moye-store";
-import { useAccessibility } from "@/lib/accessibility-context";
 import { MoyinMascot } from "@/components/moyin-mascot";
 import {
   StarIcon,
@@ -21,7 +20,6 @@ import {
   HoneyDropIcon,
   LockIcon,
   CheckIcon,
-  SparkIcon,
 } from "@/components/ui/svg-icons";
 
 interface SkillNode {
@@ -56,7 +54,6 @@ export default function LearnPathPage() {
   const router = useRouter();
   // Energy check in shows once per browser, before the first session of the day.
   const [energyAsked, setEnergyAsked] = useState(false);
-  const { dyslexicFont, setDyslexicFont } = useAccessibility();
 
   const completedCount = state.completedLevels.length;
   // Find the first unlocked-but-not-completed level (the "active" one)
@@ -68,52 +65,9 @@ export default function LearnPathPage() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[var(--paper)] text-[var(--plum-900)]">
-      {/* ─── Top Header ─── */}
-      <header className="w-full border-b border-[var(--border)] bg-white">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2">
-          <Link href="/" className="text-2xl font-bold tracking-tight text-[var(--plum-900)] lowercase select-none">
-            moye
-          </Link>
-          <div className="flex flex-wrap items-center justify-end gap-2 sm:gap-3">
-            {/* Counters are labels, not buttons, so they carry no border or fill. */}
-            <span
-              className="inline-flex items-center gap-2 min-h-11 text-sm font-bold text-[var(--plum-700)]"
-              title="Days in a row"
-            >
-              <SparkIcon size={18} />
-              <span>{state.streakDays}</span>
-              <span className="sr-only">day streak</span>
-            </span>
-            <Link
-              href="/hive"
-              className="inline-flex items-center gap-2 min-h-11 text-sm font-bold text-[var(--honey-700)] hover:underline"
-              title="Honey. Open Moyin's hive"
-            >
-              <HoneyDropIcon size={18} />
-              <span>{state.honeyBalance}</span>
-              <span className="sr-only">honey, open the hive</span>
-            </Link>
-
-            {/* The controls: one style, one height. */}
-            <button
-              type="button"
-              onClick={() => setDyslexicFont(!dyslexicFont)}
-              aria-label={dyslexicFont ? "Turn off comfortable reading" : "Turn on comfortable reading"}
-              aria-pressed={dyslexicFont}
-              data-demo="a11y-dyslexia-quick"
-              title={dyslexicFont ? "Comfortable reading is on" : "Comfortable reading is off"}
-              className={`btn-3d btn-3d-card btn-3d-header gap-2 ${dyslexicFont ? "selected" : ""}`}
-            >
-              <span aria-hidden="true">Aa</span>
-              <span className="hidden sm:inline">Comfortable reading</span>
-            </button>
-            <Link href="/grownups" className="btn-3d btn-3d-card btn-3d-header hidden sm:inline-flex">
-              Grownups
-            </Link>
-            <ComfortButton />
-          </div>
-        </div>
-      </header>
+      <AppHeader>
+        <HoneyCount amount={state.honeyBalance} link />
+      </AppHeader>
 
       {/* ─── Main Content: 2-column on desktop ─── */}
       <div className="flex-1 w-full max-w-5xl mx-auto px-6 py-8 flex flex-col lg:flex-row gap-8 lg:gap-12">

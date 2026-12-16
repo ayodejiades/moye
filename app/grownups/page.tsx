@@ -1,6 +1,6 @@
 "use client";
 
-import { ComfortButton } from "@/components/comfort-button";
+import { AppHeader } from "@/components/app-header";
 import { CopySummaryButton } from "@/components/copy-summary-button";
 import {
   whoNeedsHelp,
@@ -11,7 +11,6 @@ import {
 } from "@/lib/classroom";
 
 import { useState } from "react";
-import Link from "next/link";
 import {
   AdaAvatar,
   ChidiAvatar,
@@ -82,26 +81,7 @@ export default function GrownupsReportPage() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[var(--paper)] text-[var(--plum-900)]">
-      {/* Top Header */}
-      <header className="w-full max-w-5xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)]">
-        <div className="flex items-center gap-2.5">
-          <Link
-            href="/learn"
-            className="font-semibold text-xs sm:text-sm text-[var(--plum-700)] hover:text-[var(--plum-900)] px-3 py-1.5 rounded-lg border border-[var(--border)] bg-white shadow-2xs hover:border-[var(--plum-400)] active:translate-y-0.5 transition-all"
-          >
-            Learning Path
-          </Link>
-          <span className="text-[var(--fg-muted)] opacity-40">/</span>
-          <span className="text-base sm:text-lg font-bold text-[var(--plum-900)]">
-            Grown-Ups &amp; Teachers Portal
-          </span>
-        </div>
-        <div className="flex items-center gap-2 bg-[var(--plum-100)] border border-[var(--plum-500)] text-[var(--plum-900)] px-3 py-1 rounded-xl text-xs font-bold">
-          <span>Class Code:</span>
-          <span className="font-mono text-sm text-[var(--plum-700)]">{joinCode}</span>
-        </div>
-        <ComfortButton />
-      </header>
+      <AppHeader home="/" />
 
       <main className="flex-1 max-w-5xl mx-auto px-6 py-8 flex flex-col w-full space-y-8">
         {/* Classroom mode: the class list and who needs a hand today (features.md B6) */}
@@ -116,7 +96,7 @@ export default function GrownupsReportPage() {
                 Class list
               </h2>
               <p className="text-sm text-[var(--fg-muted)] mt-1">
-                {classSize(classChildren)} children, all on this device. Nothing is sent anywhere.
+                {classSize(classChildren)} children, all on this device. Nothing is sent anywhere. Class code {joinCode}.
               </p>
             </div>
             <button

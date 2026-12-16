@@ -1,10 +1,9 @@
 "use client";
 
-import { ComfortButton } from "@/components/comfort-button";
+import { AppHeader, HoneyCount } from "@/components/app-header";
 import { HiveShareImage } from "@/components/hive-share-image";
 
 import { useState } from "react";
-import Link from "next/link";
 import { useMoyeStore } from "@/lib/moye-store";
 import { MoyinMascot } from "@/components/moyin-mascot";
 import { HIVE_COSMETICS, type HiveCosmetic } from "@/lib/honey";
@@ -123,26 +122,9 @@ export default function HiveCosmeticsPage() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[var(--paper)] text-[var(--plum-900)]">
-      {/* Header */}
-      <header className="w-full max-w-4xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)]">
-        <div className="flex items-center gap-2.5">
-          <Link
-            href="/learn"
-            className="font-semibold text-xs sm:text-sm text-[var(--plum-700)] hover:text-[var(--plum-900)] px-3 py-1.5 rounded-lg border border-[var(--border)] bg-white shadow-2xs hover:border-[var(--plum-400)] active:translate-y-0.5 transition-all"
-          >
-            Learning Path
-          </Link>
-          <span className="text-[var(--fg-muted)] opacity-40">/</span>
-          <span className="text-base sm:text-lg font-bold text-[var(--plum-900)]">
-            Moyin&apos;s Hive
-          </span>
-        </div>
-        <div className="flex items-center gap-2 bg-amber-50 border border-[var(--honey-500)] text-[var(--honey-700)] px-4 py-1.5 rounded-lg font-bold text-base">
-          <HoneyDropIcon size={20} />
-          <span>{state.honeyBalance} Honey</span>
-        </div>
-        <ComfortButton />
-      </header>
+      <AppHeader>
+        <HoneyCount amount={state.honeyBalance} />
+      </AppHeader>
 
       <main className="flex-1 max-w-4xl mx-auto px-6 py-8 flex flex-col items-center w-full space-y-8">
         {/* Moyin in Hive Showcase */}

@@ -1,9 +1,8 @@
 "use client";
 
-import { ComfortButton } from "@/components/comfort-button";
+import { AppHeader } from "@/components/app-header";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { updatePKnown, simulateStudentTrace } from "@/lib/mastery";
 import { calculateStreakUpdate } from "@/lib/streak";
 import {
@@ -89,26 +88,7 @@ export default function HowMoyeDecidesPage() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[var(--paper)] text-[var(--plum-900)] selection:bg-[var(--plum-100)]">
-      {/* Top Navigation */}
-      <header className="w-full max-w-5xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)]">
-        <div className="flex items-center gap-2.5">
-          <Link
-            href="/"
-            className="font-semibold text-xs sm:text-sm text-[var(--plum-700)] hover:text-[var(--plum-900)] px-3 py-1.5 rounded-lg border border-[var(--border)] bg-white shadow-2xs hover:border-[var(--plum-400)] active:translate-y-0.5 transition-all"
-          >
-            Moye
-          </Link>
-          <span className="text-[var(--fg-muted)] opacity-40">/</span>
-          <span className="text-base sm:text-lg font-bold text-[var(--plum-900)]">
-            How Moye Decides
-          </span>
-        </div>
-        <span className="text-xs bg-teal-50 border-2 border-teal-300 text-teal-800 font-mono px-3.5 py-1.5 rounded-lg font-bold shadow-[0_2px_0_#A7F3D0] inline-flex items-center gap-1.5">
-          <span className="w-2 h-2 rounded-sm bg-teal-500" />
-          <span>Deterministic</span>
-        </span>
-        <ComfortButton />
-      </header>
+      <AppHeader home="/" />
 
       <main className="flex-1 max-w-5xl mx-auto px-6 py-8 flex flex-col w-full space-y-8">
         {/* Playful Hero Header Card with Moyin Mascot */}
