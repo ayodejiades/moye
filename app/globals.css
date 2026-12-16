@@ -17,6 +17,9 @@
   --teal-700: #12786B;
   --rose-400: #E88AA6;
   --paper: #FBF8FF;
+  /* The landing page's woods: the grass where the hero ends, and the paler green under the trees. */
+  --meadow: #B7E7B6;
+  --forest: #DCF1D9;
 
   /* Theme mappings */
   --bg: var(--paper);
@@ -384,6 +387,16 @@ html.large-text-mode body {
   100% { opacity: 1;   transform: scale(1) translateY(0); }
 }
 
+@keyframes forest-sway {
+  from { transform: rotate(-1.6deg); }
+  to { transform: rotate(1.6deg); }
+}
+
+@keyframes forest-hover {
+  from { transform: translate3d(-6px, 4px, 0) rotate(-3deg); }
+  to { transform: translate3d(6px, -6px, 0) rotate(3deg); }
+}
+
 @keyframes moyin-breathe {
   0%, 100% { transform: scale(1); }
   50%      { transform: scale(1.015); }
@@ -424,6 +437,16 @@ html.large-text-mode body {
     transform-box: fill-box;
     transform-origin: 50% 50%;
     animation: moyin-blink 6s ease-in-out infinite;
+  }
+
+  /* The woods below the hero: leaves lean with the same wind, bees hang in the air. */
+  .forest-sway {
+    transform-origin: 50% 100%;
+    animation: forest-sway 7s ease-in-out var(--d, 0s) infinite alternate;
+  }
+
+  .forest-hover {
+    animation: forest-hover 4s ease-in-out var(--d, 0s) infinite alternate;
   }
 
   /* Pause ambient loops while their section is off screen (set data-inview on the wrapper) */

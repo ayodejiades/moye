@@ -8,7 +8,7 @@
  * There is no background sync and no push. Nothing leaves the device.
  */
 
-const VERSION = "moye-v3";
+const VERSION = "moye-v4";
 const CACHE = `${VERSION}`;
 
 /** The demo path and every screen a child or a teacher can reach. */
@@ -27,6 +27,13 @@ const PRECACHE = [
   "/moyin/flower-rose.webp",
   "/moyin/flower-lilac.webp",
   "/moyin/flower-cream.webp",
+  "/forest/tree-deep.webp",
+  "/forest/tree-pale.webp",
+  "/forest/bush.webp",
+  "/forest/toadstools.webp",
+  "/forest/flowers.webp",
+  "/forest/tuft.webp",
+  "/forest/bee.webp",
   "/moyin/smile.webp",
   "/moyin/smile-beanie.webp",
   "/moyin/smile-crown.webp",

@@ -94,13 +94,13 @@ function cloud(g: Group, kit: Kit, x: number, y: number, z: number, s: number) {
   }
 }
 
-function tree(o: Object3D, kit: Kit, leaf: string, leaf2: string) {
+export function tree(o: Object3D, kit: Kit, leaf: string, leaf2: string) {
   add(o, new TubeGeometry(new CatmullRomCurve3([new Vector3(0, -0.1, 0), new Vector3(0.08, 0.8, 0), new Vector3(-0.04, 1.7, 0)]), 14, 0.17, 12), kit.mat(C.bark, 0.9));
   for (const [x, y, z, r, c] of [[0, 2.3, 0, 0.95, leaf], [-0.72, 1.95, 0.12, 0.62, leaf2], [0.72, 2.0, 0.1, 0.66, leaf2], [0.16, 2.95, -0.05, 0.6, leaf]] as const)
     add(o, blob(r, 0.14), kit.mat(c, 1), [x, y, z]);
 }
 
-function mushroom(o: Object3D, kit: Kit, cap: string) {
+export function mushroom(o: Object3D, kit: Kit, cap: string) {
   add(o, turned([[0, 0], [0.2, 0.02], [0.15, 0.3], [0.13, 0.55]]), kit.mat(C.cream, 0.8));
   add(o, new SphereGeometry(0.46, 36, 18, 0, Math.PI * 2, 0, Math.PI * 0.55), kit.mat(cap, 0.55), [0, 0.48, 0], [1, 0.82, 1]);
   for (const [a, t, r] of [[0.4, 0.5, 0.09], [1.6, 0.8, 0.07], [2.6, 0.45, 0.06], [0.9, 1.1, 0.06], [-0.6, 0.9, 0.08]])
