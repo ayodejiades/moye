@@ -457,14 +457,15 @@ impossible.
 
 Layout:
 
-1. One question per screen. `MoyinStill` at 130px on top, the question as the `h1`, the answers below.
+1. One question per screen. `MeadowMoyin` on top (Moyin in a window of the landing page's meadow,
+   cheering after a choice), the question as the `h1`, the answers below. Nothing sits behind a field.
 2. Remove the two tab switcher. Put one text link at the bottom: "I have a profile here" or "New here".
    Today the same switch appears twice.
 3. Keep the default name in the field, because the demo types over it. Enter submits it.
 4. Picking a country moves on. Remove the "Continue to Story Theme" button. The name screen keeps one
    plum button, "Next".
 5. Picking a theme moves on. Make the three themes big picture buttons at least 120px tall with the icon
-   at 64px. Remove "Start Learning" from this screen, since the quiz has Skip.
+   at 96px. Remove "Start Learning" from this screen, since the quiz has Skip.
 6. Back is a quiet text button at the top left on every screen but the first.
 7. In the profile list, a tap opens that profile straight away. Remove the separate Continue button.
    Drop the streak chip. Keep the name and honey.

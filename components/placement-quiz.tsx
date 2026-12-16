@@ -5,7 +5,7 @@ import { renderQuestion } from "@/lib/theme-resolver";
 import { getPlacementQuestions, scorePlacement, placementHeadline, type PlacementResult } from "@/lib/placement";
 import { nextPlacementRun, placementIndex } from "@/lib/placement-run";
 import { useMoyeStore } from "@/lib/moye-store";
-import { MoyinStill } from "@/components/landing/moyin-still";
+import { MeadowMoyin } from "@/components/meadow-moyin";
 import { CheckIcon, RetryIcon, SpeakerIcon } from "@/components/ui/svg-icons";
 import { retainUtterance } from "@/lib/multilingual-voice";
 
@@ -64,7 +64,8 @@ export function PlacementQuiz({
 
   return (
     <section aria-labelledby="placement-heading" data-demo="placement-quiz" className="flex w-full flex-col items-center gap-6">
-      <MoyinStill pose={solved ? "cheer" : "smile"} eager className="h-32 w-24" />
+      {/* She cheers the theme the child just picked, then every right answer. */}
+      <MeadowMoyin pose={solved || (index === 0 && run.at === "asking") ? "cheer" : "smile"} />
       <div className="text-center">
         <h1 id="placement-heading" tabIndex={-1} className="text-2xl font-bold outline-none">
           {rendered.prompt}
@@ -126,7 +127,7 @@ export function PlacementQuiz({
 export function PlacementSummary({ result, onContinue }: { result: PlacementResult; onContinue: () => void }) {
   return (
     <section aria-labelledby="placement-result-heading" data-demo="placement-result" className="flex w-full flex-col items-center gap-6 text-center">
-      <MoyinStill pose="cheer" eager className="h-48 w-36" />
+      <MeadowMoyin pose="cheer" />
       <h1 id="placement-result-heading" tabIndex={-1} className="text-2xl font-bold outline-none">
         {placementHeadline(result.startingLevelTitle)}
       </h1>
