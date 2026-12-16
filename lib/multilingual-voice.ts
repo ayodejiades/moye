@@ -77,7 +77,7 @@ export const LOCALIZED_ENCOURAGEMENTS: Record<
     correct: [
       "Well done! You solved it calmly.",
       "Nice thinking! That is correct.",
-      "Sweet success! You earned golden honey.",
+      "Sweet success! More honey for you.",
       "Wonderful effort! Your spark is bright.",
     ],
     retry: [

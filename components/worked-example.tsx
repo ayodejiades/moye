@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { exampleIntro, type WorkedExample } from "@/lib/scaffolding";
-import { MoyinMascot } from "@/components/moyin-mascot";
 import { SpeakerIcon } from "@/components/ui/svg-icons";
 import { retainUtterance } from "@/lib/multilingual-voice";
 
@@ -40,15 +39,14 @@ export function WorkedExamplePanel({
     <section
       aria-labelledby="worked-example-heading"
       data-demo="worked-example"
-      className="p-4 rounded-2xl bg-[var(--plum-100)] border-2 border-[var(--plum-500)] flex flex-col gap-3"
+      className="p-4 rounded-2xl bg-[var(--plum-100)] flex flex-col gap-3"
     >
       <div className="flex items-start gap-3">
-        <MoyinMascot pose="smile" size={48} />
         <div className="flex-1">
           <h3 id="worked-example-heading" className="text-base font-bold text-[var(--plum-900)] text-pretty">
             {exampleIntro(skillTitle, true)}
           </h3>
-          <p className="text-sm text-[var(--fg-muted)] mt-1 text-pretty">{example.prompt}</p>
+          <p className="text-base text-[var(--fg-muted)] mt-1 text-pretty">{example.prompt}</p>
         </div>
         <button
           type="button"
@@ -64,10 +62,10 @@ export function WorkedExamplePanel({
       {example.steps.length > 0 && (
         <ol className="flex flex-col gap-1 pl-1">
           {example.steps.map((step, i) => (
-            <li key={step.label} className="flex items-start gap-2 text-sm text-[var(--plum-900)]">
+            <li key={step.label} className="flex items-start gap-2 text-base text-[var(--plum-900)]">
               <span
                 aria-hidden="true"
-                className="font-mono text-xs font-bold bg-white border border-[var(--border)] rounded-md w-6 h-6 shrink-0 flex items-center justify-center"
+                className="text-base font-bold bg-white border border-[var(--border)] rounded-md w-6 h-6 shrink-0 flex items-center justify-center"
               >
                 {i + 1}
               </span>
@@ -77,7 +75,7 @@ export function WorkedExamplePanel({
         </ol>
       )}
 
-      <p className="text-sm font-bold text-[var(--teal-700)]">So the answer is {example.answer}.</p>
+      <p className="text-base font-bold text-[var(--teal-700)]">So the answer is {example.answer}.</p>
 
       <button type="button" data-demo="worked-example-continue" onClick={onContinue} className="btn-3d btn-3d-plum text-base self-start">
         Now I will try one

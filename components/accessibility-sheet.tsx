@@ -12,7 +12,7 @@ import {
 } from "@/lib/multilingual-voice";
 import { CloseIcon } from "@/components/ui/svg-icons";
 
-export function AccessibilitySheet() {
+export function AccessibilitySheet({ lessonControls }: { lessonControls?: React.ReactNode } = {}) {
   const {
     dyslexicFont,
     setDyslexicFont,
@@ -95,6 +95,7 @@ export function AccessibilitySheet() {
         </div>
 
         <div className="space-y-6 pt-6">
+          {lessonControls}
           {/* Primary Dyslexia Spacing & Geometry Toggle */}
           <div className="p-4 rounded-xl border-2 border-[var(--plum-500)]/30 bg-[var(--plum-100)]/40 space-y-4">
             <div className="flex items-center justify-between gap-3">
