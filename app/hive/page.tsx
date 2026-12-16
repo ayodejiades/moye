@@ -204,7 +204,7 @@ export default function HivePage() {
         <section className="flex flex-col items-center gap-2 rounded-3xl bg-[var(--plum-100)] p-6 text-center">
           <h2 className="text-lg font-bold">Keep a picture</h2>
           <p className="text-base text-[var(--fg-muted)]">
-            A picture of Moyin with the outfit they are wearing. Saved to this device only.
+            A picture of Moyin with the outfit she is wearing. Saved to this device only.
           </p>
           <HiveShareImage />
         </section>

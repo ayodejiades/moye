@@ -3,6 +3,7 @@
 import { useState, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { useMoyeStore } from "@/lib/moye-store";
+import { canShowIn3D, hatIn3D } from "@/lib/outfit";
 import { MoyinMascot } from "@/components/moyin-mascot";
 import {
   HoneyDropIcon,
@@ -53,7 +54,7 @@ export function HiveShareImage() {
         <HoneyDropIcon size={16} />
         <span>{status === "saving" ? "Making picture" : "Save picture"}</span>
       </button>
-      <p aria-live="polite" className="text-sm text-[var(--fg-muted)] min-h-6">
+      <p aria-live="polite" className="text-base text-[var(--fg-muted)] min-h-6">
         {status === "saved" && "Picture saved to this device."}
         {status === "failed" && "This browser would not save the picture. Everything else on this page still works."}
       </p>
@@ -64,7 +65,6 @@ export function HiveShareImage() {
 type HiveState = {
   activeProfileName: string;
   honeyBalance: number;
-  streakDays: number;
   equippedHat: string | null;
   equippedGlasses: string | null;
   equippedScarf: string | null;
@@ -117,24 +117,30 @@ function loadImage(src: string): Promise<HTMLImageElement> {
 }
 
 /**
- * Draws the hive card: Moyin exactly as shown on the hive page (same component, same
- * equipped hat, glasses, scarf and pet), the room decor, the name, the honey and the streak.
+ * Draws the hive card: Moyin as shown on the hive page (the 3D photograph when one exists
+ * for the outfit, else the drawing), the room decor, the name and the honey.
  */
 export async function renderHiveImage(state: HiveState): Promise<Blob> {
-  const moyin = svgAt(
-    <MoyinMascot
-      pose="cheer"
-      size={300}
-      hat={state.equippedHat}
-      glasses={state.equippedGlasses}
-      scarf={state.equippedScarf}
-      pet={state.equippedPet}
-    />,
-    170,
-    110,
-    300,
-    300,
-  );
+  const hat = hatIn3D(state.equippedHat);
+  const photo = canShowIn3D(state)
+    ? await loadImage(`/moyin/${hat === "none" ? "cheer" : `cheer-${hat}`}.webp`)
+    : null;
+  const moyin = photo
+    ? ""
+    : svgAt(
+        <MoyinMascot
+          pose="cheer"
+          size={300}
+          hat={state.equippedHat}
+          glasses={state.equippedGlasses}
+          scarf={state.equippedScarf}
+          pet={state.equippedPet}
+        />,
+        170,
+        110,
+        300,
+        300,
+      );
 
   const scene = `<svg xmlns="http://www.w3.org/2000/svg" width="${SIZE}" height="${SIZE}" viewBox="0 0 ${SIZE} ${SIZE}">${decorMarkup(state.equippedDecor)}${moyin}</svg>`;
   const img = await loadImage(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(scene)}`);
@@ -162,6 +168,7 @@ export async function renderHiveImage(state: HiveState): Promise<Blob> {
   ctx.stroke();
 
   ctx.drawImage(img, 0, 0, SIZE, SIZE);
+  if (photo) ctx.drawImage(photo, 207, 110, 225, 300);
 
   const name = state.activeProfileName.trim() || "Moyin";
   ctx.textAlign = "center";
@@ -172,8 +179,7 @@ export async function renderHiveImage(state: HiveState): Promise<Blob> {
 
   ctx.fillStyle = "#594875";
   ctx.font = `500 26px ${family}`;
-  ctx.fillText(`${state.honeyBalance} honey`, SIZE / 2 - 90, 520);
-  ctx.fillText(`${state.streakDays} day streak`, SIZE / 2 + 90, 520);
+  ctx.fillText(`${state.honeyBalance} honey`, SIZE / 2, 520);
 
   ctx.fillStyle = "#5B3A9E";
   ctx.font = `700 22px ${family}`;
