@@ -14,7 +14,7 @@ import {
   feelingById,
   focusOpeningLine,
 } from "@/lib/focus-feelings";
-import { MoyinMascot, type MoyinPose } from "@/components/moyin-mascot";
+import { ChildMoyin } from "@/components/child-moyin";
 
 type Mode = "choose" | "breathe" | "feelings" | "break";
 
@@ -43,7 +43,7 @@ export function FocusAndFeelings() {
             <h2 id="focus-feelings-heading" className="text-lg font-bold text-[var(--plum-900)]">
               Need a moment?
             </h2>
-            <p className="text-sm text-[var(--fg-muted)] mt-1">
+            <p className="text-base text-[var(--fg-muted)] mt-1">
               {focusOpeningLine(state.activeProfileName)} None of this is graded.
             </p>
           </div>
@@ -61,7 +61,7 @@ export function FocusAndFeelings() {
                 className="text-left rounded-xl border-2 border-[var(--border)] bg-white p-3 transition-colors hover:bg-[var(--paper)]"
               >
                 <span className="block text-base font-bold text-[var(--plum-900)]">{option.label}</span>
-                <span className="block text-sm text-[var(--fg-muted)] mt-0.5">{option.blurb}</span>
+                <span className="block text-base text-[var(--fg-muted)] mt-0.5">{option.blurb}</span>
               </button>
             ))}
           </div>
@@ -87,7 +87,7 @@ export function FocusAndFeelings() {
                 data-demo={`feeling-${option.id}`}
                 aria-pressed={feeling === option.id}
                 onClick={() => setFeeling(option.id)}
-                className={`text-sm font-semibold px-3 min-h-11 inline-flex items-center rounded-lg border transition-colors ${
+                className={`text-base font-semibold px-3 min-h-11 inline-flex items-center rounded-lg border transition-colors ${
                   feeling === option.id
                     ? "bg-[var(--plum-700)] text-white border-[var(--plum-700)]"
                     : "bg-[var(--paper)] text-[var(--plum-900)] border-[var(--border)]"
@@ -98,7 +98,7 @@ export function FocusAndFeelings() {
             ))}
           </div>
           {/* Announced, and never a verdict. */}
-          <p aria-live="polite" className="text-sm text-[var(--plum-900)] font-semibold min-h-12">
+          <p aria-live="polite" className="text-base text-[var(--plum-900)] font-semibold min-h-12">
             {feeling ? feelingById(feeling)?.suggestion : "Pick whichever word feels closest."}
           </p>
           <BackButton onClick={() => setMode("choose")} />
@@ -108,7 +108,7 @@ export function FocusAndFeelings() {
       {mode === "break" && (
         <div className="flex flex-col gap-3">
           <h3 className="text-lg font-bold text-[var(--plum-900)]">Plan a break</h3>
-          <p className="text-sm text-[var(--fg-muted)]">How much is there to do?</p>
+          <p className="text-base text-[var(--fg-muted)]">How much is there to do?</p>
           <div className="flex flex-wrap gap-2">
             {[5, 10, 15, 20, 30].map((value) => (
               <button
@@ -117,7 +117,7 @@ export function FocusAndFeelings() {
                 data-demo={`break-${value}`}
                 aria-pressed={minutes === value}
                 onClick={() => setMinutes(value)}
-                className={`text-sm font-semibold px-3 min-h-11 inline-flex items-center rounded-lg border transition-colors ${
+                className={`text-base font-semibold px-3 min-h-11 inline-flex items-center rounded-lg border transition-colors ${
                   minutes === value
                     ? "bg-[var(--plum-700)] text-white border-[var(--plum-700)]"
                     : "bg-[var(--paper)] text-[var(--plum-900)] border-[var(--border)]"
@@ -131,7 +131,7 @@ export function FocusAndFeelings() {
             {buildBreakPlan(minutes, 5).map((step, i) => (
               <li
                 key={`${step.label}-${i}`}
-                className={`text-sm px-3 py-2 rounded-lg border ${
+                className={`text-base px-3 py-2 rounded-lg border ${
                   step.label.startsWith("Rest")
                     ? "bg-[var(--plum-100)] border-[var(--border)] text-[var(--fg-muted)]"
                     : "bg-white border-[var(--border)] text-[var(--plum-900)] font-semibold"
@@ -153,7 +153,7 @@ function BackButton({ onClick }: { onClick: () => void }) {
     <button
       type="button"
       onClick={onClick}
-      className="text-sm font-semibold text-[var(--plum-700)] hover:underline min-h-11 inline-flex items-center self-start"
+      className="text-base font-semibold text-[var(--plum-700)] hover:underline min-h-11 inline-flex items-center self-start"
     >
       Back
     </button>
@@ -201,15 +201,14 @@ function BreathingView({
   const [running, setRunning] = useState(true);
   useTicker(running && !still, advance);
 
-  const pose: MoyinPose =
-    phase.phase === "rest" ? "sleepy" : phase.phase === "breathe out" ? "smile" : "body-double";
+  const pose = phase.phase === "rest" ? "sleepy" : "smile";
 
   return (
     <div className="flex flex-col gap-3">
       <h3 className="text-lg font-bold text-[var(--plum-900)]">Breathe with Moyin</h3>
 
       <div className="flex items-center gap-4">
-        <MoyinMascot pose={pose} size={64} />
+        <ChildMoyin pose={pose} size={72} />
         <div
           aria-hidden="true"
           className="w-20 h-20 rounded-full border-2 border-[var(--plum-500)] bg-[var(--plum-100)] shrink-0"
@@ -223,7 +222,7 @@ function BreathingView({
           <p aria-live="polite" className="text-base font-bold text-[var(--plum-900)]">
             {breathPhasePrompt(phase.phase)}
           </p>
-          <p className="text-xs text-[var(--fg-muted)] mt-1">
+          <p className="text-base text-[var(--fg-muted)] mt-1">
             Round {round} of {BREATHING_ROUNDS}. It loops, so you can stop whenever.
           </p>
         </div>

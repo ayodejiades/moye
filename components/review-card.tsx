@@ -47,13 +47,13 @@ export function ReviewCard({ onStart }: { onStart: (skillId: string, levelId: st
   return (
     <section
       aria-labelledby="review-heading"
-      className="w-full max-w-2xl bg-[var(--paper)] border-2 border-[var(--border)] rounded-2xl p-4 flex flex-col gap-3"
+      className="w-full max-w-2xl bg-[var(--plum-100)] rounded-3xl p-6 flex flex-col gap-3"
     >
       <div>
         <h2 id="review-heading" className="text-base font-bold text-[var(--plum-900)]">
           Something worth another look
         </h2>
-        <p className="text-sm text-[var(--fg-muted)] mt-1">
+        <p className="text-base text-[var(--fg-muted)] mt-1">
           Moyin kept {plan.length === 1 ? "one thing" : `${plan.length} things`} for you. No hurry.
         </p>
       </div>
@@ -67,10 +67,10 @@ export function ReviewCard({ onStart }: { onStart: (skillId: string, levelId: st
               className="w-full text-left bg-white border-2 border-[var(--border)] rounded-xl p-3 flex items-center justify-between gap-3 transition-colors hover:bg-[var(--plum-100)]"
             >
               <span>
-                <span className="block text-sm font-bold text-[var(--plum-900)]">
+                <span className="block text-base font-bold text-[var(--plum-900)]">
                   {reviewReasonPhrase(candidate)}
                 </span>
-                <span className="block text-xs text-[var(--fg-muted)] mt-0.5">
+                <span className="block text-base text-[var(--fg-muted)] mt-0.5">
                   {candidate.reason === "slipped"
                     ? "We can take it slowly together."
                     : candidate.daysSinceLastAttempt !== null
@@ -78,7 +78,7 @@ export function ReviewCard({ onStart }: { onStart: (skillId: string, levelId: st
                       : "Ready when you are."}
                 </span>
               </span>
-              <span className="text-xs font-bold text-[var(--plum-700)] shrink-0">Practise</span>
+              <span className="text-base font-bold text-[var(--plum-700)] shrink-0">Practise</span>
             </button>
           </li>
         ))}

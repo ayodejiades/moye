@@ -12,9 +12,9 @@
 export type EnergyLevel = "full" | "okay" | "tired";
 
 export const ENERGY_LEVELS: { id: EnergyLevel; label: string; blurb: string }[] = [
-  { id: "full", label: "Full of energy", blurb: "Let's go further today." },
-  { id: "okay", label: "Okay", blurb: "A steady session works." },
-  { id: "tired", label: "Tired", blurb: "We will keep it small and gentle." },
+  { id: "full", label: "Full of energy", blurb: "Ready to go." },
+  { id: "okay", label: "Okay", blurb: "Doing fine." },
+  { id: "tired", label: "Tired", blurb: "A bit sleepy." },
 ];
 
 export interface SessionPlan {
@@ -91,9 +91,9 @@ export function planForEnergy(
 /** One warm line for the start of the session. Never mentions a score or a target. */
 export function energyGreeting(name: string, energy: EnergyLevel): string {
   const who = name.trim() || "friend";
-  if (energy === "tired") return `No problem at all, ${who}. Small and gentle today.`;
-  if (energy === "okay") return `Good to see you, ${who}. Let's take it steady.`;
-  return `Great to see you, ${who}. Let's go a little further today.`;
+  if (energy === "tired") return `No problem at all, ${who}. Rest any time you like.`;
+  if (energy === "okay") return `Good to see you, ${who}.`;
+  return `Great to see you, ${who}.`;
 }
 
 /**
