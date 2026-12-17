@@ -22,7 +22,7 @@ const LANDING = [
   // The playground toys and the night footer.
   ...["playground", "toy-card", "noise-toy", "climb-toy", "jar-toy", "reading-toy", "night-footer"].map((n) => `components/landing/${n}.tsx`),
 ];
-const MASCOT = ["components/moyin-mascot.tsx", "components/ui/svg-icons.tsx"];
+const MASCOT = ["components/moyo-mascot.tsx", "components/ui/svg-icons.tsx"];
 const CSS_PATH = "app/globals.css";
 
 // ---------- helpers ----------
@@ -143,7 +143,7 @@ test("[P1] M5 no dead motion code: every @keyframes and .duo-* class is used", (
     const referenced = new RegExp(`animation[^;]*\\b${k.name}\\b`).test(src.replace(new RegExp(`@keyframes\\s+${k.name}`), "")) || used(k.name);
     if (!referenced) dead.push(`@keyframes ${k.name} is never referenced`);
   }
-  for (const m of new Set([...src.matchAll(/\.(duo-[\w-]+|moyin-[\w-]+|reveal[\w-]*|hero-[\w-]+)\s*[{,:.\s]/g)].map((x) => x[1]))) {
+  for (const m of new Set([...src.matchAll(/\.(duo-[\w-]+|moyo-[\w-]+|reveal[\w-]*|hero-[\w-]+)\s*[{,:.\s]/g)].map((x) => x[1]))) {
     if (!used(m)) dead.push(`.${m} is defined in CSS but never used in app/ components/ lib/`);
   }
   expectNone(dead, "Delete unused motion CSS or wire it in. Dead keyframes make the motion system look finished when it is not.");
@@ -220,12 +220,12 @@ test("[P1] M10 hero has a staggered entrance (CSS only, 60ms steps, total under 
 
 test("[P1] M11 mascot has idle life: blink and breathe, paused when off screen", () => {
   const names = keyframes().map((k) => k.name);
-  assert.ok(names.includes("moyin-blink"), "Add @keyframes moyin-blink (scaleY on the eyes, one blink every 5 to 7s).");
-  assert.ok(names.includes("moyin-breathe"), "Add @keyframes moyin-breathe (scale 1 to 1.02, 4s or longer).");
+  assert.ok(names.includes("moyo-blink"), "Add @keyframes moyo-blink (scaleY on the eyes, one blink every 5 to 7s).");
+  assert.ok(names.includes("moyo-breathe"), "Add @keyframes moyo-breathe (scale 1 to 1.02, 4s or longer).");
   matches(css(), /animation-play-state\s*:\s*paused/, "Loops must pause when the hero is off screen or the tab is hidden (animation-play-state: paused).");
-  matches(stripJsComments(read("components/moyin-mascot.tsx")), /moyin-(blink|eyes)/, "MoyinPeeking must tag its eyes with the blink class.");
-  const cheer = stripJsComments(read("components/moyin-mascot.tsx"));
-  matches(cheer.slice(cheer.indexOf("export function MoyinPeeking")), /pose\s*===\s*["']cheer["']/, "MoyinPeeking ignores pose=\"cheer\" today. Render a visible cheer (raised paws or happy eyes).");
+  matches(stripJsComments(read("components/moyo-mascot.tsx")), /moyo-(blink|eyes)/, "MoyoPeeking must tag its eyes with the blink class.");
+  const cheer = stripJsComments(read("components/moyo-mascot.tsx"));
+  matches(cheer.slice(cheer.indexOf("export function MoyoPeeking")), /pose\s*===\s*["']cheer["']/, "MoyoPeeking ignores pose=\"cheer\" today. Render a visible cheer (raised paws or happy eyes).");
 });
 
 test("[P1] M12 hero respects Calm Motion and sound settings, and cleans up timers and speech", () => {
@@ -385,15 +385,15 @@ test("[P0] A2 canvases are hidden from assistive tech and every 3D scene has a d
   assert.ok(files.length >= 4, `Expected the hero, jar, climb and footer scenes, found ${files.length}`);
   for (const [name, s] of files) {
     matches(s, /aria-hidden="true"/, `${name}: a canvas says nothing to a screen reader. Hide it and put real buttons and text beside it.`);
-    matches(s, /<MoyinStill/, `${name}: show the picture of Moyin when 3D cannot run.`);
+    matches(s, /<MoyoStill/, `${name}: show the picture of Moyo when 3D cannot run.`);
   }
 });
 
 test("[P1] A3 mascot speech bubble is announced and the mascot has an accessible role", () => {
   const hero = stripJsComments(read("components/hero-mascot-interactive.tsx"));
   matches(hero, /aria-live="polite"|role="status"/, "The bubble text must be in an aria-live=\"polite\" region.");
-  const m = stripJsComments(read("components/moyin-mascot.tsx"));
-  expectNone(scan([["moyin-mascot.tsx", m]], /<div\b(?![^>]*\brole=)[^>]*\baria-label=/g), "aria-label on a div without a role is ignored. Add role=\"img\".");
+  const m = stripJsComments(read("components/moyo-mascot.tsx"));
+  expectNone(scan([["moyo-mascot.tsx", m]], /<div\b(?![^>]*\brole=)[^>]*\baria-label=/g), "aria-label on a div without a role is ignored. Add role=\"img\".");
 });
 
 test("[P1] A4 exactly one h1, and one data-demo=\"start\" on the page", () => {
@@ -414,7 +414,7 @@ test("[P2] A6 toy answers expose state to assistive tech", () => {
     matches(stripJsComments(read(`components/landing/${toy}.tsx`)), /aria-live/, `${toy}: feedback must be in an aria-live region.`);
   }
   matches(stripJsComments(read("components/landing/noise-toy.tsx")), /aria-pressed/, "Answer buttons need aria-pressed.");
-  matches(stripJsComments(read("components/landing/climb-toy.tsx")), /aria-current/, "The ledge Moyin stands on needs aria-current.");
+  matches(stripJsComments(read("components/landing/climb-toy.tsx")), /aria-current/, "The ledge Moyo stands on needs aria-current.");
 });
 
 // =====================================================================

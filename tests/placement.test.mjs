@@ -95,7 +95,7 @@ test("[A2] placement unlocks the starting level and everything before it", () =>
 
 test("[A2] the headline names a level and never a score", () => {
   const line = placementHeadline("Money and Snacks");
-  assert.match(line, /Moyin found a good place to start/);
+  assert.match(line, /Moyo found a good place to start/);
   assert.match(line, /Money and Snacks/);
   assert.doesNotMatch(line, /score|grade|percent|%|level \d/i);
 });

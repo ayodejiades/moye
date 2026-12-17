@@ -1,4 +1,4 @@
-/** Shared palette, materials and small shape helpers for Moyin's 3D stage. */
+/** Shared palette, materials and small shape helpers for Moyo's 3D stage. */
 import {
   BufferGeometry, Color, ExtrudeGeometry, Group, IcosahedronGeometry, InstancedMesh, LatheGeometry, Material, Matrix4, Mesh,
   MeshPhysicalMaterial, MeshStandardMaterial, Object3D, Shape, SphereGeometry, SplineCurve, Vector2, Vector3,
@@ -114,7 +114,7 @@ export const hillY = (x: number, z: number) => Math.sqrt(HILL_R * HILL_R - x * x
  * the stripe and the mask get soft furry edges.
  */
 export interface FurStyle { length: number; paint: string; trim?: string }
-/** Short, like velvet. Long strands are the same shape as the grass, and Moyin vanished into it. */
+/** Short, like velvet. Long strands are the same shape as the grass, and Moyo vanished into it. */
 const PILE = 0.36;
 const PAINT = ["fur", "cream", "honey", "rose"] as const;
 

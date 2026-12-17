@@ -8,7 +8,7 @@ import {
   energyGreeting,
   type EnergyLevel,
 } from "@/lib/energy";
-import { ChildMoyin } from "@/components/child-moyin";
+import { ChildMoyo } from "@/components/child-moyo";
 
 /**
  * How is your energy right now? (features.md B10)
@@ -37,7 +37,7 @@ export function EnergyCheckIn({ onStart }: { onStart: (energy: EnergyLevel) => v
       className="w-full max-w-2xl bg-white rounded-3xl p-6 flex flex-col gap-4"
     >
       <div className="flex items-center gap-4">
-        <ChildMoyin pose={chosen === "tired" ? "sleepy" : "smile"} size={72} />
+        <ChildMoyo pose={chosen === "tired" ? "sleepy" : "smile"} size={72} />
         <div>
           <h2 id="energy-heading" className="text-lg font-bold text-[var(--plum-900)]">
             How is your energy right now?

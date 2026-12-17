@@ -1,4 +1,4 @@
-/** What Moyin is wearing, and whether the 3D Moyin (and her photographs) can show all of it. */
+/** What Moyo is wearing, and whether the 3D Moyo (and her photographs) can show all of it. */
 export interface Outfit {
   equippedHat: string | null;
   equippedGlasses: string | null;

@@ -171,9 +171,9 @@ export function createBase(canvas: HTMLCanvasElement, onLost: () => void, shadow
     giveUp();
   };
   canvas.addEventListener("webglcontextlost", lost);
-  // If any shader fails on some graphics chip, show the drawn Moyin and never half a badger.
+  // If any shader fails on some graphics chip, show the drawn Moyo and never half a badger.
   renderer.debug.onShaderError = (gl, _program, vertex, fragment) => {
-    console.warn("Moyin stage: shader failed, using the drawing.", gl.getShaderInfoLog(vertex), gl.getShaderInfoLog(fragment));
+    console.warn("Moyo stage: shader failed, using the drawing.", gl.getShaderInfoLog(vertex), gl.getShaderInfoLog(fragment));
     queueMicrotask(giveUp);
   };
   return base;

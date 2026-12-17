@@ -69,7 +69,7 @@ export interface ReviewCase {
 }
 
 /**
- * A learner who finds counting hard drops out of the comfortable range, so Moyin moves the
+ * A learner who finds counting hard drops out of the comfortable range, so Moyo moves the
  * difficulty down and offers a gentler step. The child is never told they failed.
  */
 export const MASTERY_CASES: MasteryCase[] = [
@@ -91,7 +91,7 @@ export const MASTERY_CASES: MasteryCase[] = [
     expectedPKnown: 0.9824,
     expectedTier: 3,
     expectedZone: "mastered",
-    rationale: "Consistent right answers raise p_known past the 0.85 ceiling of the comfortable band, so Moyin offers a challenge.",
+    rationale: "Consistent right answers raise p_known past the 0.85 ceiling of the comfortable band, so Moyo offers a challenge.",
   },
   {
     id: "mastery-boundary-below-60",

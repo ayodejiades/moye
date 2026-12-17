@@ -18,7 +18,7 @@ export const FOOTBALL_THEME: ThemeWordBank = {
   name: "Football",
   icon: "football",
   items: {
-    hero: "Striker Moyin",
+    hero: "Striker Moyo",
     item_plural: "footballs",
     item_singular: "football",
     collector: "goalkeeper",
@@ -31,7 +31,7 @@ export const SPACE_THEME: ThemeWordBank = {
   name: "Space",
   icon: "space",
   items: {
-    hero: "Comet Moyin",
+    hero: "Comet Moyo",
     item_plural: "bright stars",
     item_singular: "bright star",
     collector: "sky watcher",

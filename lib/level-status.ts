@@ -7,7 +7,7 @@ export function levelStatus(id: string, completed: string[], unlocked: string[])
 }
 
 /**
- * The one level that gets Moyin and the Start button. The child's current level when it is
+ * The one level that gets Moyo and the Start button. The child's current level when it is
  * open, else the furthest open level (where placement put them). Null when nothing is left.
  */
 export function focusLevel(ids: string[], completed: string[], unlocked: string[], currentId: string): string | null {

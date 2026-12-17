@@ -6,7 +6,7 @@ import { useAccessibility } from "@/lib/accessibility-context";
 import { playNote } from "@/lib/audio";
 import { CheckIcon, RetryIcon } from "@/components/ui/svg-icons";
 import { FlowerPatches } from "./flower-patches";
-import { MoyinStill } from "./moyin-still";
+import { MoyoStill } from "./moyo-still";
 import { ToyCard } from "./toy-card";
 
 /** left and top are percentages of the play area. Together the tiles almost hide the question. */
@@ -58,10 +58,10 @@ export function NoiseToy() {
       <div ref={area} className={`relative min-h-[480px] sm:min-h-[500px] flex-1 overflow-hidden rounded-2xl transition-colors duration-300 ${quiet ? "bg-[#DDF1F3]" : "bg-white"}`}>
         {quiet && (
           <div aria-hidden="true" className="pop-in absolute inset-0">
-            <Image src="/moyin/meadow.webp" alt="" width={1400} height={640} unoptimized className="absolute bottom-0 left-0 h-60 w-full object-cover object-bottom sm:h-64" />
+            <Image src="/moyo/meadow.webp" alt="" width={1400} height={640} unoptimized className="absolute bottom-0 left-0 h-60 w-full object-cover object-bottom sm:h-64" />
             <div className="absolute inset-x-0 bottom-4 flex items-end justify-center gap-1 px-2 sm:gap-6">
               <FlowerPatches last={pick === null ? "empty" : right ? "grown" : "hint"} />
-              <MoyinStill pose={right ? "cheer" : "smile"} hat={right ? "flowers" : "none"} className="aspect-square w-20 shrink-0 min-[360px]:w-28 sm:w-44" />
+              <MoyoStill pose={right ? "cheer" : "smile"} hat={right ? "flowers" : "none"} className="aspect-square w-20 shrink-0 min-[360px]:w-28 sm:w-44" />
             </div>
           </div>
         )}

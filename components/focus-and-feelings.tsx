@@ -14,7 +14,7 @@ import {
   feelingById,
   focusOpeningLine,
 } from "@/lib/focus-feelings";
-import { ChildMoyin } from "@/components/child-moyin";
+import { ChildMoyo } from "@/components/child-moyo";
 
 type Mode = "choose" | "breathe" | "feelings" | "break";
 
@@ -49,7 +49,7 @@ export function FocusAndFeelings() {
           </div>
           <div className="flex flex-col gap-2">
             {[
-              { id: "breathe" as const, label: "Breathe with Moyin", blurb: "A slow pattern, as long as you want." },
+              { id: "breathe" as const, label: "Breathe with Moyo", blurb: "A slow pattern, as long as you want." },
               { id: "feelings" as const, label: "What am I feeling?", blurb: "Pick a word. That is enough." },
               { id: "break" as const, label: "Plan a break", blurb: "Split the work into small steps." },
             ].map((option) => (
@@ -205,10 +205,10 @@ function BreathingView({
 
   return (
     <div className="flex flex-col gap-3">
-      <h3 className="text-lg font-bold text-[var(--plum-900)]">Breathe with Moyin</h3>
+      <h3 className="text-lg font-bold text-[var(--plum-900)]">Breathe with Moyo</h3>
 
       <div className="flex items-center gap-4">
-        <ChildMoyin pose={pose} size={72} />
+        <ChildMoyo pose={pose} size={72} />
         <div
           aria-hidden="true"
           className="w-20 h-20 rounded-full border-2 border-[var(--plum-500)] bg-[var(--plum-100)] shrink-0"

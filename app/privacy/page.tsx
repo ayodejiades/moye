@@ -4,7 +4,7 @@
 // analytics, cookies, remote storage and outbound requests. If someone adds tracking,
 // that test fails and this page stops being true.
 import { AppHeader } from "@/components/app-header";
-import { MoyinStill } from "@/components/landing/moyin-still";
+import { MoyoStill } from "@/components/landing/moyo-still";
 
 export const metadata = {
   title: "Privacy: Moye",
@@ -18,7 +18,7 @@ export default function PrivacyPage() {
 
       <main className="flex-1 max-w-3xl mx-auto px-4 sm:px-6 py-10 flex flex-col gap-8">
         <div className="flex flex-wrap items-center gap-4">
-          <MoyinStill pose="smile" eager className="h-20 w-16 shrink-0" />
+          <MoyoStill pose="smile" eager className="h-20 w-16 shrink-0" />
           <div className="flex-1 basis-56">
             <h1 className="text-3xl font-bold tracking-tight">What Moye keeps</h1>
             <p className="text-base text-[var(--fg-muted)] mt-1 text-pretty">

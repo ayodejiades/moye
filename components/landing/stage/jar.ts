@@ -1,4 +1,4 @@
-/** Moyin beside a glass honey jar. Drops fall in, the honey rises, and a full jar means bedtime. */
+/** Moyo beside a glass honey jar. Drops fall in, the honey rises, and a full jar means bedtime. */
 import { Color, CylinderGeometry, Group, MathUtils, Mesh, MeshPhysicalMaterial, SphereGeometry, TorusGeometry } from "three";
 import { createBase, Spring, type SceneHandle } from "./base";
 import { buildDrop, honeyMaterial } from "./honey";
@@ -6,7 +6,7 @@ import { add, C, HILL_R, turned } from "./kit";
 import { createRig, type Mood } from "./rig";
 
 export interface JarScene extends SceneHandle {
-  /** 0 is empty, 1 is full. Full puts Moyin to sleep. */
+  /** 0 is empty, 1 is full. Full puts Moyo to sleep. */
   setLevel(level: number): void;
   /** Overrides what the level chose, until the level is set again. */
   setMood(mood: Mood): void;

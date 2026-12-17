@@ -17,7 +17,7 @@ export const SUPPORTED_VOICE_LANGUAGES: LanguageVoiceInfo[] = [
     label: "English",
     nativeLabel: "English",
     bcp47: "en-US",
-    sampleGreeting: "Hello! I am Moyin the honey badger. Let us learn together.",
+    sampleGreeting: "Hello! I am Moyo the honey badger. Let us learn together.",
     region: "Global and West Africa",
   },
   {
@@ -25,7 +25,7 @@ export const SUPPORTED_VOICE_LANGUAGES: LanguageVoiceInfo[] = [
     label: "Nigerian Pidgin",
     nativeLabel: "Naija Pidgin",
     bcp47: "en-NG",
-    sampleGreeting: "How far! I be Moyin the honey badger. Make we learn together today.",
+    sampleGreeting: "How far! I be Moyo the honey badger. Make we learn together today.",
     region: "Nigeria and West Africa",
   },
   {
@@ -33,7 +33,7 @@ export const SUPPORTED_VOICE_LANGUAGES: LanguageVoiceInfo[] = [
     label: "Yoruba",
     nativeLabel: "Ede Yoruba",
     bcp47: "yo-NG",
-    sampleGreeting: "Bawo ni! Emi ni Moyin omo ooni oyin. E je ki a ko eko papo.",
+    sampleGreeting: "Bawo ni! Emi ni Moyo omo ooni oyin. E je ki a ko eko papo.",
     region: "Southwest Nigeria and Diaspora",
   },
   {
@@ -41,7 +41,7 @@ export const SUPPORTED_VOICE_LANGUAGES: LanguageVoiceInfo[] = [
     label: "Hausa",
     nativeLabel: "Harshen Hausa",
     bcp47: "ha-NG",
-    sampleGreeting: "Sannu! Ni ne Moyin dabbar zuma. Mu koya tare a yau.",
+    sampleGreeting: "Sannu! Ni ne Moyo dabbar zuma. Mu koya tare a yau.",
     region: "Northern Nigeria and West Africa",
   },
   {
@@ -49,7 +49,7 @@ export const SUPPORTED_VOICE_LANGUAGES: LanguageVoiceInfo[] = [
     label: "Igbo",
     nativeLabel: "Asusu Igbo",
     bcp47: "ig-NG",
-    sampleGreeting: "Ndewo! Abum Moyin nwa badger mmanụ aṅụ. Ka anyi mụọ ihe ọnụ.",
+    sampleGreeting: "Ndewo! Abum Moyo nwa badger mmanụ aṅụ. Ka anyi mụọ ihe ọnụ.",
     region: "Southeast Nigeria and Diaspora",
   },
   {
@@ -57,7 +57,7 @@ export const SUPPORTED_VOICE_LANGUAGES: LanguageVoiceInfo[] = [
     label: "Swahili",
     nativeLabel: "Kiswahili",
     bcp47: "sw-KE",
-    sampleGreeting: "Hujambo! Mimi ni Moyin kicheche wa asali. Tushirikiane kujifunza pamoja leo.",
+    sampleGreeting: "Hujambo! Mimi ni Moyo kicheche wa asali. Tushirikiane kujifunza pamoja leo.",
     region: "East and Central Africa",
   },
 ];
@@ -259,27 +259,27 @@ export const QUESTION_LOCALIZATIONS: Record<
   },
   "q-math-1-4": {
     pcm: {
-      prompt: "Moyin see 6 fossil stones for line, then 3 more fly come down. How many dey altogether?",
+      prompt: "Moyo see 6 fossil stones for line, then 3 more fly come down. How many dey altogether?",
       hint: "Start from 6: 7, 8, 9!",
       readAloud: "Six plus three na how many?",
     },
     yo: {
-      prompt: "Moyin ri okuta 6 ni ila kan, 3 sii fo wa si ile. Melo ni gbogbo re lapapo?",
+      prompt: "Moyo ri okuta 6 ni ila kan, 3 sii fo wa si ile. Melo ni gbogbo re lapapo?",
       hint: "Bere lati 6: 7, 8, 9!",
       readAloud: "Melo ni mefa pelu meta?",
     },
     ha: {
-      prompt: "Moyin ya ga duwatsu 6 a jere, sannan 3 suka sauko. Nawa ne gaba daya?",
+      prompt: "Moyo ya ga duwatsu 6 a jere, sannan 3 suka sauko. Nawa ne gaba daya?",
       hint: "Fara daga 6: 7, 8, 9!",
       readAloud: "Shida da uku nawa ne?",
     },
     ig: {
-      prompt: "Moyin hụrụ okwute 6 n'ahịrị, mgbe ahụ 3 ọzọ fekwasịrị. Ole ka ha dị ugbu a?",
+      prompt: "Moyo hụrụ okwute 6 n'ahịrị, mgbe ahụ 3 ọzọ fekwasịrị. Ole ka ha dị ugbu a?",
       hint: "Bido na 6: 7, 8, 9!",
       readAloud: "Isii tinyere atọ bụ ole?",
     },
     sw: {
-      prompt: "Moyin ameona mawe 6 ya kisukuku mstarini, kisha mengine 3 yakatua. Je, yako mangapi kwa ujumla sasa?",
+      prompt: "Moyo ameona mawe 6 ya kisukuku mstarini, kisha mengine 3 yakatua. Je, yako mangapi kwa ujumla sasa?",
       hint: "Anzia 6: 7, 8, 9!",
       readAloud: "Sita jumlisha tatu ni ngapi?",
     },

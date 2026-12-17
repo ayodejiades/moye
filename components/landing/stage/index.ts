@@ -1,15 +1,15 @@
 /**
- * The hero scene: three worlds, five things to count, and Moyin.
+ * The hero scene: three worlds, five things to count, and Moyo.
  *
  * Loaded with import() after the page is idle, so three.js never delays the first paint.
- * The DOM owns the layout: the hero passes pixel positions for Moyin's feet and the five
+ * The DOM owns the layout: the hero passes pixel positions for Moyo's feet and the five
  * things to count, and the scene draws to match, so real HTML buttons line up with the 3D.
  */
 import { Fog, MathUtils, MeshStandardMaterial, Raycaster, SphereGeometry, Vector2, type Group } from "three";
 import { createBase, Spring } from "./base";
 import { buildDrop, honeyMaterial } from "./honey";
 import { add, dispose, HILL_R, hillY, random } from "./kit";
-import type { Hat, Zone } from "./moyin";
+import type { Hat, Zone } from "./moyo";
 import { createRig } from "./rig";
 import { buildThing, buildWorld, LOOKS, type Thing, type World } from "./worlds";
 
@@ -18,18 +18,18 @@ export type { Hat, World, Zone };
 export interface StageLayout {
   width: number;
   height: number;
-  /** Pixel position of the point between Moyin's feet, from the top left of the canvas. */
+  /** Pixel position of the point between Moyo's feet, from the top left of the canvas. */
   feetX: number;
   feetY: number;
   /** CSS pixels per 3D unit. */
   scale: number;
   items: { x: number; y: number }[];
 }
-export type MoyinStage = ReturnType<typeof createMoyinStage>;
+export type MoyoStage = ReturnType<typeof createMoyoStage>;
 
 const TURN = Math.PI * 2;
 
-export function createMoyinStage(canvas: HTMLCanvasElement, first: World, onLost: () => void) {
+export function createMoyoStage(canvas: HTMLCanvasElement, first: World, onLost: () => void) {
   const base = createBase(canvas, onLost);
   const { scene, kit, shared, small } = base;
   const rig = createRig(base);
@@ -49,7 +49,7 @@ export function createMoyinStage(canvas: HTMLCanvasElement, first: World, onLost
     const mesh = buildDrop(amber);
     mesh.visible = false;
     scene.add(mesh);
-    const side = i % 2 ? 1 : -1; // Either side of Moyin, never across the face.
+    const side = i % 2 ? 1 : -1; // Either side of Moyo, never across the face.
     return { mesh, x: side * (1.9 + (Math.floor(i / 2) + r() * 0.8) * 0.6), z: r() * 2 - 0.6, size: 0.6 + r() * 0.7, delay: r() * 0.9, age: 99, vy: 0, flat: 0 };
   });
 
@@ -97,7 +97,7 @@ export function createMoyinStage(canvas: HTMLCanvasElement, first: World, onLost
         else if (o.userData.drift !== undefined) o.position.x = o.userData.drift + Math.sin(t * 0.06 + o.userData.drift) * 0.9;
       });
     if (layout) {
-      // Circle the point Moyin stands on: near and far layers slide apart, the buttons stay lined up.
+      // Circle the point Moyo stands on: near and far layers slide apart, the buttons stay lined up.
       const { width, height, scale, feetY } = layout;
       base.frame(width, height, height / scale, 0, (feetY - height / 2) / scale, 1.5, calm ? 0 : orbit.x);
     }
@@ -168,7 +168,7 @@ export function createMoyinStage(canvas: HTMLCanvasElement, first: World, onLost
       rig.smile(1);
       rig.hop();
     },
-    /** Where Moyin looks. -1 to 1 on both axes. */
+    /** Where Moyo looks. -1 to 1 on both axes. */
     look(x: number, y: number) {
       if (base.calm) return;
       rig.look(x, y);

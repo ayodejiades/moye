@@ -2,13 +2,13 @@
 
 import { useEffect, useRef } from "react";
 import { useScene } from "@/components/landing/use-scene";
-import { ChildMoyin } from "@/components/child-moyin";
+import { ChildMoyo } from "@/components/child-moyo";
 import type { Hat3D } from "@/lib/outfit";
 
 const loadScene = () => import("@/components/hive/stage").then((m) => m.createHiveScene);
 
 /** Tap her and she cheers. `cheers` counts the times something new was put on. */
-export function MoyinMeadow({ hat, cheers }: { hat: Hat3D; cheers: number }) {
+export function MoyoMeadow({ hat, cheers }: { hat: Hat3D; cheers: number }) {
   const { boxRef, canvasRef, sceneRef, status } = useScene(loadScene);
   const dressed = useRef(false);
   const cheered = useRef(cheers);
@@ -26,12 +26,12 @@ export function MoyinMeadow({ hat, cheers }: { hat: Hat3D; cheers: number }) {
   }, [cheers, sceneRef]);
 
   return (
-    <button type="button" aria-label="Cheer with Moyin" onClick={() => sceneRef.current?.cheer()} className="absolute inset-0 rounded-3xl">
+    <button type="button" aria-label="Cheer with Moyo" onClick={() => sceneRef.current?.cheer()} className="absolute inset-0 rounded-3xl">
       <div ref={boxRef} aria-hidden="true" data-inview="false" className="absolute inset-0">
         <canvas ref={canvasRef} className={`absolute inset-0 h-full w-full ${status === "live" ? "" : "invisible"}`} />
         {status !== "live" && (
           <span className="absolute inset-x-0 bottom-4 flex justify-center">
-            <ChildMoyin pose="cheer" size={240} />
+            <ChildMoyo pose="cheer" size={240} />
           </span>
         )}
       </div>

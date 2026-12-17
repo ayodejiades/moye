@@ -5,7 +5,7 @@
 **A child who cannot read the room is not the problem. A lesson that rushes them is.**
 
 Moye is a free, offline learning app for ADHD, dyslexia and neurotypical kids. One question at a
-time, read aloud on request, no timer and no buzzer. Moyin the honey badger sits beside the child the
+time, read aloud on request, no timer and no buzzer. Moyo the honey badger sits beside the child the
 whole way, and any lesson can be stopped at any moment without losing anything.
 
 **[Play it](https://moye-bay.vercel.app)** &nbsp;·&nbsp;
@@ -54,7 +54,7 @@ Most learning apps are built around the clock and the scoreboard. A child who st
 flash, a buzzer, and a streak that quietly starts punishing them. The advice is to try harder.
 
 Moye takes the opposite position. **The lesson adapts to the child, never the child's effort to the
-lesson.** There is no timer anywhere in the product. A wrong answer gets a hint and Moyin looking
+lesson.** There is no timer anywhere in the product. A wrong answer gets a hint and Moyo looking
 patient, never a punishment and never a dropped score. Difficulty moves because the app worked out
 what the child actually understands, not because a minute ran out.
 
@@ -85,7 +85,7 @@ in your hive afterwards.
 |                                | A typical drill app                   | Moye                                                                       |
 | ------------------------------ | ------------------------------------- | -------------------------------------------------------------------------- |
 | What runs the lesson           | A countdown and a streak multiplier   | One question on screen. No clock exists in the product.                    |
-| What a wrong answer does      | Flashes red, docks points             | Offers a hint. Moyin waits. Nothing is lost.                               |
+| What a wrong answer does      | Flashes red, docks points             | Offers a hint. Moyo waits. Nothing is lost.                               |
 | What decides the next question | Difficulty, or a model's guess        | Bayesian knowledge tracing in `lib/mastery.ts`, covered by unit tests      |
 | What a model may decide        | Often the answer itself               | Nothing. There is no model call anywhere in the runtime code.              |
 | Where progress lives           | An account on someone else's server   | This device. No account, no cookies, no analytics, no third-party request. |
@@ -95,7 +95,7 @@ in your hive afterwards.
 
 ## One question at a time
 
-Focus Mode shows a single question with large answer targets and Moyin beside it. The constraints
+Focus Mode shows a single question with large answer targets and Moyo beside it. The constraints
 are structural, not stylistic, and each one has a test behind it:
 
 - **No timer, no countdown, no per-question clock.** There is no timing code on the lesson path.
@@ -106,8 +106,8 @@ are structural, not stylistic, and each one has a test behind it:
   withdrawn as the child gets it.
 - **Review comes back gently.** A skill that slipped, or has been quiet for a week, is offered once
   more. Missed days rest the Spark and never show guilt copy.
-- **Honey has a daily cap.** It exists to buy a hat for Moyin, not to make a child come back.
-- **Energy check-in and focus tools.** Breathe with Moyin, name a feeling, split work into chunks.
+- **Honey has a daily cap.** It exists to buy a hat for Moyo, not to make a child come back.
+- **Energy check-in and focus tools.** Breathe with Moyo, name a feeling, split work into chunks.
   Never graded.
 
 The bank is 90 questions across 14 skills and 8 levels: four maths levels and four reading levels
@@ -174,7 +174,7 @@ flowchart TD
     S5["A wrong answer gets a hint, never shame"] --> S6
     S6["A right answer earns honey"] --> S7
     S7["Difficulty adjusts"] --> S8
-    S8["Done for today, Moyin rests"] --> S9
+    S8["Done for today, Moyo rests"] --> S9
     S9["Spend honey on a hat in the hive"] --> S10
     S10["Plain report for grownups"]
 ```
@@ -201,7 +201,7 @@ last energy check-in.
 
 - No account, no signup, no email address, no password, no ads.
 - No analytics, no trackers, no cookies, and no request to any third-party server.
-- No guilt copy. A Spark that cannot be kept simply rests, and Moyin says something kind.
+- No guilt copy. A Spark that cannot be kept simply rests, and Moyo says something kind.
 - No label says a child failed. A wrong answer offers a hint, and a tired child is told they are done.
 - No quiet loss-framing, no fake scarcity, and no "come back or lose your streak".
 - Sound is off by default and remembered either way.

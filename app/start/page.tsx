@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ComfortButton } from "@/components/comfort-button";
 import { PlacementQuiz, PlacementSummary } from "@/components/placement-quiz";
-import { MoyinStill } from "@/components/landing/moyin-still";
+import { MoyoStill } from "@/components/landing/moyo-still";
 import { CONTENT_LENSES } from "@/lib/content.generated";
 import { LEVEL_SEQUENCE, useMoyeStore } from "@/lib/moye-store";
 import { levelsToUnlock, type PlacementResult } from "@/lib/placement";
@@ -69,7 +69,7 @@ function StartJourney() {
       <main ref={boxRef} className="flex w-full max-w-lg flex-col items-center gap-6">
         {start.at === "name" && (
           <>
-            <MoyinStill pose="smile" eager className="h-32 w-24" />
+            <MoyoStill pose="smile" eager className="h-32 w-24" />
             <h1 tabIndex={-1} className="text-center text-3xl font-bold outline-none">
               <label htmlFor="child-name">What is your name?</label>
             </h1>
@@ -122,7 +122,7 @@ function StartJourney() {
 
         {start.at === "theme" && (
           <>
-            <MoyinStill pose="smile" eager className="h-32 w-24" />
+            <MoyoStill pose="smile" eager className="h-32 w-24" />
             <h1 tabIndex={-1} className="text-center text-3xl font-bold outline-none">
               What do you like?
             </h1>
@@ -156,7 +156,7 @@ function StartJourney() {
             switcher, and it says so rather than asking for credentials it would never check. */}
         {start.at === "profiles" && (
           <>
-            <MoyinStill pose="cheer" eager className="h-32 w-24" />
+            <MoyoStill pose="cheer" eager className="h-32 w-24" />
             <h1 tabIndex={-1} className="text-center text-3xl font-bold outline-none">
               Who is learning?
             </h1>

@@ -4,21 +4,21 @@ import Link from "next/link";
 import { useEffect, useState, type PointerEvent } from "react";
 import { useAccessibility } from "@/lib/accessibility-context";
 import { playNote } from "@/lib/audio";
-import { MoyinStill } from "./moyin-still";
+import { MoyoStill } from "./moyo-still";
 import type { Mood } from "@/components/landing/stage/rig";
 import { useScene } from "./use-scene";
 
 const loadScene = () => import("@/components/landing/stage/night").then((m) => m.createNightScene);
 
 const LINES: Record<Mood, string> = {
-  asleep: "Shh. Moyin is asleep. Tap gently.",
+  asleep: "Shh. Moyo is asleep. Tap gently.",
   awake: "Oh, hello! Shall we learn something?",
 };
 
 const LINKS = [
   { href: "/start?mode=profiles", label: "Saved Profiles" },
   { href: "/learn", label: "Skill Map" },
-  { href: "/hive", label: "Moyin's Hive" },
+  { href: "/hive", label: "Moyo's Hive" },
   { href: "/grownups", label: "For Grown Ups" },
   { href: "/proof", label: "How Moye Decides" },
   { href: "/privacy", label: "What Moye Keeps" },
@@ -72,12 +72,12 @@ export function NightFooter() {
           <button
             type="button"
             onClick={tap}
-            aria-label={mood === "asleep" ? "Wake Moyin up" : "Let Moyin go back to sleep"}
+            aria-label={mood === "asleep" ? "Wake Moyo up" : "Let Moyo go back to sleep"}
             className="absolute bottom-40 flex h-60 w-52 items-end justify-center rounded-3xl focus:outline-none focus-visible:ring-4 focus-visible:ring-white sm:bottom-32 sm:h-80 sm:w-72"
           >
             {status !== "live" && (
               <span data-inview="false" className="block w-full">
-                <MoyinStill pose={mood === "asleep" ? "sleepy" : "cheer"} hat="beanie" className="w-full" />
+                <MoyoStill pose={mood === "asleep" ? "sleepy" : "cheer"} hat="beanie" className="w-full" />
               </span>
             )}
           </button>

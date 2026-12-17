@@ -132,8 +132,8 @@ export function levelsToUnlock(startingLevelId: string, sequence: string[]): str
 
 /**
  * Warm summary line. Names the level, never a score, and reassures either way.
- * (features.md A2 asks for "Moyin found a good place to start".)
+ * (features.md A2 asks for "Moyo found a good place to start".)
  */
 export function placementHeadline(startingLevelTitle: string): string {
-  return `Moyin found a good place to start: ${startingLevelTitle}.`;
+  return `Moyo found a good place to start: ${startingLevelTitle}.`;
 }

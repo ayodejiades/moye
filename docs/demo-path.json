@@ -7,7 +7,7 @@
   "_note": "Selectors are targets for the builder: add matching data-demo attributes. Full narrative in docs/SPEC.md section 7. Steps 4 to 12 cover the onboarding placement check added in features.md A2, which finds the child's real starting point before the first lesson. It is skippable, so a short demo can jump straight from step 4 to the Skip control.",
   "steps": [
     {
-      "say": "Meet Moyin, a learning app that meets kids where they are",
+      "say": "Meet Moyo, a learning app that meets kids where they are",
       "goto": "/",
       "waitMs": 3000
     },
@@ -63,7 +63,7 @@
       "waitMs": 3000
     },
     {
-      "say": "Moyin found a good place to start",
+      "say": "Moyo found a good place to start",
       "waitFor": "[data-demo='placement-result']",
       "waitMs": 3000
     },
@@ -102,7 +102,7 @@
       "waitMs": 3000
     },
     {
-      "say": "Done for today, with a rested Moyin",
+      "say": "Done for today, with a rested Moyo",
       "goto": "/done",
       "waitFor": "[data-demo='done-for-today']",
       "waitMs": 3000

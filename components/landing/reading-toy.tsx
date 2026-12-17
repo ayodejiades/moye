@@ -5,7 +5,7 @@ import { useAccessibility } from "@/lib/accessibility-context";
 import { retainUtterance } from "@/lib/multilingual-voice";
 import { ToyCard } from "./toy-card";
 
-const WORDS = "Moyin found five shiny stones by the quiet river.".split(" ");
+const WORDS = "Moyo found five shiny stones by the quiet river.".split(" ");
 
 /** One switch, this card only. Each setting has its own control in Comfort settings. */
 export function ReadingToy() {

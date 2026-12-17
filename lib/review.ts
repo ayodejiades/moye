@@ -121,8 +121,8 @@ export function selectReviewSkills(
  */
 export function reviewReasonPhrase(candidate: ReviewCandidate): string {
   return candidate.reason === "slipped"
-    ? "Moyin remembered something we can practise"
-    : "Moyin saved this one for another day";
+    ? "Moyo remembered something we can practise"
+    : "Moyo saved this one for another day";
 }
 
 /**
@@ -130,5 +130,5 @@ export function reviewReasonPhrase(candidate: ReviewCandidate): string {
  * child starts on without scoring them.
  */
 export function placementSummary(startingLevelId: string, levelTitle: string, skillsMeasured: number): string {
-  return `Moyin found a good place to start: ${levelTitle}. Checked across ${skillsMeasured} skill${skillsMeasured === 1 ? "" : "s"}.`;
+  return `Moyo found a good place to start: ${levelTitle}. Checked across ${skillsMeasured} skill${skillsMeasured === 1 ? "" : "s"}.`;
 }

@@ -143,14 +143,14 @@ export const HIVE_COSMETICS: HiveCosmetic[] = [
   { id: "glasses-aviator", name: "Golden Aviator Frames", cost: 35, category: "glasses", description: "Gleaming wire frames with a double brow bar for daring adventures." },
 
   // Scarves & Capes
-  { id: "scarf-teal", name: "Teal Knitted Scarf", cost: 20, category: "scarf", description: "Warm and cheerful, keeps Moyin cozy." },
+  { id: "scarf-teal", name: "Teal Knitted Scarf", cost: 20, category: "scarf", description: "Warm and cheerful, keeps Moyo cozy." },
   { id: "scarf-honey-stripe", name: "Golden Fleece Scarf", cost: 25, category: "scarf", description: "Thick honey and cream striped wrap with soft fringed ends." },
   { id: "scarf-star-cape", name: "Midnight Starlight Cape", cost: 35, category: "scarf", description: "Swishy deep plum cape clasped with a golden star button." },
   { id: "scarf-leaf-cowl", name: "Clover Leaf Cowl", cost: 18, category: "scarf", description: "Forest green woven neck cowl tucked with fresh clover leaves." },
 
   // Hive Pets
-  { id: "pet-bee", name: "Buzz the Friendly Bee", cost: 40, category: "pet", description: "Floats happily next to Moyin while learning." },
-  { id: "pet-ladybug", name: "Pip the Little Ladybug", cost: 30, category: "pet", description: "A gentle spotted friend resting softly on Moyin." },
+  { id: "pet-bee", name: "Buzz the Friendly Bee", cost: 40, category: "pet", description: "Floats happily next to Moyo while learning." },
+  { id: "pet-ladybug", name: "Pip the Little Ladybug", cost: 30, category: "pet", description: "A gentle spotted friend resting softly on Moyo." },
   { id: "pet-firefly", name: "Lumi the Lantern Firefly", cost: 45, category: "pet", description: "Glows with calm amber starlight for quiet reading." },
   { id: "pet-snail", name: "Shelly the Forest Snail", cost: 25, category: "pet", description: "Takes things calm and unhurried at your own pace." },
 

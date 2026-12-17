@@ -8,7 +8,7 @@ import { FeedbackStrip } from "@/components/lesson/feedback-strip";
 import { LessonHeader } from "@/components/lesson/lesson-header";
 import { QuestionCard } from "@/components/lesson/question-card";
 import { useReadAloud } from "@/components/lesson/use-read-aloud";
-import { MoyinStill } from "@/components/landing/moyin-still";
+import { MoyoStill } from "@/components/landing/moyo-still";
 import { WorkedExamplePanel } from "@/components/worked-example";
 import { useAccessibility } from "@/lib/accessibility-context";
 import { playChime } from "@/lib/audio";
@@ -229,7 +229,7 @@ function LessonPlayerContent() {
       <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center px-4 py-6">
         {paused ? (
           <div className="flex flex-col items-center gap-4 text-center">
-            <MoyinStill pose="sleepy" eager className="h-48 w-36" />
+            <MoyoStill pose="sleepy" eager className="h-48 w-36" />
             <h1 className="text-2xl font-bold">Lesson Paused</h1>
             <p className="text-lg text-[var(--fg-muted)]">Everything you answered is saved.</p>
             <button type="button" onClick={() => pause(false)} className="btn-3d btn-3d-plum w-full max-w-xs text-base">
@@ -280,7 +280,7 @@ function LessonPlayerContent() {
               )}
               <AnswerList options={rendered.options} turn={turn} onPick={pick} />
               <p data-demo="difficulty-indicator" className="text-center text-base text-[var(--fg-muted)]">
-                Moyin thinks this is: {ZONE_WORDS[mastery?.zone ?? "just-right"]}
+                Moyo thinks this is: {ZONE_WORDS[mastery?.zone ?? "just-right"]}
               </p>
             </QuestionCard>
           </div>

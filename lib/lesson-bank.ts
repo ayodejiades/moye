@@ -48,7 +48,7 @@ export const LEVEL_1_QUESTIONS: Question[] = [
     id: "q-math-1-4",
     skillId: "count-within-10",
     tier: 2,
-    promptTemplate: "Moyin spotted 6 {theme_items} in a row, then 3 more flew down. How many are there altogether?",
+    promptTemplate: "Moyo spotted 6 {theme_items} in a row, then 3 more flew down. How many are there altogether?",
     readAloudText: "What is 6 plus 3?",
     hint: "Start at 6: 7, 8, 9!",
     options: [
@@ -76,7 +76,7 @@ export const LEVEL_1_QUESTIONS: Question[] = [
     id: "q-math-1-6",
     skillId: "count-within-10",
     tier: 2,
-    promptTemplate: "Two friends shared: {kid} brought 2 {theme_items} and Moyin brought 5 {theme_items}. How many do they have combined?",
+    promptTemplate: "Two friends shared: {kid} brought 2 {theme_items} and Moyo brought 5 {theme_items}. How many do they have combined?",
     readAloudText: "Combine 2 and 5 items.",
     hint: "Adding 2 to 5 gives 7.",
     options: [
@@ -146,7 +146,7 @@ export const LEVEL_1_QUESTIONS: Question[] = [
     id: "q-math-1-11",
     skillId: "count-within-10",
     tier: 2,
-    promptTemplate: "Moyin discovered 2 shiny {theme_items} under a rock and 7 more by the stream. What is the sum?",
+    promptTemplate: "Moyo discovered 2 shiny {theme_items} under a rock and 7 more by the stream. What is the sum?",
     readAloudText: "Calculate 2 plus 7.",
     hint: "Count 2 up from 7: 8, 9!",
     options: [
@@ -160,7 +160,7 @@ export const LEVEL_1_QUESTIONS: Question[] = [
     id: "q-math-1-12",
     skillId: "count-within-10",
     tier: 3,
-    promptTemplate: "8 {theme_items} were already in the basket. Moyin added 2 more. How many {theme_items} are in the basket now?",
+    promptTemplate: "8 {theme_items} were already in the basket. Moyo added 2 more. How many {theme_items} are in the basket now?",
     readAloudText: "What is 8 plus 2?",
     hint: "8 and 2 make a friendly 10!",
     options: [
@@ -219,8 +219,8 @@ export const LEVEL_2_QUESTIONS: Question[] = [
     id: "q-math-2",
     skillId: "money-simple",
     tier: 1,
-    promptTemplate: "Moyin bought a snack for {currency}5 and a drink for {currency}3. How much did Moyin spend in total?",
-    readAloudText: "Moyin bought a snack and a drink. How much did Moyin spend in total?",
+    promptTemplate: "Moyo bought a snack for {currency}5 and a drink for {currency}3. How much did Moyo spend in total?",
+    readAloudText: "Moyo bought a snack and a drink. How much did Moyo spend in total?",
     hint: "Add 5 and 3 together.",
     options: [
       { id: "opt-2-1a", text: "{currency}7", isCorrect: false, misconceptionTag: "arithmetic-slip" },
@@ -261,7 +261,7 @@ export const LEVEL_2_QUESTIONS: Question[] = [
     id: "q-math-2-4",
     skillId: "money-simple",
     tier: 2,
-    promptTemplate: "Moyin bought a meatpie for {currency}7 and a chilled water for {currency}3. How much did Moyin pay?",
+    promptTemplate: "Moyo bought a meatpie for {currency}7 and a chilled water for {currency}3. How much did Moyo pay?",
     readAloudText: "Calculate 7 plus 3.",
     hint: "7 plus 3 makes 10.",
     options: [
@@ -303,7 +303,7 @@ export const LEVEL_2_QUESTIONS: Question[] = [
     id: "q-math-2-7",
     skillId: "money-simple",
     tier: 2,
-    promptTemplate: "A fruit snack costs {currency}8 and honey candy costs {currency}4. How much total did Moyin spend?",
+    promptTemplate: "A fruit snack costs {currency}8 and honey candy costs {currency}4. How much total did Moyo spend?",
     readAloudText: "Add 8 and 4.",
     hint: "8 plus 2 is 10, plus 2 more is 12.",
     options: [
@@ -401,7 +401,7 @@ export const LEVEL_2_QUESTIONS: Question[] = [
     id: "q-math-2-14",
     skillId: "money-simple",
     tier: 3,
-    promptTemplate: "Moyin held a {currency}20 note and spent {currency}15 on sweet honey bread. How much change returned?",
+    promptTemplate: "Moyo held a {currency}20 note and spent {currency}15 on sweet honey bread. How much change returned?",
     readAloudText: "Take 15 from 20.",
     hint: "20 minus 15 leaves 5.",
     options: [

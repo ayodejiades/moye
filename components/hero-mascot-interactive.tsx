@@ -1,13 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useReducer, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
-import { MoyinStill } from "@/components/landing/moyin-still";
+import { MoyoStill } from "@/components/landing/moyo-still";
 import { useAccessibility } from "@/lib/accessibility-context";
 import { playNote } from "@/lib/audio";
 import { retainUtterance } from "@/lib/multilingual-voice";
 import { BeeIcon, DinosaurIcon, DinoShapesIcon, RocketIcon, SpeakerIcon, StarIcon } from "@/components/ui/svg-icons";
 import { canRun3D } from "@/components/landing/can-run-3d";
-import type { Hat, MoyinStage, World, Zone } from "@/components/landing/stage";
+import type { Hat, MoyoStage, World, Zone } from "@/components/landing/stage";
 
 const WORDS = ["One", "Two", "Three", "Four", "Five"];
 
@@ -25,7 +25,7 @@ const PRIZES: { hat: Hat; line: string }[] = [
   { hat: "crown", line: "a golden crown" },
 ];
 
-/** The stage is in exactly one of these. "drawn" is the flat Moyin, for phones that cannot run 3D. */
+/** The stage is in exactly one of these. "drawn" is the flat Moyo, for phones that cannot run 3D. */
 type StageStatus = "loading" | "live" | "drawn";
 
 /** The game is in exactly one of these. Everything on screen is worked out from it. */
@@ -46,12 +46,12 @@ const ZONE_LINES: Record<Zone, string[]> = {
   nose: ["Boop! You found my nose.", "Achoo! That tickles."],
   ear: ["Wiggle wiggle. I heard that!", "My ears say hello."],
   tummy: ["Hee hee! That is my tummy.", "Careful, I am full of honey."],
-  head: ["Hi! I'm Moyin the honey badger.", "Take all the time you need. I'm in no hurry."],
+  head: ["Hi! I'm Moyo the honey badger.", "Take all the time you need. I'm in no hurry."],
   foot: ["Hop! My feet are ticklish.", "Boing!"],
 };
 const KEYBOARD_ZONES: Zone[] = ["head", "nose", "ear", "tummy", "foot"];
 
-/** Where things sit, in CSS pixels. `ground` must match the h-[330px] sm:h-[420px] play area. Measured from the point between Moyin's feet. */
+/** Where things sit, in CSS pixels. `ground` must match the h-[330px] sm:h-[420px] play area. Measured from the point between Moyo's feet. */
 function layoutFor(width: number) {
   if (width < 640) {
     const x = Math.min(width / 2 - 42, 190);
@@ -83,7 +83,7 @@ export function HeroMascotInteractive({ children }: { children: ReactNode }) {
   const rootRef = useRef<HTMLElement>(null);
   const playRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const stage = useRef<MoyinStage | null>(null);
+  const stage = useRef<MoyoStage | null>(null);
   const drag = useRef<{ x: number; moved: number } | null>(null);
   const taps = useRef(0);
   const nudges = useRef(0);
@@ -117,17 +117,17 @@ export function HeroMascotInteractive({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  // Load the 3D stage once the page is idle. If it cannot load, the drawn Moyin stays and every button still works.
+  // Load the 3D stage once the page is idle. If it cannot load, the drawn Moyo stays and every button still works.
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    if (!canRun3D()) return; // "loading" already shows the drawn Moyin.
+    if (!canRun3D()) return; // "loading" already shows the drawn Moyo.
     let gone = false;
     const start = async () => {
       try {
-        const { createMoyinStage } = await import("@/components/landing/stage");
+        const { createMoyoStage } = await import("@/components/landing/stage");
         if (gone) return;
-        stage.current = createMoyinStage(canvas, "meadow", () => setStatus("drawn"));
+        stage.current = createMoyoStage(canvas, "meadow", () => setStatus("drawn"));
         setStatus("live");
       } catch {
         setStatus("drawn");
@@ -199,7 +199,7 @@ export function HeroMascotInteractive({ children }: { children: ReactNode }) {
     };
   }, [ready]);
 
-  // A quiet hint after seven seconds without a tap, three times at most, then Moyin leaves the child alone.
+  // A quiet hint after seven seconds without a tap, three times at most, then Moyo leaves the child alone.
   useEffect(() => {
     if (!ready || game.phase === "won") return;
     const next = [0, 1, 2, 3, 4].find((i) => !game.tapped.includes(i)) ?? 0;
@@ -236,7 +236,7 @@ export function HeroMascotInteractive({ children }: { children: ReactNode }) {
     stage.current?.react(zone);
   };
 
-  const onMoyinUp = (e: PointerEvent<HTMLButtonElement>) => {
+  const onMoyoUp = (e: PointerEvent<HTMLButtonElement>) => {
     const d = drag.current;
     drag.current = null;
     stage.current?.release();
@@ -300,7 +300,7 @@ export function HeroMascotInteractive({ children }: { children: ReactNode }) {
         <div className="relative h-[330px] sm:h-[420px]">
           <button
             type="button"
-            aria-label="Play with Moyin. Tap to tickle, drag to spin."
+            aria-label="Play with Moyo. Tap to tickle, drag to spin."
             onPointerDown={(e) => {
               drag.current = { x: e.clientX, moved: 0 };
               e.currentTarget.setPointerCapture(e.pointerId);
@@ -313,7 +313,7 @@ export function HeroMascotInteractive({ children }: { children: ReactNode }) {
               d.moved += Math.abs(dx);
               if (d.moved > 8) stage.current?.spin(dx);
             }}
-            onPointerUp={onMoyinUp}
+            onPointerUp={onMoyoUp}
             onPointerCancel={() => {
               drag.current = null;
               stage.current?.release();
@@ -324,7 +324,7 @@ export function HeroMascotInteractive({ children }: { children: ReactNode }) {
             }}
             className="h-[250px] w-[200px] sm:h-[320px] sm:w-[280px] absolute bottom-0 left-1/2 -translate-x-1/2 flex items-end justify-center cursor-grab active:cursor-grabbing touch-pan-y rounded-3xl focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--plum-700)]"
           >
-            {!ready && <MoyinStill eager pose={game.phase === "won" ? "cheer" : "smile"} hat={hat} className="w-[253px] max-w-none shrink-0 sm:w-[335px]" />}
+            {!ready && <MoyoStill eager pose={game.phase === "won" ? "cheer" : "smile"} hat={hat} className="w-[253px] max-w-none shrink-0 sm:w-[335px]" />}
           </button>
 
           {width !== null && layout.spots.map(([x, y], i) => {

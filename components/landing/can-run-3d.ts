@@ -1,6 +1,6 @@
 let answer: boolean | null = null;
 
-/** Asked once per visit, before three.js is downloaded. A computer drawing 3D without a graphics chip says no. False shows the drawn Moyin instead. */
+/** Asked once per visit, before three.js is downloaded. A computer drawing 3D without a graphics chip says no. False shows the drawn Moyo instead. */
 export function canRun3D() {
   if (answer !== null) return answer;
   const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
