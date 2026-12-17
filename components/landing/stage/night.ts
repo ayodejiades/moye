@@ -2,7 +2,7 @@
  * The end of the page: the hero's meadow after dark. The visitor's pointer is a firefly,
  * a real light that warms whatever it passes: grass, flowers, Moyo's fur.
  */
-import { Fog, Group, MathUtils, Mesh, MeshBasicMaterial, PointLight, SphereGeometry } from "three";
+import { Fog, Group, MathUtils, Mesh, MeshBasicMaterial, PointLight, SphereGeometry, Vector3 } from "three";
 import { createBase, Spring, type SceneHandle } from "./base";
 import { add, ball, HILL_R, hillY, random } from "./kit";
 import { createRig, type Mood } from "./rig";
@@ -39,7 +39,8 @@ export function createNightScene(canvas: HTMLCanvasElement, onLost: () => void):
 
   const flat = (color: string) => new MeshBasicMaterial({ color, toneMapped: false, fog: false });
   const moon = new Group();
-  moon.position.set(base.small ? 5.2 : 12.5, base.small ? 12 : 8.6, -18);
+  // Placed in resize, since a phone and a wide screen have their clear sky in different places.
+  const MOON_Z = -18;
   scene.add(moon);
   moon.add(new Mesh(ball(1.25, 48), flat("#FFF3D2")));
   for (const [x, y, r] of [[-0.35, 0.3, 0.2], [0.4, -0.1, 0.28], [-0.2, -0.5, 0.14]]) {
@@ -125,6 +126,11 @@ export function createNightScene(canvas: HTMLCanvasElement, onLost: () => void):
       const below = w < 640 ? 190 : 150; // Room for the links, in pixels, under Moyo's feet.
       view = { w, h, height: h / scale, y: (h / 2 - below) / scale };
       base.frame(w, h, view.height, 0, view.y, 1.5);
+      if (w < 640) {
+        // Beside Moyo's ears, under the button: any higher and it sits behind the words.
+        const ray = new Vector3((2 * (w - (w < 360 ? 38 : 52))) / w - 1, (2 * 440) / h - 1, 0.5).unproject(base.camera).sub(base.camera.position);
+        moon.position.copy(base.camera.position).addScaledVector(ray, (MOON_Z - base.camera.position.z) / ray.z);
+      } else moon.position.set(12.5, 8.6, MOON_Z);
       base.wake();
       base.draw();
     },

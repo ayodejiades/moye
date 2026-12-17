@@ -8,7 +8,7 @@
  * There is no background sync and no push. Nothing leaves the device.
  */
 
-const VERSION = "moye-v4";
+const VERSION = "moye-v6";
 const CACHE = `${VERSION}`;
 /** Recordings, saved a level at a time by lib/speak.ts. Their names change when they do. */
 const VOICE = "moye-voice";
@@ -30,6 +30,13 @@ const PRECACHE = [
   "/moyo/flower-rose.webp",
   "/moyo/flower-lilac.webp",
   "/moyo/flower-cream.webp",
+  "/forest/tree-deep.webp",
+  "/forest/tree-pale.webp",
+  "/forest/bush.webp",
+  "/forest/toadstools.webp",
+  "/forest/flowers.webp",
+  "/forest/tuft.webp",
+  "/forest/butterfly.webp",
   "/moyo/smile.webp",
   "/moyo/smile-beanie.webp",
   "/moyo/smile-crown.webp",

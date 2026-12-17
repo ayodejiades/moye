@@ -17,6 +17,9 @@
   --teal-700: #12786B;
   --rose-400: #E88AA6;
   --paper: #FBF8FF;
+  /* The landing page's woods: the grass where the hero ends, and the paler green under the trees. */
+  --meadow: #B7E7B6;
+  --forest: #DCF1D9;
 
   /* Theme mappings */
   --bg: var(--paper);
@@ -384,6 +387,16 @@ html.large-text-mode body {
   100% { opacity: 1;   transform: scale(1) translateY(0); }
 }
 
+@keyframes forest-rustle {
+  30% { transform: rotate(-3deg); }
+  70% { transform: rotate(2deg); }
+}
+
+@keyframes forest-hover {
+  from { transform: translate3d(-6px, 4px, 0) rotate(-3deg); }
+  to { transform: translate3d(6px, -6px, 0) rotate(3deg); }
+}
+
 @keyframes moyo-breathe {
   0%, 100% { transform: scale(1); }
   50%      { transform: scale(1.015); }
@@ -424,6 +437,25 @@ html.large-text-mode body {
     transform-box: fill-box;
     transform-origin: 50% 50%;
     animation: moyo-blink 6s ease-in-out infinite;
+  }
+
+  /* The woods below the hero: a plant rustles once when touched, and a butterfly drifts only while its glade is on screen. */
+  .forest-rustle {
+    transform-origin: 50% 100%;
+  }
+
+  .forest-rustle:hover,
+  .forest-rustle:active {
+    animation: forest-rustle 300ms ease-in-out;
+  }
+
+  .forest-hover {
+    animation: forest-hover 4s ease-in-out var(--d, 0s) infinite alternate;
+    animation-play-state: paused;
+  }
+
+  [data-inview="true"] .forest-hover {
+    animation-play-state: running;
   }
 
   /* Pause ambient loops while their section is off screen (set data-inview on the wrapper) */

@@ -3,9 +3,9 @@
 import { useState } from "react";
 import { useMoyeStore } from "@/lib/moye-store";
 import {
+  ENERGY_KEY,
   ENERGY_LEVELS,
   energyGreeting,
-  ENERGY_STORAGE_KEY,
   type EnergyLevel,
 } from "@/lib/energy";
 import { ChildMoyo } from "@/components/child-moyo";
@@ -14,7 +14,7 @@ import { ChildMoyo } from "@/components/child-moyo";
  * How is your energy right now? (features.md B10)
  *
  * Three buttons, no score, no timer, and it can be skipped. Nothing leaves the device.
- * The lesson reads today's answer: tired serves a short, easy one (lib/energy.ts).
+ * The answer sets today's lesson length (sessionQuestions in lib/energy.ts).
  */
 export function EnergyCheckIn({ onStart }: { onStart: (energy: EnergyLevel) => void }) {
   const { state } = useMoyeStore();
@@ -23,7 +23,7 @@ export function EnergyCheckIn({ onStart }: { onStart: (energy: EnergyLevel) => v
   function begin() {
     if (!chosen) return;
     try {
-      window.localStorage.setItem(ENERGY_STORAGE_KEY, JSON.stringify({ energy: chosen, at: Date.now(), who: state.activeProfileName }));
+      window.localStorage.setItem(ENERGY_KEY, JSON.stringify({ energy: chosen, at: Date.now() }));
     } catch {
       // Storage is a bonus here: the session works without remembering the answer.
     }

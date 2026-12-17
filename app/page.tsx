@@ -137,7 +137,7 @@ export default function LandingPage() {
         {/* Curriculum strip */}
         <Reveal>
           <div
-            className="border-y border-[var(--border)] bg-white py-4 px-6 overflow-x-auto"
+            className="bg-[var(--meadow)] py-4 px-6 overflow-x-auto"
             tabIndex={0}
             role="group"
             aria-label="Curriculum alignment, scrolls sideways on a small screen"

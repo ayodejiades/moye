@@ -1,42 +1,115 @@
 /**
  * Energy check in at the start of a session (features.md B10, SPEC.md 5.3).
  *
- * Three choices, no score, nothing leaves the device. A tired child gets the easiest
- * few questions, so the session still ends well rather than ending in
+ * Three choices, no score, nothing leaves the device. A tired child gets an easier
+ * warm up and a shorter goal, so the session still ends well rather than ending in
  * frustration. Never framed as a rating of the child: this is how the session starts,
  * not how the child is doing.
  *
  * Everything is a pure function so the same answer always produces the same plan.
  */
+import { localDay } from "./honey";
 
 export type EnergyLevel = "full" | "okay" | "tired";
 
+/** Where the last check in is kept on this device. */
+export const ENERGY_KEY = "moye_energy_checkin";
+
 export const ENERGY_LEVELS: { id: EnergyLevel; label: string; blurb: string }[] = [
-  { id: "full", label: "Full of energy", blurb: "Ready to go." },
-  { id: "okay", label: "Okay", blurb: "Doing fine." },
-  { id: "tired", label: "Tired", blurb: "A short, easy lesson." },
+  { id: "full", label: "Full of energy", blurb: "Skip the warm up." },
+  { id: "okay", label: "Okay", blurb: "A shorter lesson." },
+  { id: "tired", label: "Tired", blurb: "Just 3 questions." },
 ];
 
-/** Questions in a tired session: the gentlest few, then rest. */
-export const TIRED_QUESTIONS = 3;
-
-/** What one lesson serves. Only tired changes it: easiest first, and fewer. */
-export function sessionQuestions<Q extends { tier: number }>(energy: EnergyLevel | null, questions: readonly Q[]): Q[] {
-  if (energy !== "tired") return [...questions];
-  return [...questions].sort((a, b) => a.tier - b.tier).slice(0, TIRED_QUESTIONS);
+export interface SessionPlan {
+  /** Skill ids to serve first, easiest first. */
+  skillOrder: string[];
+  /** How many questions to aim for. Never a countdown, just a soft target. */
+  questionTarget: number;
+  /** Tier to open the session at: 1 is the gentlest. */
+  startTier: 1 | 2 | 3;
+  /** Honey per question is trimmed for a tired child so the session stays short. */
+  honeyScale: number;
+  /** True when the plan asks for a break rather than another question. */
+  suggestBreak: boolean;
 }
 
-export const ENERGY_STORAGE_KEY = "moye_energy_checkin";
+/**
+ * Turns the check in into a plan. `availableSkills` is the ordered list the child could
+ * do; the plan reorders it so the gentlest comes first when energy is low.
+ */
+export function planForEnergy(
+  energy: EnergyLevel,
+  availableSkills: string[],
+  skillMastery: Record<string, { pKnown: number; tier: number }> = {},
+): SessionPlan {
+  // Trim as well as filter: a padded id would sort and compare inconsistently, and a
+  // repeated id would queue the same skill twice in one session.
+  const seen = new Set<string>();
+  const known = availableSkills.filter((id) => {
+    if (typeof id !== "string") return false;
+    const trimmed = id.trim();
+    if (trimmed.length === 0 || seen.has(trimmed)) return false;
+    seen.add(trimmed);
+    return true;
+  });
 
-/** The stored check in, if this learner gave it today. Anything else is no answer. */
-export function todaysEnergy(stored: string | null, who: string, now = new Date()): EnergyLevel | null {
+  // Sort by how well the child knows each skill, gentlest first. Unknown skills sit at
+  // the bottom of the range rather than being treated as zero.
+  const byGentleness = [...known].sort((a, b) => {
+    const pa = skillMastery[a]?.pKnown ?? 0.3;
+    const pb = skillMastery[b]?.pKnown ?? 0.3;
+    if (pa !== pb) return pa - pb;
+    return a.localeCompare(b);
+  });
+
+  if (energy === "tired") {
+    return {
+      skillOrder: byGentleness.slice(0, 2),
+      questionTarget: 3,
+      startTier: 1,
+      honeyScale: 0.5,
+      suggestBreak: true,
+    };
+  }
+
+  if (energy === "okay") {
+    return {
+      skillOrder: byGentleness,
+      questionTarget: 8,
+      startTier: 1,
+      honeyScale: 1,
+      suggestBreak: false,
+    };
+  }
+
+  return {
+    skillOrder: byGentleness,
+    questionTarget: 12,
+    startTier: 2,
+    honeyScale: 1,
+    suggestBreak: false,
+  };
+}
+
+/** Today's answer from storage, or null. Yesterday's tiredness says nothing about today. */
+export function todaysEnergy(raw: string | null, now: Date = new Date()): EnergyLevel | null {
   try {
-    const saved = JSON.parse(stored ?? "null");
-    if (saved?.who !== who || new Date(saved.at).toDateString() !== now.toDateString()) return null;
-    return ENERGY_LEVELS.some((l) => l.id === saved.energy) ? saved.energy : null;
+    const saved = JSON.parse(raw ?? "null") as { energy?: unknown; at?: unknown } | null;
+    const known = ENERGY_LEVELS.find((level) => level.id === saved?.energy);
+    if (!known || typeof saved?.at !== "number") return null;
+    return localDay(new Date(saved.at)) === localDay(now) ? known.id : null;
   } catch {
     return null;
   }
+}
+
+/** The questions one lesson asks. With no check in, the whole level. */
+export function sessionQuestions<Q extends { tier: number }>(questions: Q[], energy: EnergyLevel | null): Q[] {
+  if (!energy) return questions;
+  const { startTier, questionTarget } = planForEnergy(energy, []);
+  const fromTier = questions.filter((q) => q.tier >= startTier);
+  return (fromTier.length ? fromTier : questions).slice(0, questionTarget);
 }
 
 /** One warm line for the start of the session. Never mentions a score or a target. */
