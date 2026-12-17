@@ -29,7 +29,8 @@ import {
   SUPPORTED_VOICE_LANGUAGES,
   translatedQuestionCount,
 } from "@/lib/multilingual-voice";
-import { needsExample, pickExampleSource, scaffoldForQuestion } from "@/lib/scaffolding";
+import { buildSteps, exampleLines, needsExample, pickExampleSource, scaffoldForQuestion } from "@/lib/scaffolding";
+import { saveForOffline } from "@/lib/speak";
 import { renderQuestion } from "@/lib/theme-resolver";
 
 type Question = ReturnType<typeof getQuestionsForLevel>[number];
@@ -101,9 +102,21 @@ function LessonPlayerContent() {
     alreadySeenSkill: skillsWithExample.includes(question.skillId) || !exampleContent,
   });
   const example = turn.phase === "example" ? scaffold.example : null;
-  const heardText = example
-    ? [example.prompt, ...example.steps.map((s) => s.label), `The answer is: ${example.answer}`].join(". ")
-    : readText;
+  const heardText = useMemo(
+    () => (example ? exampleLines(example.prompt, example.steps, example.answer) : readText),
+    [example, readText],
+  );
+
+  // Opening a level saves its recordings, so it can be read aloud again with no network.
+  useEffect(() => {
+    void saveForOffline(
+      levelQuestions.flatMap((q) => {
+        const r = renderQuestion(q, theme, locale);
+        const answer = r.options.find((o) => o.isCorrect)?.text ?? "";
+        return exampleLines(r.prompt, buildSteps(r.hint), answer);
+      }),
+    );
+  }, [levelQuestions, theme, locale]);
 
   // A new question or example takes the keyboard and the screen reader with it.
   const mainRef = useRef<HTMLElement>(null);

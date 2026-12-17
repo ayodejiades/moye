@@ -5,9 +5,10 @@ import { renderQuestion } from "@/lib/theme-resolver";
 import { getPlacementQuestions, scorePlacement, placementHeadline, type PlacementResult } from "@/lib/placement";
 import { nextPlacementRun, placementIndex } from "@/lib/placement-run";
 import { useMoyeStore } from "@/lib/moye-store";
+import { useAccessibility } from "@/lib/accessibility-context";
 import { MeadowMoyin } from "@/components/meadow-moyin";
 import { CheckIcon, RetryIcon, SpeakerIcon } from "@/components/ui/svg-icons";
-import { retainUtterance } from "@/lib/multilingual-voice";
+import { saveForOffline, speak, stop } from "@/lib/speak";
 
 /**
  * Six questions to find a real starting point (features.md A2, SPEC.md 6.2).
@@ -25,6 +26,7 @@ export function PlacementQuiz({
   onSkip: () => void;
 }) {
   const { state, updateSkillMastery } = useMoyeStore();
+  const { speechSpeed } = useAccessibility();
   const questions = getPlacementQuestions();
   const [run, send] = useReducer(nextPlacementRun, { at: "asking", answers: [] });
   const index = placementIndex(run);
@@ -45,22 +47,17 @@ export function PlacementQuiz({
     return () => window.clearTimeout(id);
   }, [run, questions.length, updateSkillMastery, onFinish]);
 
-  useEffect(() => () => window.speechSynthesis?.cancel(), []);
+  // Leaving the quiz or moving to the next question ends the line.
+  useEffect(() => stop, [index]);
+  useEffect(() => {
+    void saveForOffline(getPlacementQuestions().map((q) => renderQuestion(q, themeId, state.selectedCurriculum).prompt));
+  }, [themeId, state.selectedCurriculum]);
 
   if (!question) return null;
 
   const rendered = renderQuestion(question, themeId, state.selectedCurriculum);
   const pickedId = run.at === "answered" ? run.optionId : null;
   const solved = rendered.options.some((o) => o.id === pickedId && o.isCorrect);
-
-  function readAloud() {
-    if (!("speechSynthesis" in window)) return;
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(rendered.readAloud);
-    retainUtterance(u);
-    u.rate = 0.9;
-    window.speechSynthesis.speak(u);
-  }
 
   return (
     <section aria-labelledby="placement-heading" data-demo="placement-quiz" className="flex w-full flex-col items-center gap-6">
@@ -75,7 +72,7 @@ export function PlacementQuiz({
         </p>
       </div>
 
-      <button type="button" data-demo="read-aloud" onClick={readAloud} aria-label="Read this question aloud" className="btn-3d btn-3d-card btn-3d-header gap-2">
+      <button type="button" data-demo="read-aloud" onClick={() => void speak(rendered.readAloud, { rate: speechSpeed })} aria-label="Read this question aloud" className="btn-3d btn-3d-card btn-3d-header gap-2">
         <SpeakerIcon size={18} />
         <span>Hear it</span>
       </button>

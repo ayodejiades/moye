@@ -123,6 +123,16 @@ export function buildSteps(hint: string): WorkedStep[] {
     .map((label) => ({ label }));
 }
 
+/** The last line of a worked example, on screen and read aloud. */
+export function answerLine(answer: string): string {
+  return `The answer is: ${answer.replace(/\.$/, "")}.`;
+}
+
+/** A worked example as it is read aloud: the question, each step, the answer. */
+export function exampleLines(prompt: string, steps: WorkedStep[], answer: string): string[] {
+  return [prompt, ...steps.map((s) => s.label), answerLine(answer)];
+}
+
 /**
  * One warm line introducing the example. Never says "this is easy" or implies the
  * child cannot do it alone.

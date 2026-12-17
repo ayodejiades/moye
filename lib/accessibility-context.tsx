@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useState, useEffect, ReactNode } from "react";
+import { stop } from "@/lib/speak";
 
 export type ReadingTint = "cream" | "peach" | "mint" | "sky" | "none";
 export type DyslexiaFontChoice = "opendyslexic" | "lexend";
@@ -123,6 +124,11 @@ export function AccessibilityProvider({ children }: { children: ReactNode }) {
     speechSpeed,
     narrationLanguage,
   ]);
+
+  // Sound off ends whatever is being said.
+  useEffect(() => {
+    if (!soundEnabled) stop();
+  }, [soundEnabled]);
 
   // Apply DOM classes on root element
   useEffect(() => {

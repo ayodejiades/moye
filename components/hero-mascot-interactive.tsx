@@ -4,25 +4,16 @@ import { useCallback, useEffect, useReducer, useRef, useState, type CSSPropertie
 import { MoyinStill } from "@/components/landing/moyin-still";
 import { useAccessibility } from "@/lib/accessibility-context";
 import { playNote } from "@/lib/audio";
-import { retainUtterance } from "@/lib/multilingual-voice";
+import { countLine, findLine, PRIZES, SPIN_LINE, WORLD_WORDS, winLine, ZONE_LINES } from "@/lib/moyin-lines";
+import { speak, stop } from "@/lib/speak";
 import { BeeIcon, DinosaurIcon, DinoShapesIcon, RocketIcon, SpeakerIcon, StarIcon } from "@/components/ui/svg-icons";
 import { canRun3D } from "@/components/landing/can-run-3d";
 import type { Hat, MoyinStage, World, Zone } from "@/components/landing/stage";
 
-const WORDS = ["One", "Two", "Three", "Four", "Five"];
-
 const WORLDS: { id: World; label: string; one: string; many: string; Icon: typeof BeeIcon; Item: typeof BeeIcon }[] = [
-  { id: "meadow", label: "Meadow", one: "bee", many: "bees", Icon: BeeIcon, Item: BeeIcon },
-  { id: "dinosaurs", label: "Dinosaurs", one: "egg", many: "eggs", Icon: DinosaurIcon, Item: DinoShapesIcon },
-  { id: "space", label: "Space", one: "star", many: "stars", Icon: RocketIcon, Item: StarIcon },
-];
-
-/** Counting to five wins the next one, so there is nothing to choose and no extra button. */
-const PRIZES: { hat: Hat; line: string }[] = [
-  { hat: "flowers", line: "a flower crown" },
-  { hat: "wizard", line: "a wizard hat" },
-  { hat: "beanie", line: "a warm beanie" },
-  { hat: "crown", line: "a golden crown" },
+  { id: "meadow", label: "Meadow", ...WORLD_WORDS.meadow, Icon: BeeIcon, Item: BeeIcon },
+  { id: "dinosaurs", label: "Dinosaurs", ...WORLD_WORDS.dinosaurs, Icon: DinosaurIcon, Item: DinoShapesIcon },
+  { id: "space", label: "Space", ...WORLD_WORDS.space, Icon: RocketIcon, Item: StarIcon },
 ];
 
 /** The stage is in exactly one of these. "drawn" is the flat Moyin, for phones that cannot run 3D. */
@@ -42,13 +33,6 @@ function play(game: Game, event: GameEvent): Game {
   return tapped.length === 5 ? { phase: "won", tapped, wins: game.wins + 1 } : { phase: "counting", tapped, wins: game.wins };
 }
 
-const ZONE_LINES: Record<Zone, string[]> = {
-  nose: ["Boop! You found my nose.", "Achoo! That tickles."],
-  ear: ["Wiggle wiggle. I heard that!", "My ears say hello."],
-  tummy: ["Hee hee! That is my tummy.", "Careful, I am full of honey."],
-  head: ["Hi! I'm Moyin the honey badger.", "Take all the time you need. I'm in no hurry."],
-  foot: ["Hop! My feet are ticklish.", "Boing!"],
-};
 const KEYBOARD_ZONES: Zone[] = ["head", "nose", "ear", "tummy", "foot"];
 
 /** Where things sit, in CSS pixels. `ground` must match the h-[330px] sm:h-[420px] play area. Measured from the point between Moyin's feet. */
@@ -96,26 +80,14 @@ export function HeroMascotInteractive({ children }: { children: ReactNode }) {
   const say = useCallback(
     (text: string) => {
       setLine(text);
-      if (!soundEnabled || !("speechSynthesis" in window)) return;
-      try {
-        window.speechSynthesis.cancel();
-        const utterance = new SpeechSynthesisUtterance(text);
-        retainUtterance(utterance);
-        utterance.rate = speechSpeed;
-        window.speechSynthesis.speak(utterance);
-      } catch {
-        // The words are on screen, so a missing voice costs nothing.
-      }
+      // The words are on screen, so sound off or a missing voice costs nothing.
+      if (soundEnabled) void speak(text, { rate: speechSpeed });
     },
     [soundEnabled, speechSpeed],
   );
 
   // Stop speech when the visitor leaves the page.
-  useEffect(() => {
-    return () => {
-      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-    };
-  }, []);
+  useEffect(() => () => stop(), []);
 
   // Load the 3D stage once the page is idle. If it cannot load, the drawn Moyin stays and every button still works.
   useEffect(() => {
@@ -242,7 +214,7 @@ export function HeroMascotInteractive({ children }: { children: ReactNode }) {
     stage.current?.release();
     if (!d) return;
     if (d.moved > 8) {
-      say("Whee! Round I go.");
+      say(SPIN_LINE);
       return;
     }
     const box = rootRef.current?.getBoundingClientRect();
@@ -259,9 +231,9 @@ export function HeroMascotInteractive({ children }: { children: ReactNode }) {
       const prize = PRIZES[(next.wins - 1) % PRIZES.length];
       stage.current?.celebrate();
       stage.current?.setHat(prize.hat);
-      say(`Five ${current.many}! You won me ${prize.line}.`);
+      say(winLine(world, prize.line));
     } else {
-      say(`${WORDS[next.tapped.length - 1]}!`);
+      say(countLine(next.tapped.length - 1));
     }
   };
 
@@ -271,7 +243,7 @@ export function HeroMascotInteractive({ children }: { children: ReactNode }) {
     send({ type: "again" });
     stage.current?.setWorld(next.id);
     playNote(WORLDS.indexOf(next) * 2, soundEnabled);
-    say(`Can you find five ${next.many}?`);
+    say(findLine(next.id));
   };
 
   return (

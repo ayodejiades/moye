@@ -386,35 +386,25 @@ export function resolveSpeechVoice(
   const info = SUPPORTED_VOICE_LANGUAGES.find((l) => l.id === language);
   if (!info) return null;
 
+  // Most devices carry a basic voice and a better one. These names mark the better one.
+  const best = (list: SpeechSynthesisVoice[]) =>
+    list.find((v) => /natural|premium|enhanced|siri|google/i.test(v.name)) ?? list[0];
+
   // Exact BCP47 match
-  const exact = voices.find((v) => v.lang.toLowerCase() === info.bcp47.toLowerCase());
+  const exact = best(voices.filter((v) => v.lang.toLowerCase() === info.bcp47.toLowerCase()));
   if (exact) return exact;
 
-  // For Nigerian Pidgin, match en-NG or African English voice FIRST, because
-  // the generic "pcm" prefix below would never match any real browser
-  // voice, so an en-NG voice must win before falling to plain English.
+  // Nigerian Pidgin has no voices of its own: a Nigerian English voice comes first.
   if (language === "pcm") {
-    const naijaVoice = voices.find(
-      (v) => v.lang.toLowerCase() === "en-ng" || v.name.toLowerCase().includes("nigeria")
-    );
-    if (naijaVoice) return naijaVoice;
-  }
-
-  // Language prefix match (e.g. yo, ha, ig, sw, en).
-  // NOTE: pcm deliberately has no prefix branch because no browser ships a
-  // "pcm-*" voice, so it must fall through to the en-NG lookup above
-  // or the English fallback below instead of matching garbage.
-  if (language !== "pcm") {
-    const prefix = voices.find((v) => v.lang.toLowerCase().startsWith(info.id));
+    const naija = best(voices.filter((v) => v.lang.toLowerCase() === "en-ng" || v.name.toLowerCase().includes("nigeria")));
+    if (naija) return naija;
+  } else {
+    const prefix = best(voices.filter((v) => v.lang.toLowerCase().startsWith(info.id)));
     if (prefix) return prefix;
   }
 
-  // Fallback to high quality English voice
-  return (
-    voices.find((v) => v.lang.startsWith("en") && !v.name.includes("Bad")) ||
-    voices[0] ||
-    null
-  );
+  // Fallback to an English voice
+  return best(voices.filter((v) => v.lang.startsWith("en") && !v.name.includes("Bad"))) || voices[0] || null;
 }
 
 export function getVoicesReady(): Promise<SpeechSynthesisVoice[]> {
@@ -457,6 +447,8 @@ export function speakMultilingualText(
   speed: number = 1.0,
   callbacks?: {
     onWordBoundary?: (charIndex: number, charLength: number) => void;
+    /** True once the caller no longer wants this line. */
+    cancelled?: () => boolean;
     onEnd?: () => void;
     onError?: (info?: { retriedWithEnglish: boolean }) => void;
   }
@@ -560,5 +552,5 @@ export function speakMultilingualText(
 
   // getVoices() returns [] on first load in Chrome until voiceschanged fires;
   // resolving through getVoicesReady() guarantees we match against real OS voices.
-  void getVoicesReady().then((voices) => queueUtterance(voices, false));
+  void getVoicesReady().then((voices) => (callbacks?.cancelled?.() ? callbacks.onEnd?.() : queueUtterance(voices, false)));
 }

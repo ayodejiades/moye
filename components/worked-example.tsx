@@ -1,6 +1,6 @@
 import { MoyinStill } from "@/components/landing/moyin-still";
 import { SpeakerIcon } from "@/components/ui/svg-icons";
-import { exampleIntro, type WorkedExample } from "@/lib/scaffolding";
+import { answerLine, exampleIntro, type WorkedExample } from "@/lib/scaffolding";
 
 /**
  * One solved example before the child tries alone (features.md B5, SPEC.md 6.4).
@@ -47,7 +47,7 @@ export function WorkedExamplePanel({
             </li>
           ))}
         </ol>
-        <p className="text-xl font-bold text-[var(--teal-700)]">The answer is: {example.answer.replace(/\.$/, "")}.</p>
+        <p className="text-xl font-bold text-[var(--teal-700)]">{answerLine(example.answer)}</p>
         <button
           type="button"
           data-demo="worked-example-read"

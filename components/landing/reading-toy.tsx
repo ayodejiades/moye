@@ -2,10 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { useAccessibility } from "@/lib/accessibility-context";
-import { retainUtterance } from "@/lib/multilingual-voice";
+import { TOY_SENTENCE } from "@/lib/moyin-lines";
+import { speak, stop } from "@/lib/speak";
 import { ToyCard } from "./toy-card";
 
-const WORDS = "Moyin found five shiny stones by the quiet river.".split(" ");
+const WORDS = TOY_SENTENCE.split(" ");
 
 /** One switch, this card only. Each setting has its own control in Comfort settings. */
 export function ReadingToy() {
@@ -14,19 +15,12 @@ export function ReadingToy() {
   const [spoken, setSpoken] = useState<number | null>(null);
   const easier = style === "easier";
 
-  useEffect(() => () => {
-    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-  }, []);
+  useEffect(() => () => stop(), []);
 
   /** Tapping a word is asking to hear it, so this speaks even while taps are silent. */
-  const speak = (i: number) => {
+  const hear = (i: number) => {
     setSpoken(i);
-    if (!("speechSynthesis" in window)) return;
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(WORDS[i]);
-    retainUtterance(u);
-    u.rate = speechSpeed;
-    window.speechSynthesis.speak(u);
+    void speak(WORDS[i], { rate: speechSpeed });
   };
 
   return (
@@ -50,7 +44,7 @@ export function ReadingToy() {
           <button
             key={w}
             type="button"
-            onClick={() => speak(i)}
+            onClick={() => hear(i)}
             aria-label={`Hear the word ${w.replace(".", "")}`}
             style={easier ? { letterSpacing: "0.08em", marginRight: "0.35em", lineHeight: 1.9 } : undefined}
             className={`min-h-12 min-w-11 rounded-lg px-1 text-3xl sm:text-5xl font-semibold text-[var(--plum-900)] transition-colors duration-200 ${spoken === i ? "bg-[var(--plum-900)] !text-white" : "hover:bg-[var(--plum-100)]"}`}

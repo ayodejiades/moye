@@ -232,7 +232,7 @@ test("[P1] M12 hero respects Calm Motion and sound settings, and cleans up timer
   const hero = stripJsComments(read("components/hero-mascot-interactive.tsx"));
   matches(hero, /useAccessibility\(/, "Hero must read useAccessibility() from lib/accessibility-context.");
   matches(hero, /soundEnabled/, "Do not call speechSynthesis when soundEnabled is false.");
-  matches(hero, /return\s*\(\)\s*=>\s*\{[^}]*speechSynthesis\.cancel/s, "Cancel speech in an effect cleanup so it stops on navigation.");
+  matches(hero, /useEffect\(\(\)\s*=>\s*\(\)\s*=>\s*stop\(\)/, "Cancel speech in an effect cleanup so it stops on navigation.");
   const sets = (hero.match(/setTimeout\(/g) || []).length;
   const clears = (hero.match(/clearTimeout\(/g) || []).length;
   assert.ok(clears >= sets, `Every setTimeout needs a clearTimeout (setTimeout x${sets}, clearTimeout x${clears}).`);

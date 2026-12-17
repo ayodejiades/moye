@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { MoyinStill } from "@/components/landing/moyin-still";
 import { SpeakerIcon } from "@/components/ui/svg-icons";
-import type { Speech } from "./use-read-aloud";
+import type { Speech } from "@/lib/speak";
 
 /** Moyin, the question, the read aloud button on it, and the reading ruler. */
 export function QuestionCard({
@@ -83,8 +83,8 @@ export function QuestionCard({
 
 /** The prompt, with the word being spoken marked. */
 function highlighted(text: string, speech: Speech): ReactNode {
-  if (speech.state !== "speaking" || !speech.word) return text;
-  const { start: spoken } = speech.word;
+  if (speech.state !== "speaking" || speech.word === null) return text;
+  const spoken = speech.word;
   let offset = 0;
   return text.split(/(\s+)/).map((part, i) => {
     const start = offset;

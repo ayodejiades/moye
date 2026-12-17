@@ -8,8 +8,10 @@
  * There is no background sync and no push. Nothing leaves the device.
  */
 
-const VERSION = "moye-v3";
+const VERSION = "moye-v4";
 const CACHE = `${VERSION}`;
+/** Recordings, saved a level at a time by lib/speak.ts. Their names change when they do. */
+const VOICE = "moye-voice";
 
 /** The demo path and every screen a child or a teacher can reach. */
 const PRECACHE = [
@@ -22,6 +24,7 @@ const PRECACHE = [
   "/grownups",
   "/proof",
   "/manifest.webmanifest",
+  "/voice/manifest.json",
   "/moyin/face.webp",
   "/moyin/meadow.webp",
   "/moyin/flower-rose.webp",
@@ -73,7 +76,7 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(
     (async () => {
       const names = await caches.keys();
-      await Promise.all(names.filter((n) => n !== CACHE).map((n) => caches.delete(n)));
+      await Promise.all(names.filter((n) => n !== CACHE && n !== VOICE).map((n) => caches.delete(n)));
       await self.clients.claim();
     })(),
   );
@@ -86,6 +89,11 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+
+  if (url.pathname.startsWith("/voice/") && url.pathname.endsWith(".mp3")) {
+    event.respondWith(recording(request, url.pathname));
+    return;
+  }
 
   // Never cache the dev health probe or API responses: they must stay truthful.
   if (url.pathname.startsWith("/api/")) return;
@@ -125,3 +133,28 @@ self.addEventListener("fetch", (event) => {
     })(),
   );
 });
+
+/** A saved recording or a fetched one. Phones ask for audio in pieces, so ranges are honoured. */
+async function recording(request, path) {
+  const cache = await caches.open(VOICE);
+  let res = await cache.match(path);
+  if (!res) {
+    res = await fetch(path).catch(() => new Response(null, { status: 504 }));
+    if (res.status !== 200) return res;
+    await cache.put(path, res.clone());
+  }
+  const range = /bytes=(\d+)-(\d*)/.exec(request.headers.get("range") || "");
+  if (!range) return res;
+  const body = await res.arrayBuffer();
+  const start = Number(range[1]);
+  const end = Math.min(body.byteLength - 1, range[2] ? Number(range[2]) : body.byteLength - 1);
+  return new Response(body.slice(start, end + 1), {
+    status: 206,
+    headers: {
+      "Content-Type": "audio/mpeg",
+      "Content-Range": `bytes ${start}-${end}/${body.byteLength}`,
+      "Content-Length": String(end - start + 1),
+      "Accept-Ranges": "bytes",
+    },
+  });
+}

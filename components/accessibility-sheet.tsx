@@ -8,8 +8,8 @@ import {
   getVoicesReady,
   languageCoverageNote,
   languageVoiceNote,
-  speakMultilingualText,
 } from "@/lib/multilingual-voice";
+import { speak } from "@/lib/speak";
 import { CloseIcon } from "@/components/ui/svg-icons";
 
 export function AccessibilitySheet({ lessonControls }: { lessonControls?: React.ReactNode } = {}) {
@@ -298,7 +298,7 @@ export function AccessibilitySheet({ lessonControls }: { lessonControls?: React.
                     type="button"
                     onClick={() => {
                       setNarrationLanguage(lang.id);
-                      speakMultilingualText(lang.sampleGreeting, lang.id, speechSpeed);
+                      void speak(lang.sampleGreeting, { language: lang.id, rate: speechSpeed });
                     }}
                     className={`p-3 rounded-xl border-2 text-left transition-colors ${
                       isActive
@@ -331,7 +331,7 @@ export function AccessibilitySheet({ lessonControls }: { lessonControls?: React.
                 onClick={() => {
                   const current = SUPPORTED_VOICE_LANGUAGES.find((l) => l.id === narrationLanguage);
                   if (current) {
-                    speakMultilingualText(current.sampleGreeting, current.id, speechSpeed);
+                    void speak(current.sampleGreeting, { language: current.id, rate: speechSpeed });
                   }
                 }}
                 className="text-xs font-semibold text-[var(--plum-700)] hover:underline inline-flex items-center gap-1"
