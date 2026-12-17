@@ -17,7 +17,10 @@ export function createHiveScene(canvas: HTMLCanvasElement, onLost: () => void): 
   const rig = createRig(base);
   const look = LOOKS.meadow;
   add(scene, new SphereGeometry(HILL_R, 128, 96), new MeshStandardMaterial({ color: look.ground, roughness: 1 }), [0, -HILL_R, 0]).castShadow = false;
-  scene.add(buildWorld("meadow", kit, shared, small ? 2600 : 8000));
+  const world = buildWorld("meadow", kit, shared, small ? 2600 : 8000);
+  // No clouds: this short frame would cut them at the top.
+  for (const o of world.children) if (o.userData.drift !== undefined) o.visible = false;
+  scene.add(world);
   scene.fog = new Fog(look.sky, 21, 52);
   base.fill.color.set(look.fill);
   base.fill.groundColor.set(look.bounce);

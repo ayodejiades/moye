@@ -12,6 +12,7 @@ import { MoyinStill } from "@/components/landing/moyin-still";
 import { WorkedExamplePanel } from "@/components/worked-example";
 import { useAccessibility } from "@/lib/accessibility-context";
 import { playChime } from "@/lib/audio";
+import { ENERGY_STORAGE_KEY, sessionQuestions, todaysEnergy } from "@/lib/energy";
 import { LOCALE_BY_LENS } from "@/lib/content.generated";
 import { getQuestionsForLevel, SKILL_TITLES, TOTAL_QUESTION_COUNT } from "@/lib/lesson-bank";
 import { SKILL_NODES } from "@/lib/levels";
@@ -53,7 +54,14 @@ function LessonPlayerContent() {
     };
   }, []);
 
-  const levelQuestions = getQuestionsForLevel(levelId);
+  const allQuestions = getQuestionsForLevel(levelId);
+  // Read once: the lesson keeps its length even if the check in changes meanwhile.
+  const [levelQuestions] = useState(() => {
+    const stored = typeof window === "undefined" ? null : window.localStorage.getItem(ENERGY_STORAGE_KEY);
+    return sessionQuestions(todaysEnergy(stored, state.activeProfileName), allQuestions);
+  });
+  // A short tired lesson ends kindly but does not count as the whole level.
+  const short = levelQuestions.length < allQuestions.length;
   const [run, sendRun] = useReducer(
     (current: Run<Question>, event: RunEvent) => nextRun(current, event),
     levelQuestions,
@@ -138,11 +146,11 @@ function LessonPlayerContent() {
       }
       const reward = earnHoney(Date.now());
       sendTurn({ type: "solved", optionId, reward });
-      if (isLast) completeLevelAndUnlockNext(levelId);
+      if (isLast && !short) completeLevelAndUnlockNext(levelId);
       playChime(isLast ? "complete" : "correct", soundEnabled);
     },
     [turn.phase, paused, rendered.options, soundEnabled, mastery, logAttempt, question, updateSkillMastery,
-      earnHoney, isLast, completeLevelAndUnlockNext, levelId],
+      earnHoney, isLast, short, completeLevelAndUnlockNext, levelId],
   );
 
   // Every answer is already written to the store, so leaving has nothing to save.
@@ -202,7 +210,9 @@ function LessonPlayerContent() {
   const sentence =
     turn.phase === "right"
       ? finished
-        ? "Level finished."
+        ? short
+          ? "That is enough for now."
+          : "Level finished."
         : getEncouragementPhrase("correct", narrationLanguage, run.index)
       : `${narrationLanguage === "en" ? "Almost." : getEncouragementPhrase("retry", narrationLanguage, run.index)} ${content.hint}`;
 

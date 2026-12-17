@@ -17,7 +17,7 @@
 | **Worked Example Then Fade** | Built | **PROVEN_LOCAL_EXECUTION** | One solved example per skill, read aloud with steps listed, then the steps are withdrawn. Lives in `lib/scaffolding.ts` and `components/worked-example.tsx`. |
 | **Spaced Review of Weak Skills** | Built | **PROVEN_LOCAL_EXECUTION** | Skills that slipped below 0.5 or have been quiet for 7 days are offered once more, capped so one hard skill cannot fill a session. No streak pressure. Lives in `lib/review.ts`. |
 | **Focus and Feelings** | Built | **PROVEN_LOCAL_EXECUTION** | Guided breathing with a long exhale, a feelings picker and a break planner. Ungraded, no score, no timer. Lives in `lib/focus-feelings.ts`. |
-| **Energy Check In** | Built | **PROVEN_LOCAL_EXECUTION** | Three plain choices at the start of a session. Tired starts gentler and shorter. Lives in `lib/energy.ts`. |
+| **Energy Check In** | Built | **PROVEN_LOCAL_EXECUTION** | Three plain choices at the start of a session. Tired starts gentler and shorter: that day's lessons serve the three easiest questions and do not mark the level finished. Full of energy and Okay change nothing. Lives in `lib/energy.ts`. |
 | **Teacher Classroom Mode** | Built | **LIVE_IN_BROWSER** | Class list, a who needs help today list, one click to a child report, and a printable plain text summary. Local only, no server. Lives in `lib/classroom.ts`. |
 | **Copyable Weekly Summary** | Built | **LIVE_IN_BROWSER** | Copies plain language text a grown up can send on. Copy only, nothing is sent. Lives in `lib/parent-summary.ts`. |
 | **Hive Share Image** | Built | **LIVE_IN_BROWSER** | Renders the hive to a PNG on the device and offers it as a download. Nothing uploaded. Lives in `components/hive-share-image.tsx`. |
