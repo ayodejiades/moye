@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useAccessibility } from "@/lib/accessibility-context";
 import { playNote } from "@/lib/audio";
 import { DEFAULT_BKT_PARAMS, updatePKnown } from "@/lib/mastery";
-import { MoyinStill } from "./moyin-still";
+import { MoyoStill } from "./moyo-still";
 import type { Ledge } from "@/components/landing/stage/climb";
 import { ToyCard } from "./toy-card";
 import { useScene } from "./use-scene";
@@ -34,11 +34,11 @@ const LEDGE: Record<Tier, string> = { 1: "Gentle start", 2: "Just right", 3: "Fr
 
 const loadScene = () => import("@/components/landing/stage/climb").then((m) => m.createClimbScene);
 
-/** One value holds the whole game. The note and Moyin's face are read from `last`. */
+/** One value holds the whole game. The note and Moyo's face are read from `last`. */
 type Climb = { p: number; tier: Tier; turn: number; last: { kind: "none" } | { kind: "right"; moved: boolean } | { kind: "almost"; was: number; moved: boolean } };
 
 function noteFor({ last }: Climb) {
-  if (last.kind === "none") return "Pick an answer and watch Moyin.";
+  if (last.kind === "none") return "Pick an answer and watch Moyo.";
   if (last.kind === "right") return last.moved ? "Nice thinking! Up you go, to something new." : "Nice thinking! Here is another.";
   return `Almost. It was ${last.was}. ${last.moved ? "Let's try a gentler one." : "Let's look at another."}`;
 }
@@ -69,7 +69,7 @@ export function ClimbToy() {
     <ToyCard
       tone="night"
       title="It moves to meet you."
-      body="Get a few right and Moyin climbs. Get one wrong and the next is kinder."
+      body="Get a few right and Moyo climbs. Get one wrong and the next is kinder."
     >
       <div className="grid items-center gap-6 lg:grid-cols-5 lg:gap-10">
         <div className="-mx-4 sm:mx-0 lg:col-span-3">
@@ -116,7 +116,7 @@ function ClimbDrawing({ tier, happy }: { tier: Tier; happy: boolean }) {
         <path d="M474 142 V86 M474 86 L440 98 L474 112" stroke="#FFFDF7" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" fill="var(--rose-400)" />
       </svg>
       <div style={{ transform: `translate(${x}%, ${y}%)` }} className="absolute inset-0 transition-transform duration-300 ease-out">
-        <MoyinStill pose={happy ? "cheer" : "smile"} className="aspect-square w-[20%]" />
+        <MoyoStill pose={happy ? "cheer" : "smile"} className="aspect-square w-[20%]" />
       </div>
     </div>
   );

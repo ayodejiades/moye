@@ -1,4 +1,4 @@
-import { MoyinStill } from "@/components/landing/moyin-still";
+import { MoyoStill } from "@/components/landing/moyo-still";
 import { SpeakerIcon } from "@/components/ui/svg-icons";
 import { answerLine, exampleIntro, type WorkedExample } from "@/lib/scaffolding";
 
@@ -24,7 +24,7 @@ export function WorkedExamplePanel({
     <section aria-labelledby="worked-example-heading" data-demo="worked-example" className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-3">
         <span className="h-24 w-[72px] shrink-0">
-          <MoyinStill pose="smile" eager className="h-full w-full" />
+          <MoyoStill pose="smile" eager className="h-full w-full" />
         </span>
         <h1
           id="worked-example-heading"

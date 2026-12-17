@@ -2,9 +2,9 @@
 
 import { useState, type ComponentType } from "react";
 import { AppHeader, HoneyCount } from "@/components/app-header";
-import { ChildMoyin } from "@/components/child-moyin";
+import { ChildMoyo } from "@/components/child-moyo";
 import { HiveShareImage } from "@/components/hive-share-image";
-import { MoyinMeadow } from "@/components/hive/moyin-meadow";
+import { MoyoMeadow } from "@/components/hive/moyo-meadow";
 import { HIVE_COSMETICS, type HiveCosmetic } from "@/lib/honey";
 import { useMoyeStore } from "@/lib/moye-store";
 import { canShowIn3D, hatIn3D } from "@/lib/outfit";
@@ -112,15 +112,15 @@ export default function HivePage() {
       </AppHeader>
 
       <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-8 px-4 sm:px-6 py-6">
-        <h1 className="sr-only">Moyin&apos;s hive</h1>
+        <h1 className="sr-only">Moyo&apos;s hive</h1>
 
         {/* The sky colour of the meadow scene, so the canvas has no edge. */}
         <div className="relative h-[50vh] min-h-80 max-h-[480px] overflow-hidden rounded-3xl bg-[#DDF1F3]">
           {canShowIn3D(state) ? (
-            <MoyinMeadow hat={hatIn3D(state.equippedHat)} cheers={cheers} />
+            <MoyoMeadow hat={hatIn3D(state.equippedHat)} cheers={cheers} />
           ) : (
             <span className="absolute inset-x-0 bottom-4 flex justify-center">
-              <ChildMoyin pose="cheer" size={240} />
+              <ChildMoyo pose="cheer" size={240} />
             </span>
           )}
           {Decor && (
@@ -132,7 +132,7 @@ export default function HivePage() {
 
         <section aria-labelledby="shop-heading" className="flex flex-col gap-4">
           <h2 id="shop-heading" className="text-2xl font-bold">
-            Dress up Moyin
+            Dress up Moyo
           </h2>
 
           <div className="flex flex-wrap gap-2">
@@ -204,7 +204,7 @@ export default function HivePage() {
         <section className="flex flex-col items-center gap-2 rounded-3xl bg-[var(--plum-100)] p-6 text-center">
           <h2 className="text-lg font-bold">Keep a picture</h2>
           <p className="text-base text-[var(--fg-muted)]">
-            A picture of Moyin with the outfit she is wearing. Saved to this device only.
+            A picture of Moyo with the outfit she is wearing. Saved to this device only.
           </p>
           <HiveShareImage />
         </section>

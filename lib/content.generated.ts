@@ -162,7 +162,7 @@ export const CONTENT_THEMES: ThemeWordBank[] = [
     "name": "Football",
     "icon": "football",
     "items": {
-      "hero": "Striker Moyin",
+      "hero": "Striker Moyo",
       "item_plural": "footballs",
       "item_singular": "football",
       "collector": "goalkeeper",
@@ -174,7 +174,7 @@ export const CONTENT_THEMES: ThemeWordBank[] = [
     "name": "Space",
     "icon": "space",
     "items": {
-      "hero": "Comet Moyin",
+      "hero": "Comet Moyo",
       "item_plural": "stars",
       "item_singular": "star",
       "collector": "sky watcher",
@@ -279,8 +279,8 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "id": "q-math-1-4",
         "skillId": "count-within-10",
         "tier": 2,
-        "promptTemplate": "Moyin spotted 6 {theme_items} in a row, then 3 more flew down. How many are there altogether?",
-        "readAloudText": "Moyin spotted 6 {theme_items} in a row, then 3 more flew down. How many are there altogether?",
+        "promptTemplate": "Moyo spotted 6 {theme_items} in a row, then 3 more flew down. How many are there altogether?",
+        "readAloudText": "Moyo spotted 6 {theme_items} in a row, then 3 more flew down. How many are there altogether?",
         "hint": "Start with 6. Count up three more, to 7, 8 and 9.",
         "options": [
           {
@@ -335,8 +335,8 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "id": "q-math-1-6",
         "skillId": "count-within-10",
         "tier": 2,
-        "promptTemplate": "{kid} brought 2 {theme_items} and Moyin brought 5 {theme_items}. How many do they have together?",
-        "readAloudText": "{kid} brought 2 {theme_items} and Moyin brought 5 {theme_items}. How many do they have together?",
+        "promptTemplate": "{kid} brought 2 {theme_items} and Moyo brought 5 {theme_items}. How many do they have together?",
+        "readAloudText": "{kid} brought 2 {theme_items} and Moyo brought 5 {theme_items}. How many do they have together?",
         "hint": "Start with 5. Count up two more, to 6 and then 7.",
         "options": [
           {
@@ -475,8 +475,8 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "id": "q-math-1-11",
         "skillId": "count-within-10",
         "tier": 2,
-        "promptTemplate": "Moyin found 2 {theme_items} in a box and 7 more in a bag. How many altogether?",
-        "readAloudText": "Moyin found 2 {theme_items} in a box and 7 more in a bag. How many altogether?",
+        "promptTemplate": "Moyo found 2 {theme_items} in a box and 7 more in a bag. How many altogether?",
+        "readAloudText": "Moyo found 2 {theme_items} in a box and 7 more in a bag. How many altogether?",
         "hint": "Start with 7. Count up two more, to 8 and then 9.",
         "options": [
           {
@@ -503,8 +503,8 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "id": "q-math-1-12",
         "skillId": "count-within-10",
         "tier": 3,
-        "promptTemplate": "There were 8 {theme_items} in a basket. Moyin added 2 more. How many {theme_items} are in the basket now?",
-        "readAloudText": "There were 8 {theme_items} in a basket. Moyin added 2 more. How many {theme_items} are in the basket now?",
+        "promptTemplate": "There were 8 {theme_items} in a basket. Moyo added 2 more. How many {theme_items} are in the basket now?",
+        "readAloudText": "There were 8 {theme_items} in a basket. Moyo added 2 more. How many {theme_items} are in the basket now?",
         "hint": "Start with 8. Count up two more, to 9 and then 10.",
         "options": [
           {
@@ -624,8 +624,8 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "id": "q-math-2",
         "skillId": "money-simple",
         "tier": 1,
-        "promptTemplate": "Moyin bought a snack for {currency}5 and a drink for {currency}3. How much did Moyin spend in total?",
-        "readAloudText": "Moyin bought a snack for {currency}5 and a drink for {currency}3. How much did Moyin spend in total?",
+        "promptTemplate": "Moyo bought a snack for {currency}5 and a drink for {currency}3. How much did Moyo spend in total?",
+        "readAloudText": "Moyo bought a snack for {currency}5 and a drink for {currency}3. How much did Moyo spend in total?",
         "hint": "Start with 5. Add 3 more to make 8.",
         "options": [
           {
@@ -708,8 +708,8 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "id": "q-math-2-4",
         "skillId": "money-simple",
         "tier": 2,
-        "promptTemplate": "Moyin bought a meat pie for {currency}7 and a bottle of water for {currency}3. How much did Moyin pay?",
-        "readAloudText": "Moyin bought a meat pie for {currency}7 and a bottle of water for {currency}3. How much did Moyin pay?",
+        "promptTemplate": "Moyo bought a meat pie for {currency}7 and a bottle of water for {currency}3. How much did Moyo pay?",
+        "readAloudText": "Moyo bought a meat pie for {currency}7 and a bottle of water for {currency}3. How much did Moyo pay?",
         "hint": "Start with 7. Add 3 more to make 10.",
         "options": [
           {
@@ -792,8 +792,8 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "id": "q-math-2-7",
         "skillId": "money-simple",
         "tier": 2,
-        "promptTemplate": "Moyin bought fruit for {currency}8 and honey candy for {currency}4. How much did Moyin spend in total?",
-        "readAloudText": "Moyin bought fruit for {currency}8 and honey candy for {currency}4. How much did Moyin spend in total?",
+        "promptTemplate": "Moyo bought fruit for {currency}8 and honey candy for {currency}4. How much did Moyo spend in total?",
+        "readAloudText": "Moyo bought fruit for {currency}8 and honey candy for {currency}4. How much did Moyo spend in total?",
         "hint": "8 and 2 make 10. Add 2 more to make 12.",
         "options": [
           {
@@ -988,8 +988,8 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "id": "q-math-2-14",
         "skillId": "money-simple",
         "tier": 3,
-        "promptTemplate": "Moyin had a {currency}20 note and spent {currency}15 on honey bread. How much change did Moyin get?",
-        "readAloudText": "Moyin had a {currency}20 note and spent {currency}15 on honey bread. How much change did Moyin get?",
+        "promptTemplate": "Moyo had a {currency}20 note and spent {currency}15 on honey bread. How much change did Moyo get?",
+        "readAloudText": "Moyo had a {currency}20 note and spent {currency}15 on honey bread. How much change did Moyo get?",
         "hint": "Start with 20. Take away 15 and you have 5.",
         "options": [
           {
@@ -2442,8 +2442,8 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "id": "q-read-7-1",
         "skillId": "word-meaning",
         "tier": 1,
-        "promptTemplate": "Moyin was thirsty. What should Moyin drink?",
-        "readAloudText": "Moyin was thirsty. What should Moyin drink?",
+        "promptTemplate": "Moyo was thirsty. What should Moyo drink?",
+        "readAloudText": "Moyo was thirsty. What should Moyo drink?",
         "hint": "Thirsty means you want a drink.",
         "options": [
           {
@@ -2582,9 +2582,9 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "id": "q-read-8-3",
         "skillId": "read-a-sentence",
         "tier": 3,
-        "promptTemplate": "Read it: Moyin was cold, so she put on her scarf. Why did she put it on?",
-        "readAloudText": "Read it: Moyin was cold, so she put on her scarf. Why did she put it on?",
-        "hint": "Look at how Moyin felt before she got the scarf.",
+        "promptTemplate": "Read it: Moyo was cold, so she put on her scarf. Why did she put it on?",
+        "readAloudText": "Read it: Moyo was cold, so she put on her scarf. Why did she put it on?",
+        "hint": "Look at how Moyo felt before she got the scarf.",
         "options": [
           {
             "id": "q-read-8-3-o1",

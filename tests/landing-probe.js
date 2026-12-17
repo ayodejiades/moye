@@ -84,9 +84,9 @@
   add("R10 no pill badges", "P0", pills.length === 0, pills.slice(0, 5).map(label).join(" | "));
 
   // R11 hero mascot really scales up on large screens (inline width used to beat sm:w-[500px])
-  const mascot = document.querySelector("button[aria-label*='Moyin']");
+  const mascot = document.querySelector("button[aria-label*='Moyo']");
   if (mascot) { const w = mascot.getBoundingClientRect().width; add("R11 hero mascot is compact on large screens", "P1", innerWidth < 640 || (w >= 260 && w <= 420), `mascot ${Math.round(w)}px wide at ${innerWidth}px viewport (want 260 to 420 from 640px up: big enough to read, small enough to stay clear of the buttons)`); }
-  else add("R11 hero mascot found", "P1", false, "no button with aria-label containing Moyin");
+  else add("R11 hero mascot found", "P1", false, "no button with aria-label containing Moyo");
 
   // R12 layout shift
   let cls = 0; try { const po = new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) cls += e.value; }); po.observe({ type: "layout-shift", buffered: true }); await sleep(100); po.disconnect(); } catch {}
@@ -98,13 +98,13 @@
 
   // R14 ambient hero loops pause when hero is off screen
   window.scrollTo(0, root.scrollHeight / 2); await sleep(400);
-  const heroLoops = document.getAnimations().filter((a) => a.playState === "running" && a.effect?.getTiming().iterations === Infinity && /moyin|hero/i.test(a.animationName || "") );
+  const heroLoops = document.getAnimations().filter((a) => a.playState === "running" && a.effect?.getTiming().iterations === Infinity && /moyo|hero/i.test(a.animationName || "") );
   add("R14 hero loops pause when scrolled away", "P1", heroLoops.length === 0, heroLoops.map((a) => a.animationName).join(", "));
   window.scrollTo(0, 0);
 
   // R15 the hero mascot never overlaps the buttons above it
   const heroBtns = [...document.querySelectorAll("main a")].filter((a) => /Get Started|How Moye Decides/.test(a.textContent)).slice(0, 2);
-  const moy = document.querySelector("button[aria-label*='Moyin']");
+  const moy = document.querySelector("button[aria-label*='Moyo']");
   if (moy && heroBtns.length) {
     const lowest = Math.max(...heroBtns.map((b) => b.getBoundingClientRect().bottom));
     add("R15 hero mascot sits below the buttons, never over them", "P0", moy.getBoundingClientRect().top >= lowest, `mascot top ${Math.round(moy.getBoundingClientRect().top)} vs buttons bottom ${Math.round(lowest)}`);

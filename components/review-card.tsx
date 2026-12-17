@@ -54,7 +54,7 @@ export function ReviewCard({ onStart }: { onStart: (skillId: string, levelId: st
           Something worth another look
         </h2>
         <p className="text-base text-[var(--fg-muted)] mt-1">
-          Moyin kept {plan.length === 1 ? "one thing" : `${plan.length} things`} for you. No hurry.
+          Moyo kept {plan.length === 1 ? "one thing" : `${plan.length} things`} for you. No hurry.
         </p>
       </div>
       <ul className="flex flex-col gap-2">

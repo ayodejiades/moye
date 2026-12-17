@@ -1,8 +1,8 @@
-/** Moyin on the meadow, wearing the hat the child chose. */
+/** Moyo on the meadow, wearing the hat the child chose. */
 import { Fog, MeshStandardMaterial, SphereGeometry } from "three";
 import { createBase, type SceneHandle } from "@/components/landing/stage/base";
 import { add, HILL_R } from "@/components/landing/stage/kit";
-import type { Hat } from "@/components/landing/stage/moyin";
+import type { Hat } from "@/components/landing/stage/moyo";
 import { createRig } from "@/components/landing/stage/rig";
 import { buildWorld, LOOKS } from "@/components/landing/stage/worlds";
 

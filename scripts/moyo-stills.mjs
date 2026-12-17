@@ -1,6 +1,6 @@
-// Photographs the 3D Moyin into public/moyin/, plus the logo face, the app icons and the share image, so every picture of her matches the one that moves.
-// Run it again after changing components/landing/stage/moyin.ts or kit.ts:
-//   node scripts/moyin-stills.mjs
+// Photographs the 3D Moyo into public/moyo/, plus the logo face, the app icons and the share image, so every picture of her matches the one that moves.
+// Run it again after changing components/landing/stage/moyo.ts or kit.ts:
+//   node scripts/moyo-stills.mjs
 // Needs the dev dependencies, Playwright's Chromium and cwebp (brew install webp).
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readdirSync, statSync, writeFileSync } from "node:fs";
@@ -65,7 +65,7 @@ window.meadow = () => photo(700, 320, 12, (base) => {
   base.fill.groundColor.set(look.bounce);
   base.frame(700, 320, 6.2, 0, 1.75, 1.5);
 });
-/** The picture people see when a link to Moye is shared. Moyin sits right, the words go left. */
+/** The picture people see when a link to Moye is shared. Moyo sits right, the words go left. */
 window.share = () => photo(1200, 630, 12, (base) => {
   const look = LOOKS.meadow;
   add(base.scene, new SphereGeometry(HILL_R, 128, 96), new MeshStandardMaterial({ roughness: 1, color: look.ground }), [0, -HILL_R, 0]).castShadow = false;
@@ -120,7 +120,7 @@ window.face = (size, view, background) => {
 };`;
 const { outputFiles } = await esbuild.build({ stdin: { contents: entry, resolveDir: root, loader: "ts" }, bundle: true, write: false, format: "iife" });
 
-const tmp = mkdtempSync(join(tmpdir(), "moyin-"));
+const tmp = mkdtempSync(join(tmpdir(), "moyo-"));
 const browser = await chromium.launch({ args: ["--enable-gpu", ...(process.platform === "darwin" ? ["--use-gl=angle", "--use-angle=metal"] : [])] });
 const page = await browser.newPage({ viewport: { width: 800, height: 800 }, deviceScaleFactor: 2 });
 page.on("pageerror", (e) => { console.error(e); process.exitCode = 1; });
@@ -129,7 +129,7 @@ for (const hat of ["none", "flowers", "wizard", "beanie", "crown"]) {
   for (const pose of ["smile", "cheer", "sleepy"]) {
     const name = hat === "none" ? pose : `${pose}-${hat}`;
     const png = join(tmp, `${name}.png`);
-    const out = join(root, "public/moyin", `${name}.webp`);
+    const out = join(root, "public/moyo", `${name}.webp`);
     const url = await page.evaluate(([p, h]) => window.shoot(p, h), [pose, hat]);
     writeFileSync(png, Buffer.from(url.split(",")[1], "base64"));
     execFileSync("cwebp", ["-quiet", "-q", "82", png, "-o", out]);
@@ -139,13 +139,13 @@ for (const hat of ["none", "flowers", "wizard", "beanie", "crown"]) {
 for (const [name, fn, arg] of [["meadow", "meadow"], ["flower-rose", "flower", "#E98AA8"], ["flower-lilac", "flower", "#B79BE8"], ["flower-cream", "flower", "#FFF8EA"]]) {
   const url = await page.evaluate(([f, a]) => window[f](a), [fn, arg]);
   writeFileSync(join(tmp, `${name}.png`), Buffer.from(url.split(",")[1], "base64"));
-  execFileSync("cwebp", ["-quiet", "-q", "82", join(tmp, `${name}.png`), "-o", join(root, "public/moyin", `${name}.webp`)]);
+  execFileSync("cwebp", ["-quiet", "-q", "82", join(tmp, `${name}.png`), "-o", join(root, "public/moyo", `${name}.webp`)]);
 }
 const face = async (...args) => Buffer.from((await page.evaluate((a) => window.face(...a), args)).split(",")[1], "base64");
 writeFileSync(join(tmp, "face.png"), await face(192, 3.4, null));
-execFileSync("cwebp", ["-quiet", "-q", "88", join(tmp, "face.png"), "-o", join(root, "public/moyin/face.webp")]);
+execFileSync("cwebp", ["-quiet", "-q", "88", join(tmp, "face.png"), "-o", join(root, "public/moyo/face.webp")]);
 // Phones cut the maskable icon to their own shape, so her head stays inside the middle of it.
-for (const [file, size, view] of [["moyin-192.png", 192, 3.9], ["moyin-512.png", 512, 3.9], ["moyin-maskable-512.png", 512, 5]])
+for (const [file, size, view] of [["moyo-192.png", 192, 3.9], ["moyo-512.png", 512, 3.9], ["moyo-maskable-512.png", 512, 5]])
   writeFileSync(join(root, "public", file), await face(size, view, "#EFE9F9"));
 // favicon.ico is one 64px PNG behind a 22 byte header.
 const tab = await face(64, 3.4, null);

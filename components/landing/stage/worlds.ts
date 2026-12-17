@@ -197,7 +197,7 @@ export function buildWorld(world: World, kit: Kit, shared: Shared, blades: numbe
     for (const [x, z, s] of [[-12.5, -4, 1.3], [-10.6, -7, 1], [13, -4.5, 1.25], [11.2, -7.5, 1]]) tree(place(g, x, z, s), kit, "#86C7AC", "#9FD3BA");
     const home = place(g, 6.9, -3.4, 1.5, -0.1);
     tree(home, kit, "#4FA98C", "#77C09B");
-    // The hive Moyin is named for: a stack of rounded rings on the near branch.
+    // The hive Moyo is named for: a stack of rounded rings on the near branch.
     const hive = new Group();
     hive.position.set(-1.15, 1.05, 0.45);
     home.add(hive);

@@ -157,7 +157,7 @@ const SYLLABLES: Seed[] = [
 // ---------------------------------------------------------------------------
 const VOCABULARY: Seed[] = [
   { id: "q-read-7-1", skillId: "word-meaning", tier: 1,
-    prompt: "Moyin was thirsty. What should Moyin drink?",
+    prompt: "Moyo was thirsty. What should Moyo drink?",
     hint: "Thirsty means you want a drink.",
     options: ["water", "a chair", "a book"], answer: 0 },
   { id: "q-read-7-2", skillId: "word-meaning", tier: 2,
@@ -183,8 +183,8 @@ const COMPREHENSION: Seed[] = [
     hint: "The sentence tells you how many.",
     options: ["2", "1", "3"], answer: 0 },
   { id: "q-read-8-3", skillId: "read-a-sentence", tier: 3,
-    prompt: "Read it: Moyin was cold, so she put on her scarf. Why did she put it on?",
-    hint: "Look at how Moyin felt before she got the scarf.",
+    prompt: "Read it: Moyo was cold, so she put on her scarf. Why did she put it on?",
+    hint: "Look at how Moyo felt before she got the scarf.",
     options: ["Because she was cold", "Because she was hungry", "Because it was fun"], answer: 0 },
 ];
 

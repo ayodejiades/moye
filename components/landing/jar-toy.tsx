@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useAccessibility } from "@/lib/accessibility-context";
 import { playNote } from "@/lib/audio";
 import { computeHoneyReward, DEFAULT_HONEY_CONFIG, type HoneyRewardResult } from "@/lib/honey";
-import { MoyinStill } from "./moyin-still";
+import { MoyoStill } from "./moyo-still";
 import { ToyCard } from "./toy-card";
 import { useScene } from "./use-scene";
 
@@ -34,7 +34,7 @@ export function JarToy() {
   };
 
   return (
-    <ToyCard tone={full ? "night" : "honey"} title="Enough is enough." body="The jar fills up, then Moyin goes to bed. Moye never asks for one more go.">
+    <ToyCard tone={full ? "night" : "honey"} title="Enough is enough." body="The jar fills up, then Moyo goes to bed. Moye never asks for one more go.">
       <button
         type="button"
         onClick={tap}
@@ -57,11 +57,11 @@ export function JarToy() {
   );
 }
 
-/** The flat version, for devices without 3D. Moyin sleeps beside the jar. */
+/** The flat version, for devices without 3D. Moyo sleeps beside the jar. */
 function JarDrawing({ level, full }: { level: number; full: boolean }) {
   return (
     <div className="absolute inset-x-0 bottom-24 flex items-end justify-center gap-2">
-      <MoyinStill pose={full ? "sleepy" : "smile"} className="aspect-square w-44" />
+      <MoyoStill pose={full ? "sleepy" : "smile"} className="aspect-square w-44" />
       <svg viewBox="0 0 192 224" className="h-44">
         <clipPath id="jar-inside">
           <rect x="16" y="46" width="160" height="170" rx="40" />

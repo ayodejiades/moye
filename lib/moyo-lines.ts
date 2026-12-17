@@ -1,4 +1,4 @@
-/** Everything Moyin says on the landing page, in one place so each line can be recorded. */
+/** Everything Moyo says on the landing page, in one place so each line can be recorded. */
 import type { Hat, World, Zone } from "@/components/landing/stage";
 
 export const COUNT_WORDS = ["One", "Two", "Three", "Four", "Five"];
@@ -21,7 +21,7 @@ export const ZONE_LINES: Record<Zone, string[]> = {
   nose: ["Boop! You found my nose.", "Achoo! That tickles."],
   ear: ["Wiggle wiggle. I heard that!", "My ears say hello."],
   tummy: ["Hee hee! That is my tummy.", "Careful, I am full of honey."],
-  head: ["Hi! I'm Moyin the honey badger.", "Take all the time you need. I'm in no hurry."],
+  head: ["Hi! I'm Moyo the honey badger.", "Take all the time you need. I'm in no hurry."],
   foot: ["Hop! My feet are ticklish.", "Boing!"],
 };
 
@@ -30,7 +30,7 @@ export const countLine = (i: number) => `${COUNT_WORDS[i]}!`;
 export const winLine = (world: World, prize: string) => `Five ${WORLD_WORDS[world].many}! You won me ${prize}.`;
 export const findLine = (world: World) => `Can you find five ${WORLD_WORDS[world].many}?`;
 
-export const TOY_SENTENCE = "Moyin found five shiny stones by the quiet river.";
+export const TOY_SENTENCE = "Moyo found five shiny stones by the quiet river.";
 
 /** Every line above that is spoken. */
 export function landingLines(): string[] {

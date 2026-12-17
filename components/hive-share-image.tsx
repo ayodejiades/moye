@@ -4,7 +4,7 @@ import { useState, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { useMoyeStore } from "@/lib/moye-store";
 import { canShowIn3D, hatIn3D } from "@/lib/outfit";
-import { MoyinMascot } from "@/components/moyin-mascot";
+import { MoyoMascot } from "@/components/moyo-mascot";
 import {
   HoneyDropIcon,
   HoneycombLampIcon,
@@ -16,7 +16,7 @@ import {
 /**
  * Save the hive as a picture (features.md B7).
  *
- * The picture is made from the SAME components the hive page shows (the real Moyin with
+ * The picture is made from the SAME components the hive page shows (the real Moyo with
  * whatever is equipped, and the real decor icons), so what you save is what you see. It is
  * drawn on this device and handed to the browser as a download. Nothing is uploaded.
  */
@@ -31,7 +31,7 @@ export function HiveShareImage() {
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = `moye-hive-${(state.activeProfileName || "moyin").toLowerCase().replace(/[^a-z0-9]+/g, "-")}.png`;
+      link.download = `moye-hive-${(state.activeProfileName || "moyo").toLowerCase().replace(/[^a-z0-9]+/g, "-")}.png`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -117,18 +117,18 @@ function loadImage(src: string): Promise<HTMLImageElement> {
 }
 
 /**
- * Draws the hive card: Moyin as shown on the hive page (the 3D photograph when one exists
+ * Draws the hive card: Moyo as shown on the hive page (the 3D photograph when one exists
  * for the outfit, else the drawing), the room decor, the name and the honey.
  */
 export async function renderHiveImage(state: HiveState): Promise<Blob> {
   const hat = hatIn3D(state.equippedHat);
   const photo = canShowIn3D(state)
-    ? await loadImage(`/moyin/${hat === "none" ? "cheer" : `cheer-${hat}`}.webp`)
+    ? await loadImage(`/moyo/${hat === "none" ? "cheer" : `cheer-${hat}`}.webp`)
     : null;
-  const moyin = photo
+  const moyo = photo
     ? ""
     : svgAt(
-        <MoyinMascot
+        <MoyoMascot
           pose="cheer"
           size={300}
           hat={state.equippedHat}
@@ -142,7 +142,7 @@ export async function renderHiveImage(state: HiveState): Promise<Blob> {
         300,
       );
 
-  const scene = `<svg xmlns="http://www.w3.org/2000/svg" width="${SIZE}" height="${SIZE}" viewBox="0 0 ${SIZE} ${SIZE}">${decorMarkup(state.equippedDecor)}${moyin}</svg>`;
+  const scene = `<svg xmlns="http://www.w3.org/2000/svg" width="${SIZE}" height="${SIZE}" viewBox="0 0 ${SIZE} ${SIZE}">${decorMarkup(state.equippedDecor)}${moyo}</svg>`;
   const img = await loadImage(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(scene)}`);
 
   // Fonts used for the words must be ready, or the canvas silently draws a fallback.
@@ -170,7 +170,7 @@ export async function renderHiveImage(state: HiveState): Promise<Blob> {
   ctx.drawImage(img, 0, 0, SIZE, SIZE);
   if (photo) ctx.drawImage(photo, 207, 110, 225, 300);
 
-  const name = state.activeProfileName.trim() || "Moyin";
+  const name = state.activeProfileName.trim() || "Moyo";
   ctx.textAlign = "center";
   ctx.textBaseline = "alphabetic";
   ctx.fillStyle = "#2A1B4D";

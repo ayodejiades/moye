@@ -15,7 +15,7 @@ Contents
 4. What we learned from the research
 5. Zero friction
 6. Explicit state, and how to fix implicit state machines
-7. Moyin
+7. Moyo
 8. The 3D code, and how to reuse it
 9. Mistakes already made, so you do not repeat them
 10. Edge cases every change must survive
@@ -33,7 +33,7 @@ parent looks over and sees that nothing is rushing, selling or counting down.
 Three tests for any screen:
 
 - **Logo test.** Cover the word "moye". Could this be another learning app? If yes, it is too plain.
-  Moyin, her velvet coat, the honey and the meadow are what make it ours.
+  Moyo, her velvet coat, the honey and the meadow are what make it ours.
 - **Squint test.** Blur your eyes. One thing should stand out. If three things do, remove two.
 - **Poke test.** A child taps the most interesting thing on the screen. Something kind must happen.
 
@@ -56,7 +56,7 @@ Three tests for any screen:
 | No hyphens in visible text, no em dashes | House style. Rewrite the sentence |
 | The app works with no network and never needs deAPI | SPEC section 9 |
 
-Copy is plain and says what happens. "The jar fills up, then Moyin goes to bed" is good.
+Copy is plain and says what happens. "The jar fills up, then Moyo goes to bed" is good.
 "Build healthy learning habits" is not, because nobody can picture it.
 
 ## 3. Colour, type, space and motion
@@ -73,7 +73,7 @@ Colours are CSS variables in `app/globals.css`. Use the variables, never Tailwin
 | `--fg-muted` | Second level text |
 | `--honey-500`, `--honey-700` | Rewards only. 700 for text |
 | `--teal-500`, `--teal-700` | Correct and done. Always with a tick or a word |
-| `--rose-400` | Moyin's ears, cheeks and paws, and small accents. Never an error |
+| `--rose-400` | Moyo's ears, cheeks and paws, and small accents. Never an error |
 
 Replacement table for old classes:
 
@@ -110,13 +110,13 @@ Each line is a finding and what it changed here.
 **Children's interfaces** (Smashing Magazine's guide to design for children, Google's Building for kids,
 Sesame Workshop's touch screen best practices, Nielsen Norman Group)
 
-- Every tap needs an answer the child can see. So bees laugh, eggs hatch, stars light up, Moyin reacts
+- Every tap needs an answer the child can see. So bees laugh, eggs hatch, stars light up, Moyo reacts
   differently to nose, ears, tummy and feet.
 - A tap is reliable. Double tap, long press and precise drags are not. So every toy works with one tap,
-  and dragging Moyin is an extra.
+  and dragging Moyo is an extra.
 - A hint after six to eight quiet seconds helps. So the next bee hops after seven, three times at most.
 - Show the result of a wrong answer kindly, then offer the next step at once.
-- Rewards should arrive without a shop or a menu. So counting to five drops a hat on Moyin's head.
+- Rewards should arrive without a shop or a menu. So counting to five drops a hat on Moyo's head.
 - Background music annoys adults, and adults decide. So there is none.
 
 **3D that looks finished** (writing by game artists on shape, light and colour, the twelve principles of
@@ -269,25 +269,25 @@ Leave alone: a single boolean that stands by itself (`paused`, `sheetOpen`), and
 changes one at a time. Those are not state machines. When you extract a `next…` function, put it in
 `lib/` and add a test that sends each event in each phase.
 
-## 7. Moyin
+## 7. Moyo
 
-Moyin is a honey badger cub. She is "she".
+Moyo is a honey badger cub. She is "she".
 
-Use the right Moyin.
+Use the right Moyo.
 
 | Component | Where |
 |---|---|
 | 3D, through a scene in `components/landing/stage/` | One big moment on a page |
-| `MoyinStill` in `components/landing/moyin-still.tsx` | Everywhere else. Photographs of the 3D Moyin: `smile`, `cheer`, `sleepy`, each with no hat or one of four. Also the fallback when 3D cannot run |
-| `/moyin/face.webp` | The logo, at 44px |
-| `MoyinMascot` | Only where the child's own outfit must show and has no photograph |
-| `MoyinPeeking` | Old flat drawing. Replace it with `MoyinStill` whenever you meet it |
+| `MoyoStill` in `components/landing/moyo-still.tsx` | Everywhere else. Photographs of the 3D Moyo: `smile`, `cheer`, `sleepy`, each with no hat or one of four. Also the fallback when 3D cannot run |
+| `/moyo/face.webp` | The logo, at 44px |
+| `MoyoMascot` | Only where the child's own outfit must show and has no photograph |
+| `MoyoPeeking` | Old flat drawing. Replace it with `MoyoStill` whenever you meet it |
 
-**Never put the flat Moyin and the 3D Moyin on one page.** They look like two animals. If you change how
-she looks, run `node scripts/moyin-stills.mjs` so the photographs, logo and app icons follow. The same
+**Never put the flat Moyo and the 3D Moyo on one page.** They look like two animals. If you change how
+she looks, run `node scripts/moyo-stills.mjs` so the photographs, logo and app icons follow. The same
 script makes `meadow.webp` and three flowers, which you can use to build small scenes without any 3D.
 
-How the 3D Moyin is built, and why each number is what it is:
+How the 3D Moyo is built, and why each number is what it is:
 
 - The head is 3 wide, the body 2.2. Feet at y = 0, head centre at `HEAD_Y` (2.0).
 - **The head must never float.** Dark fur runs unbroken from cheek to shoulder. The cream face stops
@@ -305,7 +305,7 @@ How the 3D Moyin is built, and why each number is what it is:
 - There is no acorn cap in 3D. It looked like a bowl. The four prizes are the flower crown, wizard hat,
   beanie and golden crown.
 
-Moyin's voice: short, warm, never clever at the child's expense. "Boop! You found my nose."
+Moyo's voice: short, warm, never clever at the child's expense. "Boop! You found my nose."
 
 ### Art should explain, not decorate
 
@@ -323,8 +323,8 @@ download, license or lose offline. It loads with `import()` after the page is us
 |---|---|
 | `stage/kit.ts` | Colours, materials, shapes, `turned()` for round things, `fur()` |
 | `stage/base.ts` | Renderer, studio light, clock, `Spring`, Calm mode, pausing, giving up safely |
-| `stage/rig.ts` | Moyin's acting: look, react, hop, cheer, sleep, hats |
-| `stage/moyin.ts` | Moyin's body and the hats |
+| `stage/rig.ts` | Moyo's acting: look, react, hop, cheer, sleep, hats |
+| `stage/moyo.ts` | Moyo's body and the hats |
 | `stage/worlds.ts` | Meadow (day or night), dinosaurs, space, and the things to count |
 | `stage/honey.ts` | The amber material and one drop |
 | `stage/index.ts` | The hero |
@@ -368,7 +368,7 @@ const { boxRef, canvasRef, sceneRef, status } = useScene(loadScene);
 
 <div ref={boxRef} aria-hidden="true" data-inview="false" className="relative h-80">
   <canvas ref={canvasRef} className={`absolute inset-0 h-full w-full ${status === "live" ? "" : "invisible"}`} />
-  {status !== "live" && <MoyinStill pose="smile" className="w-40" />}
+  {status !== "live" && <MoyoStill pose="smile" className="w-40" />}
 </div>
 ```
 
@@ -382,22 +382,22 @@ const { boxRef, canvasRef, sceneRef, status } = useScene(loadScene);
 A Blender render is a picture. It cannot follow the pointer, spin, wear a hat or fall asleep. A Blender
 model could, but it adds a file to download and keep in step with the hats, and Blender is not installed
 here. The problems we had were shape, light and texture, and all three were fixed in code. Revisit this
-only if Moyin needs to walk or use her hands.
+only if Moyo needs to walk or use her hands.
 
 ## 9. Mistakes already made, so you do not repeat them
 
 | What happened | Cause | Rule |
 |---|---|---|
-| Moyin's body vanished, only head and paws showed | A `//` comment at the end of painted fur code swallowed the closing brace, so the shader failed | Closing braces go on their own line in shader text. Shader failure now switches to the drawing |
+| Moyo's body vanished, only head and paws showed | A `//` comment at the end of painted fur code swallowed the closing brace, so the shader failed | Closing braces go on their own line in shader text. Shader failure now switches to the drawing |
 | Islands and cups looked hollow | `turned()` points were listed top to bottom | List points bottom to top |
 | Head floated | Cream chin touching cream belly, narrow shoulders | Section 7 |
 | Hat hovered from the side | The head is narrower front to back than side to side | Check three angles |
 | Flat disc around the firefly | One see through ball | Several thin ones |
-| Moyin's fur looked like the grass | Long spiky strands on both | Short velvet for her, blades for the grass |
+| Moyo's fur looked like the grass | Long spiky strands on both | Short velvet for her, blades for the grass |
 | Empty sky at 2200px wide | Scenery built for a laptop | Look at 320, 375, 768, 1280 and 2200 |
 | Moon behind the headline | Placed without checking the text | Words win. Keep scenery clear of text |
 | Ten controls under the hero | Every feature had a button | Section 5 |
-| Drawn Moyin's stripe ran into the eye | Shapes not clipped to the head | Clip paint to its shape |
+| Drawn Moyo's stripe ran into the eye | Shapes not clipped to the head | Clip paint to its shape |
 | Crawling on computers with no graphics chip | 3D drawn by the processor | `canRun3D()` |
 | `pnpm` used another machine's store | Old `node_modules` | `CI=true pnpm install --frozen-lockfile` |
 
@@ -457,7 +457,7 @@ impossible.
 
 Layout:
 
-1. One question per screen. `MeadowMoyin` on top (Moyin in a window of the landing page's meadow,
+1. One question per screen. `MeadowMoyo` on top (Moyo in a window of the landing page's meadow,
    cheering after a choice), the question as the `h1`, the answers below. Nothing sits behind a field.
 2. Remove the two tab switcher. Put one text link at the bottom: "I have a profile here" or "New here".
    Today the same switch appears twice.
@@ -483,7 +483,7 @@ Goal: one obvious thing to do, which is start the next level.
 1. Make the path the hero. Replace the bordered list with a winding trail of stepping stones down a
    meadow coloured band: large round stones 88px wide, alternating left and right, joined by a dotted
    SVG path. `rounded-full` is banned, so draw the stones as SVG circles.
-2. The current level is a big stone with Moyin (the child's outfit on) sitting on it and one plum
+2. The current level is a big stone with Moyo (the child's outfit on) sitting on it and one plum
    button, "Start". Finished stones show a tick and can be tapped to play again. Later stones are
    paler, with a lock icon and the word "Later".
 3. Remove: the percentage and bar (the trail shows it), the "Quick Stats" card (a repeat), the "No rush,
@@ -528,7 +528,7 @@ Look:
 3. Answers are `btn-3d btn-3d-card`, at least 64px tall, one column on phones and two on wide screens.
 4. Feedback slides up from the bottom in one strip: icon, one sentence, one button. Honey shows in the
    same strip. Nothing covers the question.
-5. Moyin is 96px beside the question, changing pose with the turn.
+5. Moyo is 96px beside the question, changing pose with the turn.
 6. A worked example has the screen to itself, with one button, "Now I will try one". The question and
    its answers come after it, and answer keys do nothing until then.
 
@@ -537,10 +537,10 @@ Look:
 Goal: an ending, so a child can stop. This page gets a 3D moment.
 
 1. Reuse the jar: `useScene` with `createJarScene`, on a `--plum-900` card, level set to
-   `Math.min(1, state.honeyBalance / 50)`. A full jar already puts Moyin to sleep. When the jar is not full
+   `Math.min(1, state.honeyBalance / 50)`. A full jar already puts Moyo to sleep. When the jar is not full
    call `setMood("asleep")` as well: add `setMood` to what `jar.ts` returns, passing it to `rig.setMood`.
 2. The text: `h1` "Done for today. Rest anytime." keeps its words, then one sentence naming the level.
-3. One plum button, "Back to the path", linking to `/learn`. Under it one text link, "See Moyin's hive".
+3. One plum button, "Back to the path", linking to `/learn`. Under it one text link, "See Moyo's hive".
 4. Remove the badge, the two stat tiles, and the "Next level ready" box.
 5. **Two false statements to fix.** `+{state.honeyBalance}` is the whole balance labelled as if it was
    earned now. The store
@@ -553,12 +553,12 @@ Goal: an ending, so a child can stop. This page gets a 3D moment.
 
 Goal: dressing up, the most fun page after the landing page. This page gets a 3D moment.
 
-1. Moyin takes the top half in 3D on the meadow. Tapping an item you own puts it on and Moyin cheers.
+1. Moyo takes the top half in 3D on the meadow. Tapping an item you own puts it on and Moyo cheers.
 2. Four shop hats exist in 3D today. Map them: `hat-flower-wreath` to `flowers`, `hat-star-wizard` to
    `wizard`, `hat-cozy-beanie` to `beanie`, `hat-honey-crown` to `crown`. Everything else (the acorn cap,
-   explorer hat, glasses, scarves, companions) has no 3D version. **Do not show a 3D Moyin missing what
+   explorer hat, glasses, scarves, companions) has no 3D version. **Do not show a 3D Moyo missing what
    the child is wearing.** Use 3D only when everything she wears can be shown, else the existing
-   `MoyinMascot`. Write that as one function, `canShowIn3D(outfit)`, with a test.
+   `MoyoMascot`. Write that as one function, `canShowIn3D(outfit)`, with a test.
 3. The shop is a grid of square picture tiles, two across on phones and four on wide screens. The tile
    is the button. Picture at 64px, name, price with the honey icon. Tap to buy and wear.
    Remove the Unlock, Equip and Wearing buttons. A worn item has a thick plum outline, a tick and
@@ -606,7 +606,7 @@ still match the code (`tests/privacy.test.mjs`). Do not reword promises.
 
 ### 11.10 Error, loading and offline
 
-`app/error.tsx` and any empty states: `MoyinStill pose="smile"`, one sentence on what
+`app/error.tsx` and any empty states: `MoyoStill pose="smile"`, one sentence on what
 happened, one button. Never blame the child.
 
 ## 12. How to check your work
@@ -620,7 +620,7 @@ Never call a page done from reading code. Look at it.
    `pnpm test:a11y`, `pnpm test:keyboard`, `pnpm test:site`, `pnpm test:demo-path`.
 5. Take screenshots at 375 and 1280 and open them. Ask the three questions in section 1.
    For 3D, start Chromium with `--use-gl=angle --use-angle=metal --enable-gpu` on a Mac. Without those
-   flags the test browser has no graphics chip and correctly shows the drawn Moyin, so you would not be
+   flags the test browser has no graphics chip and correctly shows the drawn Moyo, so you would not be
    testing 3D at all.
 6. Go through section 10.
 

@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AppHeader, HoneyCount } from "@/components/app-header";
-import { ChildMoyin } from "@/components/child-moyin";
+import { ChildMoyo } from "@/components/child-moyo";
 import { EnergyCheckIn } from "@/components/energy-checkin";
 import { FocusAndFeelings } from "@/components/focus-and-feelings";
 import { InstallPrompt } from "@/components/install-prompt";
@@ -75,8 +75,8 @@ export default function LearnPathPage() {
             href="/hive"
             className="btn-3d btn-3d-card w-full flex-col gap-3 text-lg"
           >
-            <ChildMoyin pose="smile" size={160} />
-            <span>{state.activeProfileName}&apos;s Moyin</span>
+            <ChildMoyo pose="smile" size={160} />
+            <span>{state.activeProfileName}&apos;s Moyo</span>
           </Link>
         </aside>
       </div>

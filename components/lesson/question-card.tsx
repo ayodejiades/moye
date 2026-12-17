@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { MoyinStill } from "@/components/landing/moyin-still";
+import { MoyoStill } from "@/components/landing/moyo-still";
 import { SpeakerIcon } from "@/components/ui/svg-icons";
 import type { Speech } from "@/lib/speak";
 
-/** Moyin, the question, the read aloud button on it, and the reading ruler. */
+/** Moyo, the question, the read aloud button on it, and the reading ruler. */
 export function QuestionCard({
   prompt,
   pose,
@@ -56,7 +56,7 @@ export function QuestionCard({
       >
         {ruler && <div className="reading-ruler-guide" style={{ top: `${rulerTop}px`, height: "44px" }} aria-hidden="true" />}
         <span className="h-24 w-[72px] shrink-0">
-          <MoyinStill pose={pose} eager className="h-full w-full" />
+          <MoyoStill pose={pose} eager className="h-full w-full" />
         </span>
         <h1 ref={textRef} tabIndex={-1} className="outline-none relative z-[1] min-w-0 flex-1 basis-56 text-2xl sm:text-3xl font-bold leading-relaxed">
           {highlighted(prompt, speech)}

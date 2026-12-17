@@ -1,4 +1,4 @@
-/** Moyin the honey badger cub, in fur. Faces +z, feet at y = 0, about 3.7 units tall. */
+/** Moyo the honey badger cub, in fur. Faces +z, feet at y = 0, about 3.7 units tall. */
 import { CatmullRomCurve3, Group, MeshBasicMaterial, MeshPhysicalMaterial, Object3D, SphereGeometry, TorusGeometry, TubeGeometry, Vector3 } from "three";
 import { add, ball, C, fur, random, star, type Kit, type Shared, type V3 } from "./kit";
 
@@ -36,7 +36,7 @@ const BODY_PAINT = `
   if (p.z < -.1 && abs(p.x) < .24) c = u_honey;
   return c * mix(1., .7, smoothstep(-.1, .4, p.y)); // The shade a chin casts on a chest.`;
 
-export function buildMoyin(kit: Kit, shared: Shared, shells: number) {
+export function buildMoyo(kit: Kit, shared: Shared, shells: number) {
   const root = new Group();
   const body = new Group();
   const head = new Group();

@@ -10,12 +10,12 @@ const lexend = Lexend({
   weight: ["400", "500", "600", "700"],
 });
 
-const title = "Moye: Calm Adaptive Learning with Moyin";
+const title = "Moye: Calm Adaptive Learning with Moyo";
 const description =
-  "Short, gentle lessons that adjust to each child. No timers and no shame. Moyin the honey badger sits beside them the whole way.";
+  "Short, gentle lessons that adjust to each child. No timers and no shame. Moyo the honey badger sits beside them the whole way.";
 
 export const metadata: Metadata = {
-  // Shared links need a full address. The picture is app/opengraph-image.jpg, made by scripts/moyin-stills.mjs.
+  // Shared links need a full address. The picture is app/opengraph-image.jpg, made by scripts/moyo-stills.mjs.
   metadataBase: new URL("https://moye-bay.vercel.app"),
   title,
   description,
@@ -28,8 +28,8 @@ export const metadata: Metadata = {
     statusBarStyle: "default",
   },
   icons: {
-    icon: "/moyin-192.png",
-    apple: "/moyin-192.png",
+    icon: "/moyo-192.png",
+    apple: "/moyo-192.png",
   },
 };
 

@@ -50,12 +50,12 @@ export function breathPhaseAt(elapsedSeconds: number, steps: BreathStep[] = CALM
   return safe[safe.length - 1];
 }
 
-/** What Moyin says for each phase. Warm and short, never counting down at a child. */
+/** What Moyo says for each phase. Warm and short, never counting down at a child. */
 export function breathPhasePrompt(phase: BreathPhase): string {
   if (phase === "breathe in") return "Breathe in gently through your nose.";
   if (phase === "hold") return "Hold it softly. No need to strain.";
   if (phase === "breathe out") return "Now breathe out slowly. This is the settling part.";
-  return "Rest. Moyin is right here.";
+  return "Rest. Moyo is right here.";
 }
 
 /** How the animation should move for a phase. Drives the calm breathing ring. */
@@ -69,7 +69,7 @@ export function breathScale(phase: BreathPhase): number {
 export interface Feeling {
   id: string;
   label: string;
-  /** What Moyin suggests for this feeling. Never advice, always an invitation. */
+  /** What Moyo suggests for this feeling. Never advice, always an invitation. */
   suggestion: string;
 }
 

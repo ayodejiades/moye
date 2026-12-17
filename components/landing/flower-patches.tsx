@@ -25,7 +25,7 @@ export function FlowerPatches({ last }: { last: LastPatch }) {
                       <Image
                         // The key changes when the hint becomes the answer, so the last pair blooms.
                         key={`${n}-${faint}`}
-                        src={`/moyin/flower-${colour}.webp`}
+                        src={`/moyo/flower-${colour}.webp`}
                         alt=""
                         width={180}
                         height={240}

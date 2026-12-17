@@ -1,4 +1,4 @@
-/** Three floating islands. Moyin hops to the one that matches what the child knows. */
+/** Three floating islands. Moyo hops to the one that matches what the child knows. */
 import { CylinderGeometry, Group, MathUtils, Mesh, MeshStandardMaterial, PlaneGeometry, SphereGeometry } from "three";
 import { createBase, Spring, type SceneHandle } from "./base";
 import { add, ball, blob, C, random, star, turned } from "./kit";
@@ -50,7 +50,7 @@ export function createClimbScene(canvas: HTMLCanvasElement, onLost: () => void):
       const a = r() * Math.PI * 2;
       add(g, blob(0.2 + r() * 0.16, 0.15), kit.mat("#B98566", 1), [Math.cos(a) * 1.05, -0.6 - r() * 0.45, Math.sin(a) * 1.05]);
     }
-    // Tufts round the back and sides, clear of where Moyin lands.
+    // Tufts round the back and sides, clear of where Moyo lands.
     for (let n = 0; n < 16; n++) {
       const a = Math.PI * (1.02 + r() * 0.96) + (n % 4 === 0 ? (n % 8 ? 0.35 : -0.35) : 0);
       const d = 1.08 + r() * 0.24;
@@ -70,7 +70,7 @@ export function createClimbScene(canvas: HTMLCanvasElement, onLost: () => void):
     add(islands[1], new SphereGeometry(0.28, 28, 14, 0, Math.PI * 2, 0, Math.PI * 0.55), kit.mat(C.rose, 0.55), [x, 0.3 * s, z], [s, s * 0.85, s]);
   }
   const flag = new Group();
-  flag.position.set(-0.98, 0, -0.4); // Flies away from Moyin, so it is never hidden.
+  flag.position.set(-0.98, 0, -0.4); // Flies away from Moyo, so it is never hidden.
   flag.rotation.y = Math.PI;
   islands[2].add(flag);
   add(flag, new CylinderGeometry(0.04, 0.05, 2.1, 14), kit.mat(C.cream, 0.5), [0, 1.05, 0]);

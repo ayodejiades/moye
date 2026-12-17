@@ -1,14 +1,14 @@
-/** Moyin's acting: looking, blinking, jumping, sleeping. Used by every scene Moyin is in. */
+/** Moyo's acting: looking, blinking, jumping, sleeping. Used by every scene Moyo is in. */
 import { MathUtils, type Object3D } from "three";
 import { Spring, type Base } from "./base";
 import { dispose } from "./kit";
-import { buildHat, buildMoyin, HEAD_Y, type Hat, type Zone } from "./moyin";
+import { buildHat, buildMoyo, HEAD_Y, type Hat, type Zone } from "./moyo";
 
 const TURN = Math.PI * 2;
 export type Mood = "awake" | "asleep";
 
 export function createRig(base: Base, shells = base.small ? 8 : 12) {
-  const m = buildMoyin(base.kit, base.shared, shells);
+  const m = buildMoyo(base.kit, base.shared, shells);
   base.scene.add(m.root);
 
   const yaw = new Spring(0, 0, 55, 11);

@@ -63,7 +63,7 @@ test("[B2] feelings are plain, distinct, and colour is never the only signal", (
   assert.equal(ids.size, FEELINGS.length, "no duplicate feelings");
   for (const feeling of FEELINGS) {
     assert.ok(feeling.label.length > 0, `${feeling.id} has a name`);
-    assert.ok(feeling.suggestion.length > 0, `${feeling.id} has something Moyin says`);
+    assert.ok(feeling.suggestion.length > 0, `${feeling.id} has something Moyo says`);
     assert.doesNotMatch(feeling.suggestion, /score|grade|percent|wrong|bad/i);
   }
   assert.equal(feelingById("nope"), null);

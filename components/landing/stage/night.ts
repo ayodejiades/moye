@@ -1,6 +1,6 @@
 /**
  * The end of the page: the hero's meadow after dark. The visitor's pointer is a firefly,
- * a real light that warms whatever it passes: grass, flowers, Moyin's fur.
+ * a real light that warms whatever it passes: grass, flowers, Moyo's fur.
  */
 import { Fog, Group, MathUtils, Mesh, MeshBasicMaterial, PointLight, SphereGeometry } from "three";
 import { createBase, Spring, type SceneHandle } from "./base";
@@ -95,7 +95,7 @@ export function createNightScene(canvas: HTMLCanvasElement, onLost: () => void):
     const t = base.clock;
     rig.pose();
     const hover = base.calm ? 0 : Math.sin(t * 2.1) * 0.06;
-    // It flies around Moyin's face, never across it.
+    // It flies around Moyo's face, never across it.
     let x = gx.x;
     let y = gy.x;
     const dx = x * 0.9;
@@ -122,7 +122,7 @@ export function createNightScene(canvas: HTMLCanvasElement, onLost: () => void):
     resize(w, h) {
       base.size(w, h);
       const scale = w < 640 ? 62 : 82;
-      const below = w < 640 ? 190 : 150; // Room for the links, in pixels, under Moyin's feet.
+      const below = w < 640 ? 190 : 150; // Room for the links, in pixels, under Moyo's feet.
       view = { w, h, height: h / scale, y: (h / 2 - below) / scale };
       base.frame(w, h, view.height, 0, view.y, 1.5);
       base.wake();

@@ -6,7 +6,7 @@ import { getPlacementQuestions, scorePlacement, placementHeadline, type Placemen
 import { nextPlacementRun, placementIndex } from "@/lib/placement-run";
 import { useMoyeStore } from "@/lib/moye-store";
 import { useAccessibility } from "@/lib/accessibility-context";
-import { MeadowMoyin } from "@/components/meadow-moyin";
+import { MeadowMoyo } from "@/components/meadow-moyo";
 import { CheckIcon, RetryIcon, SpeakerIcon } from "@/components/ui/svg-icons";
 import { saveForOffline, speak, stop } from "@/lib/speak";
 
@@ -62,7 +62,7 @@ export function PlacementQuiz({
   return (
     <section aria-labelledby="placement-heading" data-demo="placement-quiz" className="flex w-full flex-col items-center gap-6">
       {/* She cheers the theme the child just picked, then every right answer. */}
-      <MeadowMoyin pose={solved || (index === 0 && run.at === "asking") ? "cheer" : "smile"} />
+      <MeadowMoyo pose={solved || (index === 0 && run.at === "asking") ? "cheer" : "smile"} />
       <div className="text-center">
         <h1 id="placement-heading" tabIndex={-1} className="text-2xl font-bold outline-none">
           {rendered.prompt}
@@ -124,7 +124,7 @@ export function PlacementQuiz({
 export function PlacementSummary({ result, onContinue }: { result: PlacementResult; onContinue: () => void }) {
   return (
     <section aria-labelledby="placement-result-heading" data-demo="placement-result" className="flex w-full flex-col items-center gap-6 text-center">
-      <MeadowMoyin pose="cheer" />
+      <MeadowMoyo pose="cheer" />
       <h1 id="placement-result-heading" tabIndex={-1} className="text-2xl font-bold outline-none">
         {placementHeadline(result.startingLevelTitle)}
       </h1>

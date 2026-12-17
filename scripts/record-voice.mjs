@@ -12,7 +12,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import { LEVEL_BANKS } from "../lib/lesson-bank.ts";
-import { landingLines } from "../lib/moyin-lines.ts";
+import { landingLines } from "../lib/moyo-lines.ts";
 import { SUPPORTED_VOICE_LANGUAGES } from "../lib/multilingual-voice.ts";
 import { READING_BANKS } from "../lib/reading-bank.ts";
 import { buildSteps, exampleLines, SUPPORTED_TIERS } from "../lib/scaffolding.ts";

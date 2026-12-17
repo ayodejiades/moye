@@ -1,6 +1,6 @@
 {
   "project": "moye",
-  "idea": "Moye: a Duolingo-style adaptive learning app for neurodivergent (ADHD, dyslexia) and neurotypical kids. Mascot Moyin the honey badger. Free stack: Supabase, PWA, browser speech.",
+  "idea": "Moye: a Duolingo-style adaptive learning app for neurodivergent (ADHD, dyslexia) and neurotypical kids. Mascot Moyo the honey badger. Free stack: Supabase, PWA, browser speech.",
   "track": "web2",
   "team": 1,
   "event": {
@@ -85,7 +85,7 @@
         "demo_visible": true
       },
       {
-        "feature": "Focus Mode: one question at a time, progress bar not timer, Moyin body-double animation",
+        "feature": "Focus Mode: one question at a time, progress bar not timer, Moyo body-double animation",
         "why": "core ADHD design",
         "build_hours": 3,
         "demo_visible": true
@@ -97,7 +97,7 @@
         "demo_visible": true
       },
       {
-        "feature": "Honey economy: variable rewards, cosmetics for Moyin's hive, daily cap, done-for-today screen",
+        "feature": "Honey economy: variable rewards, cosmetics for Moyo's hive, daily cap, done-for-today screen",
         "why": "addictive without predatory",
         "build_hours": 3,
         "demo_visible": true

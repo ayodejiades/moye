@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useAccessibility } from "@/lib/accessibility-context";
-import { TOY_SENTENCE } from "@/lib/moyin-lines";
+import { TOY_SENTENCE } from "@/lib/moyo-lines";
 import { speak, stop } from "@/lib/speak";
 import { ToyCard } from "./toy-card";
 

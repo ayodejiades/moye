@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChildMoyin } from "@/components/child-moyin";
+import { ChildMoyo } from "@/components/child-moyo";
 import { CheckIcon, LockIcon } from "@/components/ui/svg-icons";
 import type { Level } from "@/lib/levels";
 import type { LevelStatus } from "@/lib/level-status";
@@ -53,7 +53,7 @@ function Stone({ level, status, focus, left, last }: {
       </span>
       {focus && (
         <span className="absolute inset-x-0 -top-3 flex justify-center">
-          <ChildMoyin pose="smile" size={104} />
+          <ChildMoyo pose="smile" size={104} />
         </span>
       )}
     </span>

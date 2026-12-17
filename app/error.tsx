@@ -2,7 +2,7 @@
 "use client";
 
 import Link from "next/link";
-import { MoyinStill } from "@/components/landing/moyin-still";
+import { MoyoStill } from "@/components/landing/moyo-still";
 
 export default function Error({
   error,
@@ -13,7 +13,7 @@ export default function Error({
 }) {
   return (
     <main className="min-h-screen flex flex-col items-center justify-center gap-6 bg-[var(--paper)] text-[var(--plum-900)] px-6 py-12 text-center">
-      <MoyinStill pose="smile" eager className="h-40 w-32" />
+      <MoyoStill pose="smile" eager className="h-40 w-32" />
 
       <div className="max-w-md flex flex-col gap-3">
         <h1 className="text-2xl font-bold">This page did not load</h1>

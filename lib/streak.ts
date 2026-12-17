@@ -9,7 +9,7 @@
  *     - If rest tokens > 0: auto-uses 1 token, Spark remains intact.
  *     - If streak freezes > 0: auto-uses 1 freeze, Spark remains intact.
  *     - If none left: Spark resets to 1 upon learning without any guilt copy!
- *       Moyin says: "Welcome back! Your spark is warm."
+ *       Moyo says: "Welcome back! Your spark is warm."
  */
 
 export interface SparkStreakState {
@@ -59,7 +59,7 @@ export function calculateStreakUpdate(
     // every future calculation, and resetting on it would punish the learner.
     return {
       ...state,
-      message: "Moyin could not read that date, so your spark is untouched.",
+      message: "Moyo could not read that date, so your spark is untouched.",
     };
   }
   const diffDays = Math.round((thisDate.getTime() - lastDate.getTime()) / (1000 * 60 * 60 * 24));

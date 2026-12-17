@@ -1,10 +1,10 @@
 import { useId } from "react";
 import React from "react";
 
-export type MoyinPose = "idle" | "cheer" | "think" | "sleepy" | "body-double" | "smile";
+export type MoyoPose = "idle" | "cheer" | "think" | "sleepy" | "body-double" | "smile";
 
-export interface MoyinMascotProps {
-  pose?: MoyinPose;
+export interface MoyoMascotProps {
+  pose?: MoyoPose;
   className?: string;
   size?: number;
   cosmetic?: string | null;
@@ -14,7 +14,7 @@ export interface MoyinMascotProps {
   pet?: string | null;
 }
 
-export function MoyinMascot({
+export function MoyoMascot({
   pose = "idle",
   className = "",
   size = 120,
@@ -23,7 +23,7 @@ export function MoyinMascot({
   glasses = null,
   scarf = null,
   pet = null,
-}: MoyinMascotProps) {
+}: MoyoMascotProps) {
   const activeHat = hat ?? (cosmetic?.startsWith("hat-") ? cosmetic : null);
   const activeGlasses = glasses ?? (cosmetic?.startsWith("glasses-") ? cosmetic : null);
   const activeScarf = scarf ?? (cosmetic?.startsWith("scarf-") ? cosmetic : null);
@@ -33,7 +33,7 @@ export function MoyinMascot({
       className={`relative inline-flex items-center justify-center ${className}`}
       style={{ width: size, height: size }}
       role="img"
-      aria-label={`Moyin the honey badger mascot (${pose} pose)`}
+      aria-label={`Moyo the honey badger mascot (${pose} pose)`}
     >
       <svg
         viewBox="0 0 100 100"
@@ -175,7 +175,7 @@ export function MoyinMascot({
         {/* Cosmetics Overlays (SVG) */}
         {/* Glasses & Eyewear */}
         {activeGlasses === "glasses-reading" && (
-          <g id="moyin-glasses-reading">
+          <g id="moyo-glasses-reading">
             {/* Frame drop shadow */}
             <ellipse cx="42.5" cy="45" rx="7" ry="6.5" fill="#150C28" opacity="0.18" />
             <ellipse cx="57.5" cy="45" rx="7" ry="6.5" fill="#150C28" opacity="0.18" />
@@ -193,7 +193,7 @@ export function MoyinMascot({
         )}
 
         {activeGlasses === "glasses-star" && (
-          <g id="moyin-glasses-star">
+          <g id="moyo-glasses-star">
             {/* Center Bridge */}
             <line x1="47.5" y1="43.5" x2="52.5" y2="43.5" stroke="#5B3A9E" strokeWidth="2.2" strokeLinecap="round" />
             {/* Temples */}
@@ -223,7 +223,7 @@ export function MoyinMascot({
         )}
 
         {activeGlasses === "glasses-sunglasses" && (
-          <g id="moyin-glasses-sunglasses">
+          <g id="moyo-glasses-sunglasses">
             {/* Drop shadow */}
             <path d="M 32 42 Q 50 44 68 42 L 67 52 Q 50 54 33 52 Z" fill="#150C28" opacity="0.25" />
             {/* Dark Top Brow Bar */}
@@ -251,7 +251,7 @@ export function MoyinMascot({
         )}
 
         {activeGlasses === "glasses-aviator" && (
-          <g id="moyin-glasses-aviator">
+          <g id="moyo-glasses-aviator">
             {/* Double Brow Bar */}
             <line x1="33" y1="38" x2="67" y2="38" stroke="#F5A524" strokeWidth="1.6" strokeLinecap="round" />
             <path d="M 47.5 41 Q 50 39.5 52.5 41" stroke="#F5A524" strokeWidth="1.6" strokeLinecap="round" fill="none" />
@@ -281,7 +281,7 @@ export function MoyinMascot({
 
         {/* Hats */}
         {activeHat === "hat-acorn" && (
-          <g id="moyin-hat-acorn">
+          <g id="moyo-hat-acorn">
             {/* Grounding drop shadow cast on forehead */}
             <path
               d="M 26 26 Q 50 31.5 74 26 Q 50 35 26 26 Z"
@@ -405,7 +405,7 @@ export function MoyinMascot({
         )}
 
         {activeHat === "hat-honey-crown" && (
-          <g id="moyin-hat-honey-crown">
+          <g id="moyo-hat-honey-crown">
             {/* Grounding drop shadow */}
             <path d="M 31 24 Q 50 28 69 24 Q 50 32 31 24 Z" fill="#150C28" opacity="0.3" />
             <path
@@ -436,7 +436,7 @@ export function MoyinMascot({
         )}
 
         {activeHat === "hat-safari" && (
-          <g id="moyin-hat-safari">
+          <g id="moyo-hat-safari">
             {/* Grounding drop shadow */}
             <path d="M 22 28 Q 50 34 78 28 Q 50 36 22 28 Z" fill="#150C28" opacity="0.3" />
             {/* Rounded Crown Dome */}
@@ -453,7 +453,7 @@ export function MoyinMascot({
         )}
 
         {activeHat === "hat-flower-wreath" && (
-          <g id="moyin-hat-flower-wreath">
+          <g id="moyo-hat-flower-wreath">
             {/* Woven Vine Arch */}
             <path d="M 26 26 Q 50 16 74 26" stroke="#2E7D32" strokeWidth="2" strokeLinecap="round" fill="none" />
             <path d="M 27 26.5 Q 50 18 73 26.5" stroke="#4CAF50" strokeWidth="1.2" strokeLinecap="round" fill="none" />
@@ -477,7 +477,7 @@ export function MoyinMascot({
         )}
 
         {activeHat === "hat-cozy-beanie" && (
-          <g id="moyin-hat-cozy-beanie">
+          <g id="moyo-hat-cozy-beanie">
             {/* Shadow */}
             <path d="M 28 26 Q 50 31 72 26 Q 50 34 28 26 Z" fill="#150C28" opacity="0.3" />
             {/* Fluffy Pom Pom */}
@@ -495,7 +495,7 @@ export function MoyinMascot({
         )}
 
         {activeHat === "hat-star-wizard" && (
-          <g id="moyin-hat-star-wizard">
+          <g id="moyo-hat-star-wizard">
             {/* Shadow */}
             <path d="M 24 26 Q 50 32 76 26 Q 50 35 24 26 Z" fill="#150C28" opacity="0.3" />
             {/* Wide brim */}
@@ -513,7 +513,7 @@ export function MoyinMascot({
         )}
 
         {activeScarf === "scarf-teal" && (
-          <g id="moyin-scarf-teal">
+          <g id="moyo-scarf-teal">
             {/* Soft drop shadow under scarf onto chest */}
             <path
               d="M 28 66 Q 50 74 72 66 Q 50 78 28 66 Z"
@@ -599,7 +599,7 @@ export function MoyinMascot({
         )}
 
         {activeScarf === "scarf-honey-stripe" && (
-          <g id="moyin-scarf-honey-stripe">
+          <g id="moyo-scarf-honey-stripe">
             {/* Soft drop shadow */}
             <path d="M 28 66 Q 50 74 72 66 Q 50 78 28 66 Z" fill="#150C28" opacity="0.25" />
             {/* Hanging tail */}
@@ -619,7 +619,7 @@ export function MoyinMascot({
         )}
 
         {activeScarf === "scarf-star-cape" && (
-          <g id="moyin-scarf-star-cape">
+          <g id="moyo-scarf-star-cape">
             {/* Cape Shoulders & Back Flow */}
             <path d="M 24 58 C 20 66 18 78 18 84 C 28 87 40 86 50 85 C 60 86 72 87 82 84 C 82 78 80 66 76 58 C 66 63 34 63 24 58 Z" fill="#3E2769" stroke="#2A1B4D" strokeWidth="0.9" />
             {/* Golden Trim Border */}
@@ -634,7 +634,7 @@ export function MoyinMascot({
         )}
 
         {activeScarf === "scarf-leaf-cowl" && (
-          <g id="moyin-scarf-leaf-cowl">
+          <g id="moyo-scarf-leaf-cowl">
             {/* Drop shadow */}
             <path d="M 28 66 Q 50 74 72 66 Q 50 78 28 66 Z" fill="#150C28" opacity="0.25" />
             {/* Green Cowl */}
@@ -649,7 +649,7 @@ export function MoyinMascot({
         )}
 
         {activePet === "pet-bee" && (
-          <g id="moyin-pet-bee">
+          <g id="moyo-pet-bee">
             <path
               d="M 80 28 Q 85 22 83 17"
               stroke="#F5A524"
@@ -669,7 +669,7 @@ export function MoyinMascot({
 
         {activePet === "pet-ladybug" && (
           <g id="pet-ladybug">
-            {/* Perched near Moyin's left ear */}
+            {/* Perched near Moyo's left ear */}
             <circle cx="20" cy="24" r="2" fill="#2A1B4D" />
             <path d="M 19 22 Q 18 20 17 20 M 21 22 Q 22 20 23 20" stroke="#2A1B4D" strokeWidth="0.6" strokeLinecap="round" />
             {/* Red Body */}
@@ -718,9 +718,9 @@ export function MoyinMascot({
   );
 }
 
-export interface MoyinPeekingProps {
+export interface MoyoPeekingProps {
   className?: string;
-  /** Set when Moyin looks over a wall or hill: hides the chin behind it. */
+  /** Set when Moyo looks over a wall or hill: hides the chin behind it. */
   overEdge?: boolean;
   width?: number | string;
   height?: number | string;
@@ -729,32 +729,32 @@ export interface MoyinPeekingProps {
 }
 
 /**
- * MoyinPeeking: Macro close-up of Moyin the honey badger cub peeking over an edge or card.
+ * MoyoPeeking: Macro close-up of Moyo the honey badger cub peeking over an edge or card.
  * Features enlarged facial expression (sparkling eyes, badger ears, honey stripe, rosy cheeks)
  * and two adorable paws resting on the edge, cropping the lower body for a lively, focused composition.
  */
-export function MoyinPeeking({
+export function MoyoPeeking({
   className = "",
   width,
   height,
   pose = "smile",
   showPaws = true,
   overEdge = false,
-}: MoyinPeekingProps) {
+}: MoyoPeekingProps) {
   const clip = useId();
   return (
     <div
       className={`relative inline-flex items-center justify-center aspect-[72/52] ${className}`}
       style={width || height ? { width, height } : undefined}
       role="img"
-      aria-label={`Moyin the honey badger cub peeking warmly (${pose} pose)`}
+      aria-label={`Moyo the honey badger cub peeking warmly (${pose} pose)`}
     >
       <svg
         viewBox="14 16 72 52"
         className="w-full h-full overflow-visible"
         aria-hidden="true"
       >
-        {/* Breathing group: the head scales slowly so Moyin breathes while idle. */}
+        {/* Breathing group: the head scales slowly so Moyo breathes while idle. */}
         <defs>
           {/* The stripes stop where the head stops. */}
           <clipPath id={`${clip}-head`}>
@@ -766,7 +766,7 @@ export function MoyinPeeking({
           </clipPath>
         </defs>
         <g clipPath={overEdge ? `url(#${clip}-edge)` : undefined}>
-        <g className="moyin-head">
+        <g className="moyo-head">
         {/* Badger Ears */}
         <ellipse cx="26" cy="30" rx="10" ry="12" fill="#2A1B4D" />
         <ellipse cx="26" cy="30" rx="6" ry="8" fill="#E88AA6" />
@@ -798,7 +798,7 @@ export function MoyinPeeking({
         <circle cx="63" cy="51" r="5" fill="#E88AA6" opacity="0.8" />
 
         {/* Blink group: eyes squash briefly once every six seconds. */}
-        <g className="moyin-eyes">
+        <g className="moyo-eyes">
         {/* Expressive Eyes According to Pose */}
         {pose === "cheer" ? (
           <>
@@ -850,7 +850,7 @@ export function MoyinPeeking({
 
         {/* Paws Resting on the Edge. Outside the breathing group so they stay planted. */}
         {showPaws && (
-          <g id="moyin-peeking-paws" className={`moyin-paws ${pose === "cheer" ? "moyin-paws-up" : ""}`}>
+          <g id="moyo-peeking-paws" className={`moyo-paws ${pose === "cheer" ? "moyo-paws-up" : ""}`}>
             {/* Left Paw */}
             <ellipse cx="32" cy="62" rx="7.5" ry="5.5" fill="#2A1B4D" />
             <circle cx="27" cy="60" r="2.2" fill="#3D2968" />

@@ -3,7 +3,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { ChildMoyin } from "@/components/child-moyin";
+import { ChildMoyo } from "@/components/child-moyo";
 import { ComfortButton } from "@/components/comfort-button";
 import { DoneJar } from "@/components/done-jar";
 import { DEFAULT_HONEY_CONFIG, earnedToday, localDay } from "@/lib/honey";
@@ -14,7 +14,7 @@ function DoneContent() {
   const { state, mounted } = useMoyeStore();
   const levelId = useSearchParams().get("level") || "s1";
   const level = SKILL_NODES.find((n) => n.id === levelId) ?? SKILL_NODES[0];
-  // The jar scene shows Moyin bare, so a dressed child keeps their own Moyin instead.
+  // The jar scene shows Moyo bare, so a dressed child keeps their own Moyo instead.
   const dressed = Boolean(state.equippedHat || state.equippedGlasses || state.equippedScarf || state.equippedPet);
 
   return (
@@ -27,7 +27,7 @@ function DoneContent() {
         <div className="flex min-h-96 w-full max-w-sm items-end justify-center overflow-hidden rounded-3xl bg-[var(--plum-900)]">
           {!mounted ? null : dressed ? (
             <span className="pb-6">
-              <ChildMoyin pose="sleepy" size={256} />
+              <ChildMoyo pose="sleepy" size={256} />
             </span>
           ) : (
             <DoneJar level={Math.min(1, earnedToday(state.honeyToday, localDay()) / DEFAULT_HONEY_CONFIG.dailyCap)} />
@@ -46,7 +46,7 @@ function DoneContent() {
           Back to the path
         </Link>
         <Link href="/hive" className="inline-flex min-h-11 items-center text-base font-semibold text-[var(--plum-700)] hover:underline">
-          See Moyin&apos;s hive
+          See Moyo&apos;s hive
         </Link>
       </main>
     </div>

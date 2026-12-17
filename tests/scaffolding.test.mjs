@@ -11,8 +11,8 @@ import {
 
 const base = {
   tier: 1,
-  prompt: "Moyin found 4 fossil stones and 2 more. How many altogether?",
-  readAloud: "Moyin found 4 fossil stones and 2 more. How many altogether?",
+  prompt: "Moyo found 4 fossil stones and 2 more. How many altogether?",
+  readAloud: "Moyo found 4 fossil stones and 2 more. How many altogether?",
   answer: "6 fossil stones",
   hint: "Start with 4, then count up two more: 5, 6",
   alreadySeenSkill: false,

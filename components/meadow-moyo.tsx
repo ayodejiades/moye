@@ -1,15 +1,15 @@
 import Image from "next/image";
-import { MoyinStill } from "@/components/landing/moyin-still";
+import { MoyoStill } from "@/components/landing/moyo-still";
 
 /**
- * Moyin standing in the landing page's meadow, in a window of its sky. A picture only,
+ * Moyo standing in the landing page's meadow, in a window of its sky. A picture only,
  * above the question, so it is never behind a word or a field.
  */
-export function MeadowMoyin({ pose }: { pose: "smile" | "cheer" }) {
+export function MeadowMoyo({ pose }: { pose: "smile" | "cheer" }) {
   return (
     <div aria-hidden="true" data-pose={pose} className="relative aspect-[1400/600] w-full overflow-hidden rounded-3xl bg-[#DDF1F3]">
       <Image
-        src="/moyin/meadow.webp"
+        src="/moyo/meadow.webp"
         alt=""
         width={1400}
         height={640}
@@ -18,7 +18,7 @@ export function MeadowMoyin({ pose }: { pose: "smile" | "cheer" }) {
         draggable={false}
         className="absolute inset-0 h-full w-full select-none object-cover object-bottom"
       />
-      <MoyinStill pose={pose} eager className="absolute bottom-[6%] left-1/2 h-[82%] w-auto -translate-x-1/2" />
+      <MoyoStill pose={pose} eager className="absolute bottom-[6%] left-1/2 h-[82%] w-auto -translate-x-1/2" />
     </div>
   );
 }
