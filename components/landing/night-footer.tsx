@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState, type PointerEvent } from "react";
 import { useAccessibility } from "@/lib/accessibility-context";
 import { playNote } from "@/lib/audio";
+import { Dusk } from "./dusk";
 import { MoyoStill } from "./moyo-still";
 import type { Mood } from "@/components/landing/stage/rig";
 import { useScene } from "./use-scene";
@@ -46,13 +47,7 @@ export function NightFooter() {
 
   return (
     <footer onPointerMove={light} onPointerDown={light} className="relative text-white">
-      {/* Dusk, in flat layers of hill. */}
-      <svg viewBox="0 0 1440 200" preserveAspectRatio="none" className="block h-24 w-full bg-[var(--forest)] sm:h-40" aria-hidden="true">
-        <path d="M0 70 C240 10 420 20 700 60 S1200 90 1440 30 V200 H0Z" fill="#DCCFF3" />
-        <path d="M0 110 C300 130 480 50 780 90 S1260 140 1440 80 V200 H0Z" fill="#9A7FD1" />
-        <path d="M0 150 C220 110 520 150 820 130 S1280 120 1440 140 V200 H0Z" fill="#4A3391" />
-        <path d="M0 180 C360 150 620 190 900 170 S1300 165 1440 182 V201 H0Z" fill="#1E1440" />
-      </svg>
+      <Dusk />
 
       <div className="relative bg-[#1E1440]">
         <div ref={boxRef} aria-hidden="true" className="absolute inset-0 overflow-hidden">

@@ -98,10 +98,10 @@ export function Glade({ kind }: { kind: keyof typeof GLADES }) {
   }, []);
 
   return (
-    <div ref={ref} data-inview={inView} aria-hidden="true" className="forest-glade pointer-events-none relative h-44 w-full overflow-hidden sm:h-56">
+    <div ref={ref} data-inview={inView} aria-hidden="true" className="forest-glade pointer-events-none relative z-[1] h-44 w-full overflow-hidden sm:h-56">
       <svg viewBox="0 0 1440 100" preserveAspectRatio="none" className="absolute inset-x-0 bottom-0 h-20 w-full">
         <path d="M0 42 C220 4 430 20 700 40 S1200 52 1440 18 V74 C1180 100 920 70 660 82 S200 100 0 78Z" fill="#C4E7C3" />
-        <path d="M0 66 C260 44 520 76 800 62 S1220 48 1440 60 V82 C1160 96 900 84 640 92 S220 82 0 90Z" fill="#B4DFB6" />
+        <path d="M0 66 C260 44 520 76 800 62 S1220 48 1440 60 V82 C1160 96 900 84 640 92 S220 100 0 96Z" fill="#B4DFB6" />
       </svg>
       {FAR[kind].map((left, i) => (
         <Image

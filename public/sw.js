@@ -25,7 +25,6 @@ const PRECACHE = [
   "/proof",
   "/manifest.webmanifest",
   "/voice/manifest.json",
-  "/moyo/face.webp",
   "/moyo/meadow.webp",
   "/moyo/flower-rose.webp",
   "/moyo/flower-lilac.webp",

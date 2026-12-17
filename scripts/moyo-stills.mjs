@@ -1,4 +1,4 @@
-// Photographs the 3D Moyo into public/moyo/, plus the logo face, the app icons and the share image, so every picture of her matches the one that moves.
+// Photographs the 3D Moyo into public/moyo/, plus the app icons and the share image, so every picture of her matches the one that moves.
 // Run it again after changing components/landing/stage/moyo.ts or kit.ts:
 //   node scripts/moyo-stills.mjs
 // Needs the dev dependencies, Playwright's Chromium and cwebp (brew install webp).
@@ -142,8 +142,6 @@ for (const [name, fn, arg] of [["meadow", "meadow"], ["flower-rose", "flower", "
   execFileSync("cwebp", ["-quiet", "-q", "82", join(tmp, `${name}.png`), "-o", join(root, "public/moyo", `${name}.webp`)]);
 }
 const face = async (...args) => Buffer.from((await page.evaluate((a) => window.face(...a), args)).split(",")[1], "base64");
-writeFileSync(join(tmp, "face.png"), await face(192, 3.4, null));
-execFileSync("cwebp", ["-quiet", "-q", "88", join(tmp, "face.png"), "-o", join(root, "public/moyo/face.webp")]);
 // Phones cut the maskable icon to their own shape, so her head stays inside the middle of it.
 for (const [file, size, view] of [["moyo-192.png", 192, 3.9], ["moyo-512.png", 512, 3.9], ["moyo-maskable-512.png", 512, 5]])
   writeFileSync(join(root, "public", file), await face(size, view, "#EFE9F9"));

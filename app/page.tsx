@@ -1,6 +1,5 @@
 import type { CSSProperties } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { HeroMascotInteractive } from "@/components/hero-mascot-interactive";
 import { ComfortButton } from "@/components/comfort-button";
 import { Reveal } from "@/components/reveal";
@@ -86,7 +85,6 @@ export default function LandingPage() {
       <header className="sticky top-0 z-40 bg-[var(--paper)] border-b border-[var(--border)]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
           <Link href="/" className="flex items-center gap-2 min-h-11 shrink-0">
-            <Image src="/moyo/face.webp" alt="" width={44} height={44} unoptimized loading="eager" />
             <span className="text-2xl font-bold tracking-tight text-[var(--plum-900)] lowercase select-none">
               moye
             </span>

@@ -279,7 +279,7 @@ Use the right Moyo.
 |---|---|
 | 3D, through a scene in `components/landing/stage/` | One big moment on a page |
 | `MoyoStill` in `components/landing/moyo-still.tsx` | Everywhere else. Photographs of the 3D Moyo: `smile`, `cheer`, `sleepy`, each with no hat or one of four. Also the fallback when 3D cannot run |
-| `/moyo/face.webp` | The logo, at 44px |
+| None | The header. The logo is the word "moye" alone |
 | `MoyoMascot` | Only where the child's own outfit must show and has no photograph |
 | `MoyoPeeking` | Old flat drawing. Replace it with `MoyoStill` whenever you meet it |
 
@@ -383,6 +383,13 @@ A Blender render is a picture. It cannot follow the pointer, spin, wear a hat or
 model could, but it adds a file to download and keep in step with the hats, and Blender is not installed
 here. The problems we had were shape, light and texture, and all three were fixed in code. Revisit this
 only if Moyo needs to walk or use her hands.
+
+### Joining two worlds
+
+Never put two unrelated colours edge to edge, and never hide the join with a gradient or a set of
+parallel waves. Let one world turn into the other: `components/landing/dusk.tsx` takes the last meadow's
+own green through teal to the night sky's own colour, hill by hill, with bigger and darker trees as the
+hills come closer. The first and last colours must match their neighbours exactly.
 
 ## 9. Mistakes already made, so you do not repeat them
 
