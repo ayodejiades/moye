@@ -31,7 +31,7 @@ VOICES = {
 VOICE = "warm"
 REFERENCE = "Hello, little friend. Today we will count some honey pots together, nice and slowly."
 SAMPLE = "Let us look at one together. Rex found 4 fossil stones, and 2 more. How many altogether?"
-EAR = "mlx-community/whisper-small.en-mlx"
+EAR = "mlx-community/whisper-small-mlx"
 OUT = Path("public/voice")
 SAMPLES = Path("/Users/nifemi/Hackathons/moye/docs/voice-samples")
 
