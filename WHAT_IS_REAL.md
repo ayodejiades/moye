@@ -4,7 +4,7 @@
 
 | Component | Status | Verification Level | Evidence and Implementation |
 |---|---|---|---|
-| **Focus Mode and Lesson Player** | Built | **LIVE_IN_BROWSER** | One question at a time, visual progress bar with no timers, Web Speech read aloud, pause state. Lives in `app/lesson/page.tsx` and `lib/lesson-bank.ts`. |
+| **Focus Mode and Lesson Player** | Built | **LIVE_IN_BROWSER** | One question at a time, visual progress bar with no timers, read aloud from a recording with the device voice as the fallback, pause state. Lives in `app/lesson/page.tsx` and `lib/lesson-bank.ts`. |
 | **Profile Management and Sign In / Sign Up** | Built | **LIVE_IN_BROWSER** | Dual mode account setup, saved profile switcher (Anjola, Ayodeji), credentials login with role toggle, local store sync. Lives in `app/start/page.tsx` and `lib/moye-store.ts`. |
 | **Adaptive Difficulty and BKT Engine** | Built | **PROVEN_LOCAL_EXECUTION** | Bayesian Knowledge Tracing updates $p_{known}$ per attempt, moving struggling learners to tier 1 and strong learners to tier 3. Verified by unit tests in `lib/mastery.ts`. |
 | **Honey Economy, Shop, and Daily Cap** | Built | **PROVEN_LOCAL_EXECUTION** | Seeded deterministic drop rewards, cosmetic item unlocks, 50 drop daily limit with Done for Today screen. Lives in `lib/honey.ts`, `app/hive/page.tsx`, and `app/done/page.tsx`. |
@@ -26,7 +26,7 @@
 | **Self Hosted Fonts** | Built | **LIVE_IN_BROWSER** | Lexend and OpenDyslexic are served from this app, so there are zero requests to any third party and dyslexia spacing works offline. The OpenDyslexic files live in `public/fonts/`. |
 | **Offline DEMO_MODE and Local Fixtures** | Built | **LIVE_FALLBACK** | Operates with Wi Fi disconnected using local in memory fixtures and deterministic logic. Verified by `DEMO_MODE=1` health tests. |
 | **How Moye Decides Page** | Built | **PROVEN_LOCAL_EXECUTION** | `/proof` runs the same `lib/mastery.ts`, `lib/honey.ts` and `lib/streak.ts` functions the app uses, on committed cases from `lib/decision-samples.ts`, and shows the input, the working and the result in plain language. |
-| **Multilingual Voice Audio** | Built | **LIVE_IN_BROWSER** | Five supported language voices (English, Nigerian Pidgin, Yoruba, Hausa, Igbo) with Web Speech BCP47 matching, pitch tuning, localized lesson questions, and encouraging companion speech. Lives in `lib/multilingual-voice.ts` and `app/lesson/page.tsx`. |
+| **Multilingual Voice Audio** | Built | **LIVE_IN_BROWSER** | English is played from recordings in `public/voice`: 277 of 277 lines the app can speak (100 percent), 5.2 MB. They were made ahead of time on a Mac with Ming 3.0 TTS 0.5B (inclusionAI, MIT licence) from a written description of a voice, so no real person is cloned; `scripts/record-voice.mjs` makes them again. Each was checked by transcribing it (Whisper small); no person has listened to all of them. A level's recordings are saved when it opens. A line with no recording, and Nigerian Pidgin, Yoruba, Hausa and Igbo, use the voices this device already has. Lives in `lib/speak.ts` and `lib/multilingual-voice.ts`. |
 
 ## Partial or Roadmap Features
 

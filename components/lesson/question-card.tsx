@@ -89,7 +89,7 @@ function highlighted(text: string, speech: Speech): ReactNode {
   return text.split(/(\s+)/).map((part, i) => {
     const start = offset;
     offset += part.length;
-    const current = /\S/.test(part) && Math.abs(start - spoken) <= 5;
+    const current = /\S/.test(part) && spoken >= start && spoken < offset;
     return (
       <span key={i} className={current ? "karaoke-word-active" : undefined}>
         {part}

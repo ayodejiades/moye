@@ -99,7 +99,7 @@ Focus Mode shows a single question with large answer targets and Moyo beside it.
 are structural, not stylistic, and each one has a test behind it:
 
 - **No timer, no countdown, no per-question clock.** There is no timing code on the lesson path.
-- **Read aloud on every question** through the browser's speech API, with a voice speed the child sets.
+- **Read aloud on every question** from recordings in English, with the device voice as the fallback, at a speed the child sets.
 - **Difficulty adapts per skill.** After every answer the app updates what it believes the child
   knows and picks the next question from that.
 - **A worked example, then it fades.** One solved example per skill, read aloud, with the steps
@@ -239,7 +239,7 @@ Built in from the first screen rather than added after, and checked rather than 
 | Content | JSON in `content/`, validated with Zod, generated into `lib/content.generated.ts` |
 | Persistence | Device storage through `lib/moye-store.ts`; optional Postgres via Drizzle in `db/` |
 | Validation | Zod 4 |
-| Voice | Browser Web Speech API, no service, no key |
+| Voice | Recorded English (Ming 3.0 TTS, MIT), browser Web Speech API otherwise. No service, no key |
 | Testing | `node:test`, Playwright and axe-core |
 
 ## Getting started

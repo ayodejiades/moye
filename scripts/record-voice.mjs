@@ -32,16 +32,20 @@ for (const q of Object.values({ ...LEVEL_BANKS, ...READING_BANKS }).flat())
     }
 
 /** How a word on screen is said. */
-const spoken = (word) =>
-  word
-    .replace(/₦(\d+)/g, "$1 naira")
-    .replace(/£(\d+)/g, "$1 pounds")
-    .replace(/\$(\d+)/g, "$1 dollars");
+const COUNT = { 2: "two", 3: "three", 4: "four" };
+const spoken = (word, next) =>
+  // "2 tens" came out as "tons": said as words it is heard right.
+  next === "tens" && COUNT[word]
+    ? COUNT[word]
+    : word
+        .replace(/₦(\d+)/g, "$1 naira")
+        .replace(/£(\d+)/g, "$1 pounds")
+        .replace(/\$(\d+)/g, "$1 dollars");
 
 const jobs = [...lines].map((line) => ({
   key: voiceKey(line),
   // Each word with where it starts, so the app can light it up as it is said.
-  words: [...line.matchAll(/\S+/g)].map((m) => [m.index, spoken(m[0])]),
+  words: [...line.matchAll(/\S+/g)].map((m, i, all) => [m.index, spoken(m[0], all[i + 1]?.[0])]),
 }));
 if (new Set(jobs.map((j) => j.key)).size !== jobs.length) throw new Error("two lines share a key");
 

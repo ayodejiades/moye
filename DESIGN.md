@@ -517,8 +517,9 @@ State to fix, in this order, with tests passing between each:
    Keep the behaviour: a missed question joins the end once, and the bar counts mastered questions.
 3. `pKnown` and `masteryState.newPKnown` are the same number. Keep the whole `MasteryUpdateResult` or the
    number alone, whichever the screen needs, and delete the other.
-4. `isSpeaking` and `spokenWordChar` become
-   `type Speech = { state: "quiet" } | { state: "speaking"; word: { start: number; end: number } | null }`.
+4. Done: speech lives in `lib/speak.ts`, the only way Moyo speaks. `Speech` is `quiet`, or `speaking` with its
+   source (`recording` or `device`) and the current word. English recordings are in `public/voice`, made by
+   `scripts/record-voice.mjs`. After changing any spoken line, run it again.
 5. Leave `paused`, `rulerTop` and `deviceVoices` alone.
 6. The level unlocks in two places: in `evaluateAnswer` and again in `handleNextQuestion`. Check that
    `completeLevelAndUnlockNext` can run twice safely, then keep only the first call.

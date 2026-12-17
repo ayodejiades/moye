@@ -285,7 +285,7 @@ export function AccessibilitySheet({ lessonControls }: { lessonControls?: React.
               <div className="font-semibold text-base text-[var(--plum-900)]">Narration Language and Voice</div>
               <div className="text-xs text-[var(--fg-muted)] [text-wrap:pretty]">
                 Questions are written in English. A few have been written in other languages so far, and
-                each card says how many. Moyo uses the voices this device already has.
+                each card says how many. English is a recorded voice. Other languages use this device.
               </div>
             </div>
 
