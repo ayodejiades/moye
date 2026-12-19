@@ -18,7 +18,9 @@ import { getQuestionsForLevel, SKILL_TITLES, TOTAL_QUESTION_COUNT } from "@/lib/
 import { SKILL_NODES } from "@/lib/levels";
 import { firstRun, isLastInRun, nextRun, type Run, type RunEvent } from "@/lib/lesson-run";
 import { firstTurn, nextTurn } from "@/lib/lesson-turn";
-import { selectAt, observeSkill } from "@/lib/next-item";
+import { commitLessonAnswer, seedFrom } from "@/lib/lesson-commit";
+import { selectAt } from "@/lib/next-item";
+import { localDay } from "@/lib/honey";
 import { type MasteryUpdateResult } from "@/lib/mastery";
 import { useMoyeStore } from "@/lib/moye-store";
 import {
@@ -55,7 +57,13 @@ function LessonPlayerContent() {
   const candidate = route?.id || query.get("level") || "s1";
   const levelId = SKILL_NODES.some(n => n.id === candidate) ? candidate : "s1";
   const { panelOpen, setPanelOpen, readingRuler, setReadingRuler, soundEnabled, narrationLanguage } = useAccessibility();
-  const { state, earnHoney, logAttempt, updateSkillMastery, completeLevelAndUnlockNext } = useMoyeStore();
+  const { state } = useMoyeStore();
+  // The learner this lesson opened for. A different active profile refuses every answer.
+  const [openedProfile] = useState(() => state.currentProfileId);
+  // One run per level per local day, so reloading does not start a new run and credit again.
+  const [runId] = useState(() => `${levelId}:${localDay()}`);
+  const tapSeq = useRef(0);
+  const [saveProblem, setSaveProblem] = useState<string | null>(null);
   const { speech, toggle: toggleSpeech, stop: stopSpeech } = useReadAloud();
 
   // The voices this device has, so the language note can say what the child will hear.
@@ -152,17 +160,36 @@ function LessonPlayerContent() {
       if (!option) return;
       playChime("tap", soundEnabled);
 
-      // Retry taps are useful practice. Only the first independent answer updates the estimate.
-      const independent = turn.phase === "asking" && run.index < session.length;
-      const next = independent ? observeSkill(state.skillMastery, question.skillId, option.isCorrect) : null;
-      setMastery(next);
-      logAttempt({
+      // One committed change per tap. The store decides credit, mastery and completion from what is saved,
+      // so a double tap or a stale handler cannot count twice.
+      tapSeq.current += 1;
+      const outcome = commitLessonAnswer({
+        eventId: `${runId}|${question.id}|${tapSeq.current}|${Date.now()}`,
+        profileId: openedProfile,
+        runId,
+        levelId,
         questionId: question.id,
         skillId: question.skillId,
+        optionId,
         isCorrect: option.isCorrect,
-        misconceptionTag: option.isCorrect ? undefined : option.misconceptionTag,
+        misconceptionTag: option.misconceptionTag,
+        seed: seedFrom(`${openedProfile}|${runId}|${question.id}`),
+        day: localDay(),
+        levelDone: isLast && new Set([...run.mastered, question.id]).size === session.length,
+        levelCounts: coversLevel,
+        at: Date.now(),
       });
-      if (next) updateSkillMastery(question.skillId, next.newPKnown, next.recommendedTier);
+
+      if (outcome.status === "not-saved") {
+        setSaveProblem("This answer is not saved on this device yet. Check the device has space, then choose the answer again.");
+        return;
+      }
+      if (outcome.status === "refused") {
+        setSaveProblem("This lesson now belongs to a different learner. Go back to learning and open it again.");
+        return;
+      }
+      setSaveProblem(null);
+      if (outcome.mastery) setMastery(outcome.mastery);
       sendRun({ type: option.isCorrect ? "solved" : "missed" });
 
       if (!option.isCorrect) {
@@ -170,15 +197,10 @@ function LessonPlayerContent() {
         playChime("retry", soundEnabled);
         return;
       }
-      const reward = run.mastered.includes(question.id)
-        ? { amount: 0, dropType: "small" as const, capped: false, newDailyTotal: state.honeyToday?.amount ?? 0, hitDailyCap: false }
-        : earnHoney(Date.now());
-      sendTurn({ type: "solved", optionId, reward });
-      if (isLast && coversLevel && new Set([...run.mastered, question.id]).size === session.length) completeLevelAndUnlockNext(levelId);
+      sendTurn({ type: "solved", optionId, reward: outcome.reward });
       playChime(isLast ? "complete" : "correct", soundEnabled);
     },
-    [turn.phase, paused, rendered.options, soundEnabled, state.skillMastery, state.honeyToday, run, session.length, logAttempt, question, updateSkillMastery,
-      earnHoney, isLast, coversLevel, completeLevelAndUnlockNext, levelId],
+    [turn.phase, paused, rendered.options, soundEnabled, run, session.length, question, isLast, coversLevel, levelId, runId, openedProfile],
   );
 
   // Every answer is already written to the store, so leaving has nothing to save.
@@ -327,6 +349,9 @@ function LessonPlayerContent() {
         )}
       </main>
 
+      {saveProblem && !paused && (
+        <p role="alert" className="mx-auto w-full max-w-2xl px-4 text-center text-base font-bold text-[var(--plum-700)]">{saveProblem}</p>
+      )}
       {!paused && (
         <FeedbackStrip retryHere={isLast && turn.phase === "almost"} turn={turn} sentence={sentence} balance={state.honeyBalance} finishHref={finished ? doneHref : null} onContinue={goOn} />
       )}

@@ -64,6 +64,8 @@ export interface MoyeAppState {
   skillMastery: Record<string, { pKnown: number; tier: number }>;
   attemptLogs: AttemptLog[];
   honeyToday: HoneyDay | null;
+  /** Facts already committed, such as "reward|profile|run|question". Bounded. Lets a repeated event change nothing. */
+  lessonLedger?: string[];
 }
 
 export const LEVEL_SEQUENCE = ["s1", "s2", "s3", "s4"];
@@ -249,7 +251,8 @@ export function earnHoney(seed: number, today: string = localDay()): HoneyReward
   return reward;
 }
 
-export function saveMoyeState(state: Partial<MoyeAppState>): MoyeAppState {
+/** Writes a patch in one storage call. ok is false when the browser refused the write (full, blocked or private). */
+export function persistMoyeState(state: Partial<MoyeAppState>): { ok: boolean; state: MoyeAppState } {
   const current = getMoyeState();
   const updated: MoyeAppState = { ...current, ...state };
   // Honey, streak and progress belong to the signed in profile. Write them back to that
@@ -263,18 +266,22 @@ export function saveMoyeState(state: Partial<MoyeAppState>): MoyeAppState {
         : p,
     );
   }
-  if (typeof window !== "undefined") {
-    try {
-      const serialized = JSON.stringify(updated);
-      localStorage.setItem(STORAGE_KEY, serialized);
-      cachedRaw = serialized;
-      cachedState = updated;
-      window.dispatchEvent(new Event("moye_state_updated"));
-    } catch {
-      // Storage unavailable
-    }
+  if (typeof window === "undefined") return { ok: true, state: updated };
+  try {
+    const serialized = JSON.stringify(updated);
+    localStorage.setItem(STORAGE_KEY, serialized);
+    cachedRaw = serialized;
+    cachedState = updated;
+    window.dispatchEvent(new Event("moye_state_updated"));
+    return { ok: true, state: updated };
+  } catch {
+    // Storage unavailable: the cache keeps the last saved state.
+    return { ok: false, state: current };
   }
-  return updated;
+}
+
+export function saveMoyeState(state: Partial<MoyeAppState>): MoyeAppState {
+  return persistMoyeState(state).state;
 }
 
 function subscribeMoyeStore(callback: () => void) {
