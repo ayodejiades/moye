@@ -46,19 +46,45 @@ for (const [id, value] of Object.entries(rawLevels)) {
   };
 }
 
-const template = readFileSync(TEMPLATE, "utf8");
-const filled = template
-  .replace("__CONTENT_LENSES__", JSON.stringify(lenses, null, 2))
-  .replace("__CONTENT_LOCALES__", JSON.stringify(locales, null, 2))
-  .replace("__CONTENT_THEMES__", JSON.stringify(themes, null, 2))
-  .replace("__CONTENT_LEVELS__", JSON.stringify(levels, null, 2));
-
-if (filled.includes("__CONTENT_")) {
-  console.error("A placeholder was left unfilled in the generated file.");
-  process.exit(1);
+/**
+ * The output is built from fixed text, never from the previous output, so running this
+ * twice gives the same file and a stale generated file can never be mistaken for fresh.
+ * Fixed parts live in tools/content-parts/.
+ */
+function part(name: string): string {
+  return readFileSync(join(ROOT, "tools/content-parts", name), "utf8");
 }
 
-writeFileSync(TEMPLATE, filled);
+function emit(): string {
+  return [
+    part("prologue.txt"),
+    `export const CONTENT_LENSES: CurriculumLens[] = ${JSON.stringify(lenses, null, 2)};\n\n`,
+    `export const CONTENT_LOCALES: LocalePack[] = ${JSON.stringify(locales, null, 2)};\n\n`,
+    `export const CONTENT_THEMES: ThemeWordBank[] = ${JSON.stringify(themes, null, 2)};\n\n`,
+    `export const CONTENT_LEVELS: Record<string, LevelContent> = ${JSON.stringify(levels, null, 2)};\n\n`,
+    part("epilogue.txt"),
+  ].join("");
+}
+
+const first = emit();
+if (first !== emit()) {
+  console.error("Two consecutive generations differ. The output is not deterministic.");
+  process.exit(1);
+}
+if (first.includes("__CONTENT_")) {
+  console.error("A placeholder was left in the generated file.");
+  process.exit(1);
+}
+if (process.argv.includes("--check")) {
+  const current = readFileSync(TEMPLATE, "utf8");
+  if (current !== first) {
+    console.error("lib/content.generated.ts is stale. Run pnpm content:build.");
+    process.exit(1);
+  }
+  console.log("content:build --check passed: the generated file matches content/.");
+  process.exit(0);
+}
+writeFileSync(TEMPLATE, first);
 console.log(
   `content:build wrote ${lenses.length} lenses, ${locales.length} locales, ${themes.length} themes, ` +
     `${Object.keys(levels).length} levels`,

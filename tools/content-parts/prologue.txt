@@ -1,0 +1,49 @@
+/**
+ * Content of record, generated from `content/` by tools/build-content.ts.
+ *
+ * DO NOT EDIT BY HAND. Run `pnpm content:build` after changing anything in content/.
+ *
+ * This module is the client safe view of the content: it carries no fs calls, so it can
+ * be imported from a client component. `tests/content-data.test.mjs` proves this file and
+ * the JSON in content/ never drift apart, and that every skill renders in every
+ * theme and locale with no unfilled slot.
+ */
+
+import type { Question } from "./content-schema";
+
+export interface LevelContent {
+  id: string;
+  title: string;
+  subject: "maths" | "reading";
+  skillId: string;
+  skillTitle: string;
+  questions: Question[];
+}
+
+export interface CurriculumLens {
+  id: string;
+  name: string;
+  region: string;
+  sourceNote: string;
+  stageNames: string[];
+  skillOrder: string[];
+}
+
+export interface LocalePack {
+  id: string;
+  name: string;
+  country: string;
+  currencySymbol: string;
+  coinName: string;
+  foodName: string;
+  unitDistance: string;
+  unitWeight: string;
+}
+
+export interface ThemeWordBank {
+  id: string;
+  name: string;
+  icon: string;
+  items: Record<string, string>;
+}
+

@@ -1,0 +1,35 @@
+/**
+ * Which locale each curriculum lens speaks in, so a lens and its money always move
+ * together: picking England means pounds.
+ */
+export const LOCALE_BY_LENS: Record<string, string> = {
+  "ng-ube": "en-NG",
+  "england-nc": "en-GB",
+  "common-core": "en-US",
+};
+
+/** Every question in the content, in one flat list. */
+export const ALL_CONTENT_QUESTIONS: Question[] = Object.values(CONTENT_LEVELS).flatMap((l) => l.questions);
+
+/**
+ * Real counts for the landing page and the README, so a number on screen comes from the
+ * content rather than from marketing (AGENTS.md: every number is measured).
+ */
+export function curriculumStats() {
+  const levels = Object.values(CONTENT_LEVELS);
+  const skills = new Set<string>();
+  for (const level of levels) {
+    skills.add(level.skillId);
+    for (const q of level.questions) skills.add(q.skillId);
+  }
+  return {
+    levels: levels.length,
+    questions: ALL_CONTENT_QUESTIONS.length,
+    skills: skills.size,
+    lenses: CONTENT_LENSES.length,
+    locales: CONTENT_LOCALES.length,
+    themes: CONTENT_THEMES.length,
+    subjects: [...new Set(levels.map((l) => l.subject))].sort(),
+    tiers: [...new Set(ALL_CONTENT_QUESTIONS.map((q) => q.tier))].sort((a, b) => a - b),
+  };
+}

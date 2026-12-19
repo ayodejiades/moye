@@ -9,6 +9,7 @@
     "lint": "eslint",
     "test": "node --import tsx --test tests/health.test.mjs tests/moye-features.test.mjs tests/moyo.test.mjs tests/profile-progress.test.mjs",
     "content:build": "tsx tools/build-content.ts",
+    "content:check": "tsx tools/build-content.ts --check",
     "content:sync": "tsx tools/sync-content.ts",
     "verify:evidence": "tsx tools/verify-evidence.ts",
     "claim:verify": "tsx tools/verify-moye-claims.ts",
