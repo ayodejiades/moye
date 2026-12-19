@@ -187,6 +187,29 @@ export function switchProfilePatch(current: MoyeAppState, target: UserProfile): 
 }
 
 /**
+ * One learner's saved copy, as text the adult can keep. It carries only that learner: version,
+ * date and scope are stated, and nothing about other learners on the device is included.
+ */
+export function exportProfileCopy(current: MoyeAppState, id: string, now: Date = new Date()): string | null {
+  const profile = current.profiles.find((p) => p.id === id);
+  if (!profile) return null;
+  const live = id === current.currentProfileId;
+  const out = {
+    format: "moye-learner-copy",
+    version: 1,
+    savedAt: now.toISOString(),
+    scope: "one learner",
+    learner: {
+      ...profile,
+      honeyBalance: live ? current.honeyBalance : profile.honeyBalance,
+      streakDays: live ? current.streakDays : profile.streakDays,
+      progress: live ? progressOf(current) : profile.progress,
+    },
+  };
+  return JSON.stringify(out, null, 2);
+}
+
+/**
  * The patch that removes one learner and everything stored under them: their progress, honey,
  * attempts and cosmetics live on the profile, so dropping it drops them. Every other learner is
  * left exactly as it was. If the removed learner was signed in, the first remaining learner
@@ -469,6 +492,13 @@ export function useMoyeStore() {
     if (category === "decor") saveMoyeState({ equippedDecor: current.equippedDecor === id ? null : id });
   }, []);
 
+  const removeProfile = useCallback((profileId: string) => {
+    const current = getMoyeState();
+    if (!current.profiles.some((p) => p.id === profileId)) return false;
+    saveMoyeState(removeProfilePatch(current, profileId));
+    return true;
+  }, []);
+
   const signInProfile = useCallback((profileId: string) => {
     const current = getMoyeState();
     const found = current.profiles.find((p) => p.id === profileId);
@@ -520,6 +550,7 @@ export function useMoyeStore() {
     buyAndEquipCosmetic,
     toggleEquipCosmetic,
     signInProfile,
+    removeProfile,
     createProfile,
   };
 }

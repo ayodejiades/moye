@@ -84,3 +84,19 @@ test("D-remove removing the signed in learner hands over to a remaining one with
   assert.equal(now.honeyBalance, 20);
   assert.deepEqual(now.profiles.map((p) => p.id), ["b"]);
 });
+
+test("D-export a saved copy holds one learner only, with version, date and scope", () => {
+  data.clear();
+  store.resetStoreCacheForTests();
+  const mk = (id, honey) => ({ id, name: "Same", role: "learner", curriculum: "ng-ube", theme: "space", honeyBalance: honey, streakDays: 0 });
+  store.saveMoyeState({ profiles: [mk("a", 10), mk("b", 20)], currentProfileId: "a", honeyBalance: 12 });
+  const text = store.exportProfileCopy(store.getMoyeState(), "a", new Date("2026-12-19T10:00:00Z"));
+  const copy = JSON.parse(text);
+  assert.equal(copy.version, 1);
+  assert.equal(copy.savedAt, "2026-12-19T10:00:00.000Z");
+  assert.equal(copy.scope, "one learner");
+  assert.equal(copy.learner.id, "a");
+  assert.equal(copy.learner.honeyBalance, 12, "the signed in learner's live honey, not a stale copy");
+  assert.ok(!text.includes('"id": "b"'));
+  assert.equal(store.exportProfileCopy(store.getMoyeState(), "missing"), null);
+});

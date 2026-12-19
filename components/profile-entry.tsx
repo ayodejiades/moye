@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useCallback, useEffect, useReducer, useRef } from "react";
+import { Suspense, useCallback, useEffect, useReducer, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AdultAccess } from "@/components/adult-access";
@@ -10,7 +10,7 @@ import { MoyoScene } from "@/components/moyo-scene";
 import { MoyoStill } from "@/components/landing/moyo-still";
 import { useAccessibility } from "@/lib/accessibility-context";
 import { CONTENT_LENSES } from "@/lib/content.generated";
-import { useMoyeStore } from "@/lib/moye-store";
+import { exportProfileCopy, getMoyeState, useMoyeStore } from "@/lib/moye-store";
 import { type PlacementResult } from "@/lib/placement";
 import { firstStart, nextStart, type Draft } from "@/lib/start-flow";
 import {
@@ -34,7 +34,25 @@ function StartJourney({ entry }: { entry?: "signin"|"signup" }) {
   const query = useSearchParams();
   const mode = entry ?? query.get("mode");
   const {reducedMotion} = useAccessibility();
-  const { state, signInProfile, createProfile, mounted } = useMoyeStore();
+  const { state, saveStatus, signInProfile, removeProfile, createProfile, mounted } = useMoyeStore();
+  const [removing, setRemoving] = useState<string | null>(null);
+  const [notice, setNotice] = useState("");
+  const keepRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (removing) keepRef.current?.focus();
+  }, [removing]);
+
+  const saveCopy = (id: string, name: string) => {
+    const text = exportProfileCopy(getMoyeState(), id);
+    if (!text) return;
+    const link = document.createElement("a");
+    const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+    link.href = url;
+    link.download = `moye-${name.replace(/[^a-z0-9]+/gi, "-").toLowerCase() || "learner"}.json`;
+    link.click();
+    URL.revokeObjectURL(url);
+    setNotice(`A copy of ${name} was saved to your downloads.`);
+  };
   const [start, send] = useReducer(nextStart, mode, firstStart);
 
   // Each new screen puts the reader and the keyboard at its question.
@@ -162,22 +180,39 @@ function StartJourney({ entry }: { entry?: "signin"|"signup" }) {
               <div className="flex w-full flex-col gap-3">
                 {state.profiles.map((profile, i) => {
                   const Avatar = i % 2 === 0 ? AdaAvatar : ChidiAvatar;
+                  const label = `${profile.name}, profile ${i + 1}`;
                   return (
-                    <button
-                      key={profile.id}
-                      type="button"
-                      onClick={() => {
-                        if (signInProfile(profile.id)) router.push("/learn");
-                      }}
-                      className="btn-3d btn-3d-card min-h-16 justify-start gap-3 text-lg"
-                    >
-                      <span aria-hidden="true" className="shrink-0">
-                        <Avatar size={40} />
-                      </span>
-                      <span className="min-w-0 flex-1 break-words text-left">{profile.name}
-                        <span className="block text-base font-normal">{profile.id==="profile-ayodeji"?"Sample profile":`Profile ${i+1}`}</span>
-                      </span>
-                    </button>
+                    <div key={profile.id} className="flex flex-col gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (signInProfile(profile.id)) router.push("/learn");
+                        }}
+                        className="btn-3d btn-3d-card min-h-16 justify-start gap-3 text-lg"
+                      >
+                        <span aria-hidden="true" className="shrink-0">
+                          <Avatar size={40} />
+                        </span>
+                        <span className="min-w-0 flex-1 break-words text-left">{profile.name}
+                          <span className="block text-base font-normal">{profile.id==="profile-ayodeji"?"Sample profile":`Profile ${i+1}`}</span>
+                        </span>
+                      </button>
+                      {removing === profile.id ? (
+                        <div role="alertdialog" aria-label={`Remove ${label}`} className="rounded-2xl border border-[var(--plum-700)] bg-white p-4 text-base">
+                          <p className="font-semibold">Remove {label} from this device?</p>
+                          <p className="mt-1">Their honey, progress and outfits are deleted here. Other profiles are not touched. This cannot be undone. Save a copy first if you might want it back.</p>
+                          <div className="mt-3 flex flex-wrap gap-3">
+                            <button ref={keepRef} type="button" onClick={() => setRemoving(null)} className="btn-3d btn-3d-plum text-base">Keep {label}</button>
+                            <button type="button" onClick={() => { removeProfile(profile.id); setRemoving(null); setNotice(`${label} was removed from this device.`); }} className="btn-3d btn-3d-card text-base">Remove</button>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="flex flex-wrap gap-x-6">
+                          <button type="button" onClick={() => saveCopy(profile.id, profile.name)} className={textLink}>Save a copy of {label}</button>
+                          <button type="button" onClick={() => setRemoving(profile.id)} className={textLink}>Remove {label}</button>
+                        </div>
+                      )}
+                    </div>
                   );
                 })}
               </div>
@@ -185,6 +220,12 @@ function StartJourney({ entry }: { entry?: "signin"|"signup" }) {
               <p className="text-center text-lg">No profiles are saved on this device yet.</p>
             )}
 
+            <p role="status" className="min-h-6 text-center text-base">{notice}</p>
+            {saveStatus === "unsaved" && (
+              <p role="alert" className="w-full rounded-2xl border border-[var(--plum-700)] bg-white p-4 text-base font-semibold">
+                This device is not keeping profiles right now. Storage may be full or blocked. Free some space or leave private browsing, or what you do here will be lost when this page closes.
+              </p>
+            )}
             <div data-demo="profiles-note" className="w-full rounded-3xl bg-[var(--plum-100)] p-6 text-base">
               <p className="font-bold">Profiles stay in this browser</p>
               <p className="mt-2">
