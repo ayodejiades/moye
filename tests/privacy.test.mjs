@@ -56,6 +56,11 @@ test("[D4] the app sets no cookies", () => {
 
 test("[D4] the app uses no remote browser storage", () => {
   for (const pattern of ["indexedDB", "caches\\.open\\(", "navigator\\.sendBeacon"]) {
+    if (pattern === "indexedDB") {
+      const other = grepSource(pattern).split("\n").filter(l => l.trim() && !l.startsWith("lib/local-session.ts:"));
+      assert.deepEqual(other, [], "Keep local database access in the reviewed storage adapter");
+      continue;
+    }
     // The service worker legitimately uses the Cache API; it stores this app's own
     // assets on the device and never talks to a third party.
     if (pattern === "caches\\.open\\(") {

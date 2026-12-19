@@ -1,29 +1,29 @@
-import { SettingsIcon } from "@/components/ui/svg-icons";
-
-/** Leave, how far through, and the menu. */
 export function LessonHeader({
+  onPause,
+  paused,
   done,
   total,
   onLeave,
   onMenu,
 }: {
+  paused: boolean;
+  onPause: () => void;
   done: number;
   total: number;
   onLeave: () => void;
   onMenu: () => void;
 }) {
   return (
-    <header className="w-full max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center gap-3">
-      <button
-        type="button"
-        onClick={onLeave}
-        className="min-h-11 shrink-0 text-base font-semibold text-[var(--plum-700)] hover:underline"
-      >
-        Stop for now
-      </button>
+    <header className="w-full max-w-2xl mx-auto px-4 pt-2 grid gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <button type="button" className="min-h-14 min-w-14 text-base font-semibold" onClick={onLeave}>Stop for now</button>
+        <button type="button" className="btn-3d btn-3d-card text-base" onClick={onPause}>{paused ? "Resume" : "Pause"}</button>
+        <button type="button" className="min-h-14 min-w-14 text-base font-semibold" data-demo="a11y-open"
+          aria-haspopup="dialog" aria-label="Open menu and comfort settings" onClick={onMenu}>Comfort</button>
+      </div>
       <div
         role="progressbar"
-        aria-label={`Mastery this level: ${done} of ${total} questions`}
+        aria-label={`Questions completed: ${done} of ${total} questions`}
         aria-valuenow={done}
         aria-valuemin={0}
         aria-valuemax={total}
@@ -35,16 +35,6 @@ export function LessonHeader({
           style={{ transform: `scaleX(${total ? Math.min(1, done / total) : 0})` }}
         />
       </div>
-      <button
-        type="button"
-        data-demo="a11y-open"
-        onClick={onMenu}
-        aria-label="Open menu and comfort settings"
-        aria-haspopup="dialog"
-        className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg text-[var(--plum-700)] hover:bg-[var(--plum-100)]"
-      >
-        <SettingsIcon size={24} />
-      </button>
     </header>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type ComponentType } from "react";
+import Link from "next/link";
 import { AppHeader, HoneyCount } from "@/components/app-header";
 import { HiveShareImage } from "@/components/hive-share-image";
 import { MoyoMeadow, StillMeadow } from "@/components/hive/moyo-meadow";
@@ -112,6 +113,7 @@ export default function HivePage() {
 
       <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-8 px-4 sm:px-6 py-6">
         <h1 className="sr-only">Moyo&apos;s hive</h1>
+        <Link href="/hive/studio" className="btn-3d btn-3d-plum min-h-14">Try outfits on Moyo</Link>
 
         {/* The sky colour of the meadow scene, so the canvas has no edge. */}
         <div className="relative h-[50vh] min-h-80 max-h-[480px] overflow-hidden rounded-3xl bg-[#DDF1F3]">

@@ -1,10 +1,9 @@
 "use client";
 
 import { useEffect, useReducer } from "react";
-import { renderQuestion } from "@/lib/theme-resolver";
+import { renderQuestion, LENS_LOCALES } from "@/lib/theme-resolver";
 import { getPlacementQuestions, scorePlacement, placementHeadline, type PlacementResult } from "@/lib/placement";
 import { nextPlacementRun, placementIndex } from "@/lib/placement-run";
-import { useMoyeStore } from "@/lib/moye-store";
 import { useAccessibility } from "@/lib/accessibility-context";
 import { MeadowMoyo } from "@/components/meadow-moyo";
 import { CheckIcon, RetryIcon, SpeakerIcon } from "@/components/ui/svg-icons";
@@ -17,15 +16,17 @@ import { saveForOffline, speak, stop } from "@/lib/speak";
  * child at the beginning. The result seeds the same mastery estimator the lesson uses.
  */
 export function PlacementQuiz({
+  lens,
   themeId,
   onFinish,
   onSkip,
 }: {
+  lens: string;
   themeId: string;
   onFinish: (result: PlacementResult) => void;
   onSkip: () => void;
 }) {
-  const { state, updateSkillMastery } = useMoyeStore();
+  const locale = LENS_LOCALES[lens] ?? "en-NG";
   const { speechSpeed } = useAccessibility();
   const questions = getPlacementQuestions();
   const [run, send] = useReducer(nextPlacementRun, { at: "asking", answers: [] });
@@ -39,23 +40,20 @@ export function PlacementQuiz({
     const id = window.setTimeout(() => {
       if (run.answers.length < questions.length) return send({ type: "advance" });
       const result = scorePlacement(run.answers);
-      for (const [skillId, value] of Object.entries(result.masterySeed)) {
-        updateSkillMastery(skillId, value.pKnown, value.tier);
-      }
       onFinish(result);
     }, wasRight ? 900 : 1600);
     return () => window.clearTimeout(id);
-  }, [run, questions.length, updateSkillMastery, onFinish]);
+  }, [run, questions.length, onFinish]);
 
   // Leaving the quiz or moving to the next question ends the line.
   useEffect(() => stop, [index]);
   useEffect(() => {
-    void saveForOffline(getPlacementQuestions().map((q) => renderQuestion(q, themeId, state.selectedCurriculum).prompt));
-  }, [themeId, state.selectedCurriculum]);
+    void saveForOffline(getPlacementQuestions().map((q) => renderQuestion(q, themeId, locale).prompt));
+  }, [themeId, locale]);
 
   if (!question) return null;
 
-  const rendered = renderQuestion(question, themeId, state.selectedCurriculum);
+  const rendered = renderQuestion(question, themeId, locale);
   const pickedId = run.at === "answered" ? run.optionId : null;
   const solved = rendered.options.some((o) => o.id === pickedId && o.isCorrect);
 

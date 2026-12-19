@@ -34,7 +34,7 @@ export function JarToy() {
   };
 
   return (
-    <ToyCard tone={full ? "night" : "honey"} title="Enough is enough." body="The jar fills up, then Moyo goes to bed. Moye never asks for one more go.">
+    <ToyCard place="shelf" tone={full ? "night" : "honey"} title="Enough is enough." body="The jar fills up, then Moyo goes to bed. Moye never asks for one more go.">
       <button
         type="button"
         onClick={tap}

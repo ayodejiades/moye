@@ -22,7 +22,7 @@ export default function PrivacyPage() {
           <div className="flex-1 basis-56">
             <h1 className="text-3xl font-bold tracking-tight">What Moye keeps</h1>
             <p className="text-base text-[var(--fg-muted)] mt-1 text-pretty">
-              The short version: everything stays on this device, and nothing is sent anywhere.
+              Your learning record stays in this browser. The Google buttons are previews and send nothing.
             </p>
           </div>
         </div>
@@ -32,11 +32,15 @@ export default function PrivacyPage() {
             What Moye stores
           </h2>
           <p className="text-base text-[var(--fg-muted)] text-pretty">
-            Three things, all saved in this browser on this device. Clearing your browser data removes
+            Your information is saved in this browser on this device. Clearing your browser data removes
             all of them.
           </p>
           <ul className="flex flex-col gap-2">
             {[
+              {
+                what: "First Steps practice",
+                detail: "Four picture slots, progress and up to 256 recent answers per picture stay in a local browser database called moye-first-steps. Anyone using this browser can open them.",
+              },
               {
                 what: "Learning progress",
                 detail:
@@ -70,8 +74,8 @@ export default function PrivacyPage() {
               "No ads and no advertising trackers.",
               "No analytics service and no usage tracking.",
               "No cookies set by Moye.",
-              "No requests to any third party server. Moye loads nothing from anywhere else, so it works with the network off.",
-              "No sale or sharing of anything, because there is nothing to share.",
+              "Your browser downloads Moye from its host. Your device may use a network voice when you choose to listen.",
+              "Moye does not sell learning records. Anyone using this browser can open the local profiles.",
             ].map((line) => (
               <li key={line} className="flex items-start gap-2 text-base text-[var(--plum-900)]">
                 <span
@@ -101,7 +105,7 @@ export default function PrivacyPage() {
             Removing everything
           </h2>
           <p className="text-base text-[var(--fg-muted)] text-pretty">
-            Clearing this browser&apos;s site data for Moye removes all three items above, immediately
+            Clearing this browser&apos;s site data for Moye removes all saved items above, immediately
             and permanently. There is nothing held anywhere else, so there is nothing else to ask
             anyone to delete.
           </p>

@@ -20,7 +20,7 @@ export type StartEvent =
   | { type: "have-profile" }
   | { type: "new-here" };
 
-const FIRST_DRAFT: Draft = { name: "Anjola", curriculum: "ng-ube", theme: "dinosaurs" };
+const FIRST_DRAFT: Draft = { name: "", curriculum: "ng-ube", theme: "dinosaurs" };
 
 export function firstStart(mode: string | null): Start {
   return mode === "profiles" || mode === "signin" ? { at: "profiles" } : { at: "name", draft: FIRST_DRAFT };

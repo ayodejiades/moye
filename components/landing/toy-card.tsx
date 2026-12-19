@@ -10,11 +10,13 @@ const TONES = {
 /** The frame every landing toy sits in: a heading, one sentence, then the toy itself. */
 export function ToyCard({
   tone,
+  place,
   title,
   body,
   children,
   action,
 }: {
+  place: "still"|"shelf"|"trail"|"binding";
   tone: keyof typeof TONES;
   title: string;
   body: string;
@@ -33,6 +35,7 @@ export function ToyCard({
       </div>
       {action}
       </div>
+      <div aria-hidden="true" className="landing-edge" data-land={place} />
       {children}
     </div>
   );

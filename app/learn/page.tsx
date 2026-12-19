@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AppHeader, HoneyCount } from "@/components/app-header";
+import { MoyoScene } from "@/components/moyo-scene";
 import { ChildMoyo } from "@/components/child-moyo";
 import { EnergyCheckIn } from "@/components/energy-checkin";
 import { FocusAndFeelings } from "@/components/focus-and-feelings";
@@ -20,10 +21,13 @@ export default function LearnPathPage() {
   const { state } = useMoyeStore();
   const router = useRouter();
   // Energy check in shows once per browser, before the first session of the day.
+  const [trailChoice, chooseTrail] = useState<(typeof TRAILS)[number] | null>(null);
+  const [sideView, turn] = useState(false);
   const [energyAsked, setEnergyAsked] = useState(false);
 
   const { completedLevels, unlockedLevels } = state;
-  const focusId = focusLevel(SKILL_NODES.map((n) => n.id), completedLevels, unlockedLevels, state.currentLevelId);
+  const activeTrail = trailChoice ?? SKILL_NODES.find(n => n.id === state.currentLevelId)?.trail ?? "Numbers";
+  const focusId = focusLevel(SKILL_NODES.filter(n => n.trail === activeTrail).map((n) => n.id), completedLevels, unlockedLevels, state.currentLevelId);
 
   return (
     <div className="min-h-screen flex flex-col bg-[var(--paper)] text-[var(--plum-900)]">
@@ -35,15 +39,30 @@ export default function LearnPathPage() {
         <main className="flex-1 max-w-lg mx-auto lg:mx-0 w-full flex flex-col gap-6">
           <h1 className="text-3xl font-bold text-center">{state.activeProfileName}&apos;s path</h1>
 
-          {TRAILS.map((trail) => (
-            <PathTrail
-              key={trail}
-              title={trail}
-              levels={SKILL_NODES.filter((n) => n.trail === trail)}
-              statusOf={(id) => levelStatus(id, completedLevels, unlockedLevels)}
-              focusId={focusId}
-            />
-          ))}
+          <div role="group" aria-label="Choose a subject" className="grid grid-cols-2 gap-3">
+            {TRAILS.map(trail => (
+              <button key={trail} type="button" aria-pressed={activeTrail === trail}
+                className={`btn-3d text-base ${activeTrail === trail ? "btn-3d-plum" : "btn-3d-card"}`}
+                onClick={() => {chooseTrail(trail);turn(false);}}>{trail}</button>
+            ))}
+          </div>
+
+          <details className="w-full">
+            <summary className="min-h-14 cursor-pointer py-3 text-base font-semibold">Explore this place</summary>
+            <div className="mx-auto grid max-w-xs gap-3">
+              <MoyoScene place={activeTrail==="Reading"?"library":"lagoon"} turned={sideView}>
+                <ChildMoyo pose="smile" size={104} />
+              </MoyoScene>
+              <button type="button" aria-pressed={sideView} className="btn-3d btn-3d-card min-h-14 text-base"
+                onClick={()=>turn(s=>!s)}>{sideView?"Front view":"Side view"}</button>
+            </div>
+          </details>
+          <PathTrail
+            title={activeTrail}
+            levels={SKILL_NODES.filter(n => n.trail === activeTrail)}
+            statusOf={(id) => levelStatus(id, completedLevels, unlockedLevels)}
+            focusId={focusId}
+          />
 
           {/* Something worth another look, only when something is due (features.md B4) */}
           <ReviewCard onStart={(_skillId, levelId) => router.push(`/lesson?level=${levelId}`)} />

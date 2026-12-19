@@ -23,7 +23,7 @@ export function nextRun<Q extends { id: string }>(run: Run<Q>, event: RunEvent):
     case "solved":
       return run.mastered.includes(question.id) ? run : { ...run, mastered: [...run.mastered, question.id] };
     case "missed": {
-      if (run.queue.slice(run.index + 1).some((q) => q.id === question.id)) return run;
+      if (run.retakes.includes(question.id) || run.queue.slice(run.index + 1).some((q) => q.id === question.id)) return run;
       const retakes = run.retakes.includes(question.id) ? run.retakes : [...run.retakes, question.id];
       return { ...run, queue: [...run.queue, question], retakes };
     }

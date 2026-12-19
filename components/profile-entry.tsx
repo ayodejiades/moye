@@ -1,0 +1,219 @@
+"use client";
+
+import { Suspense, useCallback, useEffect, useReducer, useRef } from "react";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { AdultAccess } from "@/components/adult-access";
+import { ComfortButton } from "@/components/comfort-button";
+import { PlacementQuiz, PlacementSummary } from "@/components/placement-quiz";
+import { MoyoScene } from "@/components/moyo-scene";
+import { MoyoStill } from "@/components/landing/moyo-still";
+import { useAccessibility } from "@/lib/accessibility-context";
+import { CONTENT_LENSES } from "@/lib/content.generated";
+import { useMoyeStore } from "@/lib/moye-store";
+import { type PlacementResult } from "@/lib/placement";
+import { firstStart, nextStart, type Draft } from "@/lib/start-flow";
+import {
+  AdaAvatar,
+  ChidiAvatar,
+  DinosaurIcon,
+  FootballIcon,
+  RocketIcon,
+} from "@/components/ui/svg-icons";
+
+const THEMES = [
+  { id: "dinosaurs", name: "Dinosaurs", Icon: DinosaurIcon, place: "ridge" },
+  { id: "football", name: "Football", Icon: FootballIcon, place: "pitch" },
+  { id: "space", name: "Space", Icon: RocketIcon, place: "sky" },
+] as const;
+
+const textLink = "inline-flex min-h-14 items-center text-base font-semibold text-[var(--plum-700)] hover:underline";
+
+function StartJourney({ entry }: { entry?: "signin"|"signup" }) {
+  const router = useRouter();
+  const query = useSearchParams();
+  const mode = entry ?? query.get("mode");
+  const {reducedMotion} = useAccessibility();
+  const { state, signInProfile, createProfile, mounted } = useMoyeStore();
+  const [start, send] = useReducer(nextStart, mode, firstStart);
+
+  // Each new screen puts the reader and the keyboard at its question.
+  const boxRef = useRef<HTMLElement>(null);
+  const shown = useRef(start.at);
+  useEffect(() => {
+    if (shown.current === start.at) return;
+    shown.current = start.at;
+    boxRef.current?.querySelector("h1")?.focus();
+  }, [start.at]);
+
+  /** Skipping placement is a first class choice, not a failure: start at level one. */
+  const saving = useRef(false);
+  const begin = (draft: Draft, placement?: PlacementResult) => {
+    if (!mounted || saving.current) return;
+    saving.current = true;
+    const name = draft.name.trim() || `Learner ${state.profiles.length+1}`;
+    createProfile({ ...draft, name, role: "learner", placement });
+    router.push(`/lesson?level=${placement?.startingLevelId ?? "s1"}`);
+  };
+
+  const scored = useCallback((placement: PlacementResult) => send({ type: "scored", placement }), []);
+
+  if (!mounted) return <p role="status">Opening your profiles…</p>;
+  return (
+    <div className="flex min-h-screen flex-col items-center bg-[var(--paper)] px-4 pb-16 text-[var(--plum-900)]">
+      <div className="flex h-16 w-full max-w-lg items-center justify-between">
+        {start.at === "theme" || start.at === "quiz" || start.at === "result" ? (
+          <button type="button" onClick={() => send({ type: "back" })} className={textLink}>
+            Back
+          </button>
+        ) : (
+          <Link href="/" className={textLink}>
+            Home
+          </Link>
+        )}
+        <ComfortButton quiet />
+      </div>
+
+      <main ref={boxRef} className="flex w-full max-w-lg flex-col items-center gap-4">
+        {start.at === "name" && (
+          <>
+            <div className="w-40">
+              <MoyoScene place="meadow" quiet={reducedMotion}><MoyoStill pose="smile" eager className="h-full w-auto"/></MoyoScene>
+            </div>
+            <h1 tabIndex={-1} className="text-center text-3xl font-bold">Create a profile</h1>
+            <button type="button" onClick={()=>send({type:"have-profile"})} className={textLink}>Use a saved profile</button>
+            <label className="w-full text-xl font-semibold" htmlFor="child-name">Nickname (optional)</label>
+            <input id="child-name" data-demo="name" aria-describedby="save-note" autoComplete="off" maxLength={30}
+              className="min-h-14 w-full rounded-2xl border border-[var(--plum-700)] bg-white px-4 text-xl"
+              value={start.draft.name} onChange={e=>send({type:"typed",name:e.target.value})} />
+            <p id="save-note" className="text-base">Saved in this browser. Anyone here can open it. You can leave the name blank.</p>
+            <div data-demo="country" className="w-full">
+              <h2 className="mb-3 text-center text-2xl font-bold">Choose a course to continue</h2>
+              <div className="grid gap-3 sm:grid-cols-2">
+                {CONTENT_LENSES.map((lens) => (
+                  <button
+                    key={lens.id}
+                    type="button"
+                    data-demo={`lens-${lens.id}`}
+                    onClick={() => send({ type: "place", curriculum: lens.id })}
+                    className={`btn-3d btn-3d-card flex-col text-base`}
+
+                  >
+                    <span>{lens.region}</span>
+                    <span className="text-base font-normal text-[var(--fg-muted)]">{lens.name}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <Link href="/first-steps" className={textLink}>Try a picture activity</Link>
+          </>
+        )}
+
+        {start.at === "theme" && (
+          <>
+            <h1 tabIndex={-1} className="text-center text-3xl font-bold outline-none">
+              Choose a story
+            </h1>
+            <p className="text-xl">Pick a place to practise. The skill stays the same.</p>
+            <div className="grid w-full gap-3 sm:grid-cols-3">
+              {THEMES.map((theme) => (
+                <button
+                  key={theme.id}
+                  type="button"
+                  data-demo={`theme-${theme.id}`}
+                  onClick={() => send({ type: "theme", theme: theme.id })}
+                  className="theme-choice btn-3d btn-3d-card h-auto min-h-24 gap-2 text-xl sm:flex-col"
+                >
+                  <div className="w-24 max-w-full shrink-0">
+                    <MoyoScene place={theme.place} quiet={reducedMotion}>
+                      <MoyoStill pose="smile" className="h-full w-auto" />
+                    </MoyoScene>
+                  </div>
+                  <theme.Icon size={24} />
+                  <span>{theme.name}</span>
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+
+        {/* Six questions to find a real starting point, skippable (features.md A2) */}
+        {start.at === "quiz" && (
+          <PlacementQuiz lens={start.draft.curriculum} themeId={start.draft.theme} onSkip={() => begin(start.draft)} onFinish={scored} />
+        )}
+
+        {start.at === "result" && (
+          <PlacementSummary result={start.placement} onContinue={() => begin(start.draft, start.placement)} />
+        )}
+
+        {/* There are no accounts and no passwords. Profiles live in this browser, so this is a
+            switcher, and it says so rather than asking for credentials it would never check. */}
+        {start.at === "profiles" && (
+          <>
+            <div className="w-40">
+              <MoyoScene place="porch" quiet={reducedMotion}><MoyoStill pose="smile" eager className="h-full w-auto"/></MoyoScene>
+            </div>
+            <h1 tabIndex={-1} className="text-center text-3xl font-bold outline-none">
+              Choose your profile
+            </h1>
+            <p className="text-xl">On this device</p>
+            {state.profiles.length > 0 ? (
+              <div className="flex w-full flex-col gap-3">
+                {state.profiles.map((profile, i) => {
+                  const Avatar = i % 2 === 0 ? AdaAvatar : ChidiAvatar;
+                  return (
+                    <button
+                      key={profile.id}
+                      type="button"
+                      onClick={() => {
+                        if (signInProfile(profile.id)) router.push("/learn");
+                      }}
+                      className="btn-3d btn-3d-card min-h-16 justify-start gap-3 text-lg"
+                    >
+                      <span aria-hidden="true" className="shrink-0">
+                        <Avatar size={40} />
+                      </span>
+                      <span className="min-w-0 flex-1 break-words text-left">{profile.name}
+                        <span className="block text-base font-normal">{profile.id==="profile-ayodeji"?"Sample profile":`Profile ${i+1}`}</span>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            ) : (
+              <p className="text-center text-lg">No profiles are saved on this device yet.</p>
+            )}
+
+            <div data-demo="profiles-note" className="w-full rounded-3xl bg-[var(--plum-100)] p-6 text-base">
+              <p className="font-bold">Profiles stay in this browser</p>
+              <p className="mt-2">
+                Moye has no accounts and no passwords. Anyone using this device can open these profiles, and they do
+                not move to another device.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-center gap-x-8">
+              <button type="button" onClick={() => send({ type: "new-here" })} className={textLink}>
+                Create a profile
+              </button>
+              <Link href="/grownups" className={textLink}>
+                Grown ups report
+              </Link>
+            </div>
+          </>
+        )}
+        {(start.at==="profiles" || start.at==="name") &&
+          <AdultAccess key={start.at} initial={start.at==="profiles"?"signin":"signup"} />}
+      </main>
+    </div>
+  );
+}
+
+export function Entry({entry}: {entry?: "signin"|"signup"}) {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-[var(--paper)]" />}>
+      <StartJourney entry={entry} />
+    </Suspense>
+  );
+}

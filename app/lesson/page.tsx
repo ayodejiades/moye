@@ -1,7 +1,7 @@
 "use client";
 
 import { Suspense, useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { AccessibilitySheet } from "@/components/accessibility-sheet";
 import { AnswerList } from "@/components/lesson/answer-list";
 import { FeedbackStrip } from "@/components/lesson/feedback-strip";
@@ -18,7 +18,8 @@ import { getQuestionsForLevel, SKILL_TITLES, TOTAL_QUESTION_COUNT } from "@/lib/
 import { SKILL_NODES } from "@/lib/levels";
 import { firstRun, isLastInRun, nextRun, type Run, type RunEvent } from "@/lib/lesson-run";
 import { firstTurn, nextTurn } from "@/lib/lesson-turn";
-import { updatePKnown, type MasteryUpdateResult } from "@/lib/mastery";
+import { selectAt, observeSkill } from "@/lib/next-item";
+import { type MasteryUpdateResult } from "@/lib/mastery";
 import { useMoyeStore } from "@/lib/moye-store";
 import {
   getEncouragementPhrase,
@@ -49,7 +50,10 @@ function storedEnergy(): EnergyLevel | null {
 
 function LessonPlayerContent() {
   const router = useRouter();
-  const levelId = useSearchParams().get("level") || "s1";
+  const route = useParams<{id?: string}>();
+  const query = useSearchParams();
+  const candidate = route?.id || query.get("level") || "s1";
+  const levelId = SKILL_NODES.some(n => n.id === candidate) ? candidate : "s1";
   const { panelOpen, setPanelOpen, readingRuler, setReadingRuler, soundEnabled, narrationLanguage } = useAccessibility();
   const { state, earnHoney, logAttempt, updateSkillMastery, completeLevelAndUnlockNext } = useMoyeStore();
   const { speech, toggle: toggleSpeech, stop: stopSpeech } = useReadAloud();
@@ -70,14 +74,15 @@ function LessonPlayerContent() {
   // A tired child's three questions end kindly, but the level waits for a fuller day.
   const coversLevel = energy !== "tired";
   const [run, sendRun] = useReducer(
-    (current: Run<Question>, event: RunEvent) => nextRun(current, event),
+    (current: Run<Question>, event: RunEvent | { type: "advance"; queue: Question[] }) =>
+      event.type === "advance" ? nextRun({ ...current, queue: event.queue }, { type: "next" }) : nextRun(current, event),
     session,
-    firstRun<Question>,
+    (initial) => firstRun(selectAt(initial, 0, initial.length, state.skillMastery)),
   );
   // Skills this child has already worked through together (features.md B5).
   const [skillsWithExample, setSkillsWithExample] = useState<string[]>([]);
   const [turn, sendTurn] = useReducer(nextTurn, undefined, () =>
-    firstTurn(needsExample(levelQuestions, levelQuestions[0], [])),
+    firstTurn(needsExample(levelQuestions, run.queue[0], [])),
   );
   const [mastery, setMastery] = useState<MasteryUpdateResult | null>(null);
   const [paused, setPaused] = useState(false);
@@ -147,7 +152,9 @@ function LessonPlayerContent() {
       if (!option) return;
       playChime("tap", soundEnabled);
 
-      const next = updatePKnown(mastery?.newPKnown ?? 0.5, option.isCorrect);
+      // Retry taps are useful practice. Only the first independent answer updates the estimate.
+      const independent = turn.phase === "asking" && run.index < session.length;
+      const next = independent ? observeSkill(state.skillMastery, question.skillId, option.isCorrect) : null;
       setMastery(next);
       logAttempt({
         questionId: question.id,
@@ -155,7 +162,7 @@ function LessonPlayerContent() {
         isCorrect: option.isCorrect,
         misconceptionTag: option.isCorrect ? undefined : option.misconceptionTag,
       });
-      updateSkillMastery(question.skillId, next.newPKnown, next.recommendedTier);
+      if (next) updateSkillMastery(question.skillId, next.newPKnown, next.recommendedTier);
       sendRun({ type: option.isCorrect ? "solved" : "missed" });
 
       if (!option.isCorrect) {
@@ -163,25 +170,34 @@ function LessonPlayerContent() {
         playChime("retry", soundEnabled);
         return;
       }
-      const reward = earnHoney(Date.now());
+      const reward = run.mastered.includes(question.id)
+        ? { amount: 0, dropType: "small" as const, capped: false, newDailyTotal: state.honeyToday?.amount ?? 0, hitDailyCap: false }
+        : earnHoney(Date.now());
       sendTurn({ type: "solved", optionId, reward });
-      if (isLast && coversLevel) completeLevelAndUnlockNext(levelId);
+      if (isLast && coversLevel && new Set([...run.mastered, question.id]).size === session.length) completeLevelAndUnlockNext(levelId);
       playChime(isLast ? "complete" : "correct", soundEnabled);
     },
-    [turn.phase, paused, rendered.options, soundEnabled, mastery, logAttempt, question, updateSkillMastery,
+    [turn.phase, paused, rendered.options, soundEnabled, state.skillMastery, state.honeyToday, run, session.length, logAttempt, question, updateSkillMastery,
       earnHoney, isLast, coversLevel, completeLevelAndUnlockNext, levelId],
   );
 
   // Every answer is already written to the store, so leaving has nothing to save.
-  const leave = useCallback(() => router.push("/learn"), [router]);
+  const leave = useCallback(() => { stopSpeech(); router.push("/learn"); }, [router, stopSpeech]);
 
   const goOn = useCallback(() => {
     stopSpeech();
     // A miss on the last question queues it again, so "last" here means a right answer.
+    if (isLast && turn.phase !== "right") {
+      sendTurn({type:"next",hasExample:false});
+      mainRef.current?.querySelector("h1")?.focus();
+      return;
+    }
     if (isLast) return router.push(doneHref);
-    sendTurn({ type: "next", hasExample: needsExample(levelQuestions, run.queue[run.index + 1], skillsWithExample) });
-    sendRun({ type: "next" });
-  }, [isLast, router, doneHref, stopSpeech, levelQuestions, run, skillsWithExample]);
+    const queue = selectAt(run.queue, run.index + 1, session.length, state.skillMastery);
+    sendTurn({ type: "next", hasExample: needsExample(levelQuestions, queue[run.index + 1], skillsWithExample) });
+    setMastery(null);
+    sendRun({ type: "advance", queue });
+  }, [isLast, turn.phase, router, doneHref, stopSpeech, levelQuestions, run, skillsWithExample, session.length, state.skillMastery]);
 
   const pause = useCallback(
     (value: boolean) => {
@@ -193,6 +209,7 @@ function LessonPlayerContent() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (panelOpen || e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
       const key = e.key.toLowerCase();
       // While paused only Resume (P) and the way out (Escape) work: the question is hidden.
@@ -235,16 +252,6 @@ function LessonPlayerContent() {
 
   const menu = (
     <div className="flex flex-col gap-3 sm:flex-row">
-      <button
-        type="button"
-        onClick={() => {
-          setPanelOpen(false);
-          pause(!paused);
-        }}
-        className="btn-3d btn-3d-plum flex-1 text-base"
-      >
-        {paused ? "Resume" : "Pause"}
-      </button>
       <button type="button" onClick={() => setReadingRuler(!readingRuler)} aria-pressed={readingRuler} className={`btn-3d btn-3d-card flex-1 text-base ${readingRuler ? "selected" : ""}`}>
         {readingRuler ? "Reading ruler on" : "Reading ruler off"}
       </button>
@@ -254,14 +261,15 @@ function LessonPlayerContent() {
   return (
     <div className="flex min-h-screen flex-col bg-[var(--paper)] text-[var(--plum-900)]">
       <AccessibilitySheet lessonControls={menu} />
-      <LessonHeader done={run.mastered.length} total={session.length} onLeave={leave} onMenu={() => setPanelOpen(true)} />
+      <LessonHeader done={run.mastered.length} total={session.length} onLeave={leave} paused={paused} onPause={() => pause(!paused)} onMenu={() => setPanelOpen(true)} />
 
-      <main ref={mainRef} className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center px-4 py-6">
+      <main ref={mainRef} data-lesson-place={levelId.startsWith("r")?"library":"lagoon"} className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center px-4 py-6">
         {paused ? (
+          <section className="rest-panel">
           <div className="flex flex-col items-center gap-4 text-center">
             <ChildMoyo lesson="paused" />
             <h1 className="text-2xl font-bold">Lesson Paused</h1>
-            <p className="text-lg text-[var(--fg-muted)]">Everything you answered is saved.</p>
+            <p className="text-lg text-[var(--fg-muted)]">Take a break. Come back when you are ready.</p>
             <button type="button" onClick={() => pause(false)} className="btn-3d btn-3d-plum w-full max-w-xs text-base">
               Resume
             </button>
@@ -269,6 +277,7 @@ function LessonPlayerContent() {
               Stop for now
             </button>
           </div>
+          </section>
         ) : example ? (
           <WorkedExamplePanel
             example={example}
@@ -310,22 +319,24 @@ function LessonPlayerContent() {
                 </>
               }
             >
-              <AnswerList options={rendered.options} turn={turn} onPick={pick} />
+              <AnswerList onHear={toggleSpeech} options={rendered.options} turn={turn} onPick={pick} />
               <p data-demo="difficulty-indicator" className="text-center text-base text-[var(--fg-muted)]">
-                Moyo thinks this is: {ZONE_WORDS[mastery?.zone ?? "just-right"]}
+                {mastery ? ZONE_WORDS[mastery.zone] : "Take your time."}
               </p>
             </QuestionCard>
         )}
       </main>
 
       {!paused && (
-        <FeedbackStrip turn={turn} sentence={sentence} balance={state.honeyBalance} finishHref={finished ? doneHref : null} onContinue={goOn} />
+        <FeedbackStrip retryHere={isLast && turn.phase === "almost"} turn={turn} sentence={sentence} balance={state.honeyBalance} finishHref={finished ? doneHref : null} onContinue={goOn} />
       )}
     </div>
   );
 }
 
 export default function LessonPlayerPage() {
+  const { mounted } = useMoyeStore();
+  if (!mounted) return <p role="status">Opening your lesson…</p>;
   return (
     <Suspense fallback={<div className="min-h-screen bg-[var(--paper)]" />}>
       <LessonPlayerContent />

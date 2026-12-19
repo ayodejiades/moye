@@ -505,3 +505,142 @@ html.large-text-mode body {
   opacity: 1 !important;
   transform: none !important;
 }
+
+/* Keep the prompt on its own line when the companion leaves too little space. */
+.question-card h1 {
+  font-size: max(var(--font-question-size), 1.75rem);
+  line-height: 1.6;
+}
+@media (max-width: 30rem) {
+  .question-card h1 { flex-basis: 100%; }
+}
+.question-card [data-demo="read-aloud"] {
+  min-height: 56px;
+  min-width: 56px;
+  font-size: 1rem;
+}
+
+/* Keep the text measure independent of whichever Moyo pose is installed. */
+.question-card, [data-demo="worked-example"] {
+  width: 100%;
+  max-width: 40rem;
+  margin-inline: auto;
+  overflow-wrap: anywhere;
+}
+.question-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1rem;
+}
+.question-card > * { grid-column: 1 / -1; }
+.question-card > :first-child {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .75rem;
+}
+.question-card > :first-child > :first-child:not(.reading-ruler-guide):not(h1),
+.question-card > :first-child > .reading-ruler-guide + :not(h1) {
+  max-width: 4rem;
+  height: 4rem;
+}
+.question-card > :first-child h1 {
+  width: 100%;
+  text-wrap: pretty;
+  letter-spacing: normal;
+  scroll-margin-top: 1rem;
+}
+.question-card [data-demo="read-aloud"] {
+  grid-row: 1;
+  grid-column: 2;
+  justify-self: end;
+  z-index: 2;
+}
+.question-card > :first-child { grid-row: 1; }
+.question-card [data-answer] {
+  white-space: normal;
+  text-align: start;
+  height: auto;
+  overflow-wrap: anywhere;
+  font-size: max(1.25rem, var(--font-body-size, 1.25rem));
+  line-height: 1.5;
+}
+.question-card [data-answer]:focus-visible,
+.question-card button:focus-visible,
+[data-demo="worked-example"] button:focus-visible {
+  outline: 3px solid var(--plum-900);
+  outline-offset: 4px;
+}
+[data-demo="worked-example"] button { min-height: 56px; font-size: 1rem; }
+[data-demo="worked-example"] ol { line-height: 1.6; }
+@media (max-width: 30rem) {
+  [data-demo="worked-example"] > :nth-child(2) { padding: 1rem; }
+  [data-demo="worked-example"] h1 { flex-basis: 100%; }
+}
+@media (max-width: 22rem) {
+  .question-card { display: flex; }
+}
+
+/* One shallow, noninteractive scene between the title and the toy. */
+.landing-edge {
+  pointer-events: none;
+  width: 100%;
+  max-width: 45rem;
+  aspect-ratio: 720 / 92;
+  flex-shrink: 0;
+  margin-inline: auto;
+  background: center bottom / contain no-repeat;
+}
+.landing-edge[data-land="courses"] { background-image: url("/scenes/edge-courses.webp"); }
+.landing-edge[data-land="desk"] { background-image: url("/scenes/edge-desk.webp"); }
+.landing-edge[data-land="still"] { background-image: url("/scenes/edge-still.webp"); }
+.landing-edge[data-land="shelf"] { background-image: url("/scenes/edge-shelf.webp"); }
+.landing-edge[data-land="trail"] { background-image: url("/scenes/edge-trail.webp"); }
+.landing-edge[data-land="binding"] { background-image: url("/scenes/edge-binding.webp"); }
+.reduced-motion-mode .landing-edge { display: none; }
+@media (forced-colors: active), (prefers-reduced-motion: reduce), print {
+  .landing-edge { display: none; }
+}
+
+/* A deliberate change of angle uses two renders, never a scroll loop. */
+.place-angle { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  button:focus-visible .place-angle, .theme-choice:active .place-angle { opacity: 1; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  button:hover .place-angle { opacity: 1; }
+}
+.reduced-motion-mode .place-angle, .reduced-motion-mode .place-still { display: none; }
+@media (forced-colors: active), print {
+  .place-still, .place-angle { display: none; }
+}
+
+.rest-panel { position: relative; }
+.rest-panel::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: 0 0 auto;
+  width: min(100%, 22rem);
+  height: 12rem;
+  margin-inline: auto;
+  border-radius: 1rem;
+  background: url("/scenes/garden.webp") center / cover no-repeat;
+}
+.rest-panel > div > :first-child { position: relative; margin-bottom: 2rem; }
+@media (forced-colors: active), print {
+  .rest-panel::before { display: none; }
+}
+.reduced-motion-mode .rest-panel::before { display: none; }
+
+/* Only the mascot gets a small scenic recess. The prompt and answers stay plain.
+   Backgrounds have no hit area, movement, counters or effects on line wrapping. */
+[data-lesson-place="library"] { --lesson-place: url("/scenes/library.webp"); }
+[data-lesson-place="lagoon"] { --lesson-place: url("/scenes/lagoon.webp"); }
+@media (min-width: 23rem) and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  [data-lesson-place] .question-card > :first-child > span[aria-hidden="true"],
+  [data-lesson-place] .question-card > :first-child > span.shrink-0 {
+    background: var(--lesson-place) center / cover no-repeat;
+    border-radius: 1rem;
+  }
+}
+.reduced-motion-mode [data-lesson-place] { --lesson-place: none; }

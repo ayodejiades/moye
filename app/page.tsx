@@ -13,8 +13,6 @@ const FRAMEWORKS = [
   { name: "Nigeria (UBE)", flag: "ng" },
   { name: "England (NC)", flag: "uk" },
   { name: "US (Common Core)", flag: "us" },
-  { name: "India (CBSE)", flag: "in" },
-  { name: "Australia (AC)", flag: "au" },
 ] as const;
 
 function FrameworkFlag({ flag }: { flag: (typeof FRAMEWORKS)[number]["flag"] }) {
@@ -47,29 +45,7 @@ function FrameworkFlag({ flag }: { flag: (typeof FRAMEWORKS)[number]["flag"] }) 
       </svg>
     );
   }
-  if (flag === "in") {
-    return (
-      <svg width="18" height="13" viewBox="0 0 18 13" fill="none" className="inline-block shrink-0" aria-hidden="true">
-        <rect width="18" height="13" fill="#FF9933" />
-        <rect y="4.33" width="18" height="4.34" fill="#FFFFFF" />
-        <rect y="8.67" width="18" height="4.33" fill="#138808" />
-        <circle cx="9" cy="6.5" r="1.5" fill="none" stroke="#000080" strokeWidth="0.8" />
-      </svg>
-    );
-  }
-  return (
-    <svg width="18" height="13" viewBox="0 0 18 13" fill="none" className="inline-block shrink-0" aria-hidden="true">
-      <rect width="18" height="13" fill="#00247D" />
-      <rect width="9" height="6.5" fill="#012169" />
-      <path d="M0 0L9 6.5M9 0L0 6.5" stroke="#C8102E" strokeWidth="0.6" />
-      <path d="M4.5 0V6.5M0 3.25H9" stroke="#C8102E" strokeWidth="1.2" />
-      <circle cx="4.5" cy="9.5" r="0.9" fill="#FFF" />
-      <circle cx="13.5" cy="3.5" r="0.6" fill="#FFF" />
-      <circle cx="15" cy="5.5" r="0.6" fill="#FFF" />
-      <circle cx="13.5" cy="8" r="0.6" fill="#FFF" />
-      <circle cx="12" cy="6" r="0.6" fill="#FFF" />
-    </svg>
-  );
+  return null;
 }
 
 export default function LandingPage() {
@@ -135,14 +111,13 @@ export default function LandingPage() {
         {/* Curriculum strip */}
         <Reveal>
           <div
-            className="bg-[var(--meadow)] py-4 px-6 overflow-x-auto"
-            tabIndex={0}
+            className="bg-[var(--meadow)] py-4 px-6"
             role="group"
-            aria-label="Curriculum alignment, scrolls sideways on a small screen"
+            aria-label="Available course examples"
           >
-            <div className="mx-auto w-max flex items-center gap-4 whitespace-nowrap">
-              <span className="text-xs font-bold text-[var(--fg-muted)] shrink-0">Aligned to</span>
-              <div className="flex items-center gap-6 text-sm font-semibold text-[var(--plum-900)] shrink-0">
+            <div className="mx-auto max-w-6xl flex flex-wrap justify-center items-center gap-4">
+              <span className="text-xs font-bold text-[var(--fg-muted)] shrink-0">Available courses</span>
+              <div className="flex flex-wrap justify-center items-center gap-4 text-base font-semibold text-[var(--plum-900)]">
                 {FRAMEWORKS.map((f) => (
                   <span
                     key={f.name}
@@ -154,6 +129,7 @@ export default function LandingPage() {
                 ))}
               </div>
             </div>
+            <div aria-hidden="true" className="landing-edge" data-land="courses" />
           </div>
         </Reveal>
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useAccessibility, type ReadingTint } from "@/lib/accessibility-context";
 import { TOTAL_QUESTION_COUNT } from "@/lib/lesson-bank";
 import {
@@ -51,15 +51,17 @@ export function AccessibilitySheet({ lessonControls }: { lessonControls?: React.
     };
   }, [panelOpen]);
 
-  // Escape closes the sheet. The lesson player watches for Escape to leave the lesson and
-  // deliberately stands aside while this dialog is open.
+  const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setPanelOpen(false);
+    const el = dialog.current;
+    if (!panelOpen || !el) return;
+    const opener = document.activeElement;
+    el.showModal();
+    return () => {
+      el.close();
+      if (opener instanceof HTMLElement && opener.isConnected) opener.focus();
     };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [setPanelOpen]);
+  }, [panelOpen]);
 
   if (!panelOpen) return null;
 
@@ -73,11 +75,9 @@ export function AccessibilitySheet({ lessonControls }: { lessonControls?: React.
 
 
   return (
-    <div
-      role="dialog"
-      aria-label="Accessibility settings"
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 backdrop-blur-xs p-4"
-    >
+    <dialog ref={dialog} aria-label="Accessibility settings"
+      onCancel={(event) => { event.preventDefault(); setPanelOpen(false); }}
+      className="m-auto w-full max-w-lg bg-transparent p-4 backdrop:bg-black/40">
       <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl border-2 border-[var(--border)] text-[var(--plum-900)] max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between pb-4 border-b border-[var(--border)]">
           <div>
@@ -88,9 +88,9 @@ export function AccessibilitySheet({ lessonControls }: { lessonControls?: React.
             type="button"
             onClick={() => setPanelOpen(false)}
             aria-label="Close accessibility settings"
-            className="rounded-lg p-2 hover:bg-[var(--plum-100)] flex items-center justify-center border border-transparent hover:border-[var(--border)]"
+            className="min-h-14 min-w-14 rounded-lg p-2 hover:bg-[var(--plum-100)] flex items-center justify-center border border-transparent hover:border-[var(--border)]"
           >
-            <CloseIcon size={18} />
+            <CloseIcon size={18} />Close
           </button>
         </div>
 
@@ -111,7 +111,7 @@ export function AccessibilitySheet({ lessonControls }: { lessonControls?: React.
                 aria-pressed={dyslexicFont}
                 aria-label="Reading friendly spacing"
                 onClick={() => setDyslexicFont(!dyslexicFont)}
-                className={`px-3 py-1 rounded-lg text-xs font-bold border transition-colors shrink-0 ${
+                className={`min-h-14 min-w-14 px-3 py-2 rounded-lg text-sm font-bold border transition-colors shrink-0 ${
                   dyslexicFont
                     ? "bg-[var(--teal-700)] text-white border-[var(--teal-700)] shadow-xs"
                     : "bg-[var(--plum-100)] text-[var(--plum-900)] border-[var(--border)]"
@@ -189,7 +189,7 @@ export function AccessibilitySheet({ lessonControls }: { lessonControls?: React.
                   </div>
                   <button
                     type="button"
-                    onClick={() => setReadingRuler(!readingRuler)}
+                    aria-label="Reading ruler" aria-pressed={readingRuler} onClick={() => setReadingRuler(!readingRuler)}
                     className={`px-3 py-2 rounded-lg text-xs font-bold border transition-colors ${
                       readingRuler
                         ? "bg-[var(--teal-700)] text-white border-[var(--teal-700)]"
@@ -208,7 +208,7 @@ export function AccessibilitySheet({ lessonControls }: { lessonControls?: React.
                   </div>
                   <button
                     type="button"
-                    onClick={() => setWordHighlight(!wordHighlight)}
+                    aria-label="Word highlighting" aria-pressed={wordHighlight} onClick={() => setWordHighlight(!wordHighlight)}
                     className={`px-3 py-2 rounded-lg text-xs font-bold border transition-colors ${
                       wordHighlight
                         ? "bg-[var(--teal-700)] text-white border-[var(--teal-700)]"
@@ -230,8 +230,8 @@ export function AccessibilitySheet({ lessonControls }: { lessonControls?: React.
             </div>
             <button
               type="button"
-              onClick={() => setReducedMotion(!reducedMotion)}
-              className={`px-3 py-1 rounded-lg text-xs font-bold border transition-colors ${
+              aria-label="Calm Motion" aria-pressed={reducedMotion} onClick={() => setReducedMotion(!reducedMotion)}
+              className={`min-h-14 min-w-14 px-3 py-2 rounded-lg text-sm font-bold border transition-colors ${
                 reducedMotion
                   ? "bg-[var(--teal-700)] text-white border-[var(--teal-700)]"
                   : "bg-[var(--plum-100)] text-[var(--plum-900)] border-[var(--border)]"
@@ -249,8 +249,8 @@ export function AccessibilitySheet({ lessonControls }: { lessonControls?: React.
             </div>
             <button
               type="button"
-              onClick={() => setLargeText(!largeText)}
-              className={`px-3 py-1 rounded-lg text-xs font-bold border transition-colors ${
+              aria-label="Extra Large Text" aria-pressed={largeText} onClick={() => setLargeText(!largeText)}
+              className={`min-h-14 min-w-14 px-3 py-2 rounded-lg text-sm font-bold border transition-colors ${
                 largeText
                   ? "bg-[var(--teal-700)] text-white border-[var(--teal-700)]"
                   : "bg-[var(--plum-100)] text-[var(--plum-900)] border-[var(--border)]"
@@ -268,8 +268,8 @@ export function AccessibilitySheet({ lessonControls }: { lessonControls?: React.
             </div>
             <button
               type="button"
-              onClick={() => setSoundEnabled(!soundEnabled)}
-              className={`px-3 py-1 rounded-lg text-xs font-bold border transition-colors ${
+              aria-label="Sound Feedback" aria-pressed={soundEnabled} onClick={() => setSoundEnabled(!soundEnabled)}
+              className={`min-h-14 min-w-14 px-3 py-2 rounded-lg text-sm font-bold border transition-colors ${
                 soundEnabled
                   ? "bg-[var(--teal-700)] text-white border-[var(--teal-700)]"
                   : "bg-[var(--plum-100)] text-[var(--plum-900)] border-[var(--border)]"
@@ -372,7 +372,7 @@ export function AccessibilitySheet({ lessonControls }: { lessonControls?: React.
               <span className="font-mono text-xs">{speechSpeed}x</span>
             </div>
             <input
-              type="range"
+              type="range" aria-label="Read aloud speed"
               min="0.75"
               max="1.25"
               step="0.05"
@@ -393,6 +393,6 @@ export function AccessibilitySheet({ lessonControls }: { lessonControls?: React.
           </button>
         </div>
       </div>
-    </div>
+    </dialog>
   );
 }

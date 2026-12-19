@@ -39,11 +39,12 @@ export function Playground() {
         </Reveal>
         <Reveal>
           <p className="pt-8 text-center text-lg text-[var(--fg-muted)]">
-            Parents and teachers get a weekly report in plain words.{" "}
+            See what a weekly report could look like.{" "}
             <Link href="/grownups" className="inline-flex min-h-11 items-center font-semibold text-[var(--plum-700)] underline underline-offset-4">
-              See one
+              View a sample report
             </Link>
           </p>
+          <div aria-hidden="true" className="landing-edge" data-land="desk" />
         </Reveal>
       </div>
 
