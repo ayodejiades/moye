@@ -56,7 +56,7 @@ function LessonPlayerContent() {
   const candidate = route?.id || query.get("level") || "s1";
   const levelId = SKILL_NODES.some(n => n.id === candidate) ? candidate : "s1";
   const { panelOpen, setPanelOpen, readingRuler, setReadingRuler, soundEnabled, narrationLanguage } = useAccessibility();
-  const { state, earnHoney, logAttempt, updateSkillMastery, completeLevelAndUnlockNext } = useMoyeStore();
+  const { state, saveStatus, earnHoney, logAttempt, updateSkillMastery, completeLevelAndUnlockNext } = useMoyeStore();
   const { speech, toggle: toggleSpeech, stop: stopSpeech } = useReadAloud();
 
   // The voices this device has, so the language note can say what the child will hear.
@@ -276,6 +276,11 @@ function LessonPlayerContent() {
       <AccessibilitySheet lessonControls={menu} />
       <LessonHeader done={run.mastered.length} total={session.length} onLeave={leave} paused={paused} onPause={() => pause(!paused)} onMenu={() => setPanelOpen(true)} />
 
+      {saveStatus === "unsaved" && (
+        <p role="status" className="mx-auto w-full max-w-2xl px-4 pt-3 text-base font-semibold text-[var(--plum-700)]">
+          This device is not keeping your progress right now. You can carry on, but it will be lost if you close this page.
+        </p>
+      )}
       <main ref={mainRef} data-lesson-place={levelId.startsWith("r")?"library":"lagoon"} className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center px-4 py-6">
         {paused ? (
           <section className="rest-panel">

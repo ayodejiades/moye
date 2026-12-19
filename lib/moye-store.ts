@@ -186,11 +186,68 @@ export function switchProfilePatch(current: MoyeAppState, target: UserProfile): 
   };
 }
 
+/**
+ * The patch that removes one learner and everything stored under them: their progress, honey,
+ * attempts and cosmetics live on the profile, so dropping it drops them. Every other learner is
+ * left exactly as it was. If the removed learner was signed in, the first remaining learner
+ * takes over with their own saved progress, or the device returns to a blank start.
+ */
+export function removeProfilePatch(current: MoyeAppState, id: string): Partial<MoyeAppState> {
+  if (!current.profiles.some((p) => p.id === id)) return {};
+  const remaining = current.profiles.filter((p) => p.id !== id);
+  if (id !== current.currentProfileId) return { profiles: remaining };
+  const next = remaining[0];
+  if (!next) {
+    return {
+      profiles: [],
+      currentProfileId: "",
+      activeProfileName: "",
+      userRole: "learner",
+      userEmail: "",
+      honeyBalance: 0,
+      streakDays: 0,
+      ...FRESH_PROGRESS,
+    };
+  }
+  // Switch from a state that no longer holds the removed learner, so nothing is saved back to them.
+  const without: MoyeAppState = { ...current, profiles: remaining, currentProfileId: next.id };
+  return { ...switchProfilePatch(without, next), profiles: remaining };
+}
+
 let cachedRaw: string | null = null;
 let cachedState: MoyeAppState = DEFAULT_STATE;
 
+/**
+ * Whether what is on screen is also on the device. "unsaved" means storage refused the write
+ * (full, blocked or private mode): the child can carry on, but the screen must not claim a save.
+ * "recovered" means the saved text was damaged and a copy was kept for supervised recovery.
+ */
+export type SaveStatus = "saved" | "unsaved" | "recovered";
+let saveStatus: SaveStatus = "saved";
+let damagedRaw: string | null = null;
+// The newest state when storage refused it, and what storage held then. Another tab's write replaces it.
+let unsaved: { state: MoyeAppState; rawThen: string | null } | null = null;
+function rawNow(): string | null {
+  try {
+    return localStorage.getItem(STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+export function getSaveStatus(): SaveStatus {
+  return saveStatus;
+}
+export function resetStoreCacheForTests() {
+  cachedRaw = null;
+  cachedState = DEFAULT_STATE;
+  saveStatus = "saved";
+  damagedRaw = null;
+  unsaved = null;
+}
+
 export function getMoyeState(): MoyeAppState {
   if (typeof window === "undefined") return DEFAULT_STATE;
+  if (unsaved && rawNow() === unsaved.rawThen) return unsaved.state;
   try {
     let raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) {
@@ -234,6 +291,16 @@ export function getMoyeState(): MoyeAppState {
     };
     return cachedState;
   } catch {
+    // Unreadable text is not thrown away: the next save would overwrite it. Keep it aside first.
+    try {
+      const bad = localStorage.getItem(STORAGE_KEY);
+      if (bad && bad !== damagedRaw) {
+        damagedRaw = bad;
+        saveStatus = "recovered";
+      }
+    } catch {
+      saveStatus = "unsaved";
+    }
     return DEFAULT_STATE;
   }
 }
@@ -264,14 +331,27 @@ export function saveMoyeState(state: Partial<MoyeAppState>): MoyeAppState {
     );
   }
   if (typeof window !== "undefined") {
+    // What the child just did stays on screen even if the device refuses to keep it.
+    cachedState = updated;
     try {
+      if (damagedRaw !== null) {
+        localStorage.setItem(`moye_recovery_${Date.now()}`, damagedRaw);
+        damagedRaw = null;
+      }
       const serialized = JSON.stringify(updated);
       localStorage.setItem(STORAGE_KEY, serialized);
       cachedRaw = serialized;
-      cachedState = updated;
+      unsaved = null;
+      saveStatus = "saved";
+    } catch {
+      cachedRaw = null;
+      unsaved = { state: updated, rawThen: rawNow() };
+      saveStatus = "unsaved";
+    }
+    try {
       window.dispatchEvent(new Event("moye_state_updated"));
     } catch {
-      // Storage unavailable
+      // No window events: nothing to tell.
     }
   }
   return updated;
@@ -429,6 +509,7 @@ export function useMoyeStore() {
   return {
     state,
     mounted,
+    saveStatus: getSaveStatus(),
     earnHoney,
     spendHoney,
     logAttempt,
