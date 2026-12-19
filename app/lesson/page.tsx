@@ -22,7 +22,8 @@ import { commitLessonAnswer, seedFrom } from "@/lib/lesson-commit";
 import { selectAt } from "@/lib/next-item";
 import { localDay } from "@/lib/honey";
 import { type MasteryUpdateResult } from "@/lib/mastery";
-import { useMoyeStore } from "@/lib/moye-store";
+import { getStorageStatus, setAsideDamagedState, useMoyeStore } from "@/lib/moye-store";
+import { lessonAccess, type LessonAccess } from "@/lib/lesson-access";
 import {
   getEncouragementPhrase,
   getLocalizedQuestionContent,
@@ -50,12 +51,8 @@ function storedEnergy(): EnergyLevel | null {
   }
 }
 
-function LessonPlayerContent() {
+function LessonPlayerContent({ levelId }: { levelId: string }) {
   const router = useRouter();
-  const route = useParams<{id?: string}>();
-  const query = useSearchParams();
-  const candidate = route?.id || query.get("level") || "s1";
-  const levelId = SKILL_NODES.some(n => n.id === candidate) ? candidate : "s1";
   const { panelOpen, setPanelOpen, readingRuler, setReadingRuler, soundEnabled, narrationLanguage } = useAccessibility();
   const { state } = useMoyeStore();
   // The learner this lesson opened for. A different active profile refuses every answer.
@@ -64,6 +61,8 @@ function LessonPlayerContent() {
   const [runId] = useState(() => `${levelId}:${localDay()}`);
   const tapSeq = useRef(0);
   const [saveProblem, setSaveProblem] = useState<string | null>(null);
+  // Known before the first question: a blocked or unreadable device must say so before any answer.
+  const [storage] = useState(getStorageStatus);
   const { speech, toggle: toggleSpeech, stop: stopSpeech } = useReadAloud();
 
   // The voices this device has, so the language note can say what the child will hear.
@@ -285,6 +284,26 @@ function LessonPlayerContent() {
       <AccessibilitySheet lessonControls={menu} />
       <LessonHeader done={run.mastered.length} total={session.length} onLeave={leave} paused={paused} onPause={() => pause(!paused)} onMenu={() => setPanelOpen(true)} />
 
+      {storage === "unavailable" && (
+        <p role="alert" className="mx-auto w-full max-w-2xl px-4 pt-4 text-base text-[var(--plum-700)]">
+          This browser will not keep progress, so answers here are not saved. Practice still works.
+        </p>
+      )}
+      {storage === "damaged" && (
+        <div role="alert" className="mx-auto flex w-full max-w-2xl flex-col gap-3 px-4 pt-4 text-base text-[var(--plum-700)]">
+          <p>This device&apos;s saved progress cannot be read, so nothing new is saved. The old copy is still on the device.</p>
+          <button
+            type="button"
+            className="btn-3d btn-3d-card text-base"
+            onClick={() => {
+              if (setAsideDamagedState()) window.location.reload();
+            }}
+          >
+            Keep the old copy and start again on this device
+          </button>
+        </div>
+      )}
+
       <main ref={mainRef} data-lesson-place={levelId.startsWith("r")?"library":"lagoon"} className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center px-4 py-6">
         {paused ? (
           <section className="rest-panel">
@@ -359,12 +378,42 @@ function LessonPlayerContent() {
   );
 }
 
+function LockedLesson({ access }: { access: Exclude<LessonAccess, { kind: "open" }> }) {
+  const text =
+    access.kind === "locked"
+      ? "This lesson opens after the one before it."
+      : access.kind === "empty"
+        ? "No questions are ready for this lesson yet."
+        : "This lesson is not in Moye.";
+  return (
+    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-center justify-center gap-4 px-4 py-10 text-center">
+      <h1 className="text-2xl font-bold text-[var(--plum-900)]">{text}</h1>
+      <a href="/learn" className="btn-3d btn-3d-plum w-full max-w-xs text-base">
+        Back to the learning map
+      </a>
+    </main>
+  );
+}
+
+/** Opens a lesson only when the stored unlocks and the bank allow it. Nothing else is mounted otherwise. */
+function LessonGate() {
+  const route = useParams<{ id?: string }>();
+  const query = useSearchParams();
+  const { state } = useMoyeStore();
+  const candidate = route?.id || query.get("level");
+  const known = SKILL_NODES.some((n) => n.id === (candidate || "s1"));
+  const bank = known ? getQuestionsForLevel(candidate || "s1").length : 0;
+  const access = lessonAccess(candidate, state.unlockedLevels, SKILL_NODES.map((n) => n.id), bank);
+  if (access.kind !== "open") return <LockedLesson access={access} />;
+  return <LessonPlayerContent levelId={access.levelId} />;
+}
+
 export default function LessonPlayerPage() {
   const { mounted } = useMoyeStore();
   if (!mounted) return <p role="status">Opening your lesson…</p>;
   return (
     <Suspense fallback={<div className="min-h-screen bg-[var(--paper)]" />}>
-      <LessonPlayerContent />
+      <LessonGate />
     </Suspense>
   );
 }

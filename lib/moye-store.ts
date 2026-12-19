@@ -191,19 +191,34 @@ export function switchProfilePatch(current: MoyeAppState, target: UserProfile): 
 let cachedRaw: string | null = null;
 let cachedState: MoyeAppState = DEFAULT_STATE;
 
+export type StorageStatus = "ok" | "empty" | "damaged" | "unavailable";
+let storageStatus: StorageStatus = "ok";
+
+/** What the last read found. "damaged" means bytes exist but cannot be read, so nothing may overwrite them. */
+export function getStorageStatus(): StorageStatus {
+  return storageStatus;
+}
+
 export function getMoyeState(): MoyeAppState {
   if (typeof window === "undefined") return DEFAULT_STATE;
+  let raw: string | null;
   try {
-    let raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) {
-      const legacyRaw = localStorage.getItem("moye_global_state_v1");
-      if (legacyRaw) {
-        raw = legacyRaw;
-      }
-    }
-    if (!raw) return DEFAULT_STATE;
-    if (raw === cachedRaw) return cachedState;
-
+    raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) raw = localStorage.getItem("moye_global_state_v1");
+  } catch {
+    // Blocked storage (private mode, disabled site data): the app runs, and nothing is kept.
+    storageStatus = "unavailable";
+    return DEFAULT_STATE;
+  }
+  if (!raw) {
+    storageStatus = "empty";
+    return DEFAULT_STATE;
+  }
+  if (raw === cachedRaw) {
+    storageStatus = "ok";
+    return cachedState;
+  }
+  try {
     const parsed = JSON.parse(raw);
     const updatedProfiles = (parsed.profiles || DEFAULT_PROFILES)
       .map((p: UserProfile) => {
@@ -234,9 +249,27 @@ export function getMoyeState(): MoyeAppState {
       activeProfileName: activeStillExists || !fallback ? activeProfileName : fallback.name,
       currentProfileId: activeStillExists || !fallback ? currentProfileId : fallback.id,
     };
+    storageStatus = "ok";
     return cachedState;
   } catch {
+    // Unreadable bytes. Keep them: the next write is refused until a learner chooses to set them aside.
+    storageStatus = "damaged";
     return DEFAULT_STATE;
+  }
+}
+
+/** Moves unreadable bytes to a separate key with a time stamp, then starts an empty record. Never deletes silently. */
+export function setAsideDamagedState(now: number = Date.now()): boolean {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (storageStatus !== "damaged" || raw === null) return false;
+    localStorage.setItem(`${STORAGE_KEY}.damaged-${now}`, raw);
+    localStorage.removeItem(STORAGE_KEY);
+    cachedRaw = null;
+    storageStatus = "empty";
+    return true;
+  } catch {
+    return false;
   }
 }
 
@@ -254,6 +287,10 @@ export function earnHoney(seed: number, today: string = localDay()): HoneyReward
 /** Writes a patch in one storage call. ok is false when the browser refused the write (full, blocked or private). */
 export function persistMoyeState(state: Partial<MoyeAppState>): { ok: boolean; state: MoyeAppState } {
   const current = getMoyeState();
+  // Unreadable or blocked storage: refuse, so unreadable bytes are never overwritten and no save is claimed.
+  if (typeof window !== "undefined" && (storageStatus === "damaged" || storageStatus === "unavailable")) {
+    return { ok: false, state: current };
+  }
   const updated: MoyeAppState = { ...current, ...state };
   // Honey, streak and progress belong to the signed in profile. Write them back to that
   // profile on every save, or they are lost or shared with the next child to sign in.
@@ -272,6 +309,7 @@ export function persistMoyeState(state: Partial<MoyeAppState>): { ok: boolean; s
     localStorage.setItem(STORAGE_KEY, serialized);
     cachedRaw = serialized;
     cachedState = updated;
+    storageStatus = "ok";
     window.dispatchEvent(new Event("moye_state_updated"));
     return { ok: true, state: updated };
   } catch {
