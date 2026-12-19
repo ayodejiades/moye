@@ -350,9 +350,9 @@ export function languageCoverageNote(language: VoiceLanguage, totalQuestions: nu
 
 /** What the child will actually hear, given the voices this device has. */
 export function languageVoiceNote(language: VoiceLanguage, voices: SpeechSynthesisVoice[]): string {
+  if (language === "en") return "Read by a recorded voice.";
   // Voices load after the page does; say nothing until the list is in.
   if (voices.length === 0) return "";
-  if (language === "en") return "Read by an English voice on this device.";
   const hasVoice = deviceHasVoiceFor(language, voices);
   // No browser ships a Pidgin voice; the closest is Nigerian English, so name that.
   if (language === "pcm") {

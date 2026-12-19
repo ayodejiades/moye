@@ -8,7 +8,7 @@
  * There is no background sync and no push. Nothing leaves the device.
  */
 
-const VERSION = "moye-v6";
+const VERSION = "moye-v7";
 const CACHE = `${VERSION}`;
 /** Recordings, saved a level at a time by lib/speak.ts. Their names change when they do. */
 const VOICE = "moye-voice";

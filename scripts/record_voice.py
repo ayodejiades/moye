@@ -28,10 +28,10 @@ VOICES = {
     "low": "A kind, relaxed man telling a bedtime story to a child. Warm low voice, clear words, at a slow pace.",
 }
 # The voice the app ships. Change this one line and run again.
-VOICE = "warm"
+VOICE = "bright"
 REFERENCE = "Hello, little friend. Today we will count some honey pots together, nice and slowly."
 SAMPLE = "Let us look at one together. Rex found 4 fossil stones, and 2 more. How many altogether?"
-EAR = "mlx-community/whisper-small.en-mlx"
+EAR = "mlx-community/whisper-small-mlx"
 OUT = Path("public/voice")
 SAMPLES = Path("/Users/nifemi/Hackathons/moye/docs/voice-samples")
 
@@ -43,12 +43,28 @@ def synth(model, text, seed, **how):
     return audio, parts[0].sample_rate
 
 
+def pitch(audio, rate):
+    """The middle pitch of the voiced parts, in Hz, or 0 when there are none."""
+    found = []
+    size, low, high = int(rate * 0.064), rate // 450, rate // 90
+    for i in range(0, len(audio) - size, size // 3):
+        x = audio[i:i + size]
+        if np.sqrt((x * x).mean()) < 0.02:
+            continue
+        x = x - x.mean()
+        c = np.fft.irfft(np.abs(np.fft.rfft(x, size * 2)) ** 2)[:size]
+        lag = low + int(np.argmax(c[low:high]))
+        if c[lag] > 0.4 * c[0]:
+            found.append(rate / lag)
+    return float(np.median(found)) if found else 0.0
+
+
 def reference(model, name, folder):
     """The clip that fixes what a described voice sounds like."""
     audio, rate = synth(model, REFERENCE, 7, instruct=VOICES[name])
     path = folder / f"{name}-reference.wav"
     sf.write(path, audio, rate)
-    return {"ref_audio": str(path), "ref_text": REFERENCE}
+    return {"ref_audio": str(path), "ref_text": REFERENCE}, pitch(audio, rate)
 
 
 def encode(audio, rate, out):
@@ -98,13 +114,14 @@ def compare(words, heard):
 
 
 def record(model, voice, job, tmp):
-    """The best of up to four takes, judged by listening back."""
+    """The best of up to six takes, judged by listening back and by staying in the same voice."""
+    how, usual = voice
     text = " ".join(said for _, said in job["words"])
     if text[-1] not in ".!?":
         text += "."
     best = None
-    for seed in (7, 23, 101, 555):
-        audio, rate = synth(model, text, seed, **voice)
+    for seed in (7, 23, 101, 555, 901, 1234):
+        audio, rate = synth(model, text, seed, **how)
         take = tmp / f"{job['key']}-{seed}.mp3"
         encode(audio, rate, take)
         score, marks = compare(job["words"], listen(take))
@@ -112,11 +129,14 @@ def record(model, voice, job, tmp):
         # A take that babbles on is worse than one that misheard a word.
         if seconds > 2.5 + len(text) / 8:
             score -= 0.5
-        if best is None or score > best[0]:
-            best = (score, take, marks)
-        if score >= 0.93:
+        # On very short lines the pitch says nothing about the voice.
+        drift = abs(np.log2(pitch(audio, rate) / usual)) if seconds >= 2 and pitch(audio, rate) else 0.0
+        value = score - drift
+        if best is None or value > best[0]:
+            best = (value, score, take, marks)
+        if score >= 0.93 and drift < 0.25:
             break
-    return best
+    return best[1:]
 
 
 def main():
