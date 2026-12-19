@@ -11,7 +11,8 @@ export type TurnEvent =
   | { type: "example-read" }
   | { type: "missed"; optionId: string }
   | { type: "solved"; optionId: string; reward: HoneyRewardResult }
-  | { type: "next"; hasExample: boolean };
+  | { type: "next"; hasExample: boolean }
+  | { type: "model" };
 
 /** How a question opens. */
 export function firstTurn(hasExample: boolean): Turn {
@@ -22,6 +23,7 @@ export function nextTurn(turn: Turn, event: TurnEvent): Turn {
   if (turn.phase === "example") return event.type === "example-read" ? { phase: "asking" } : turn;
   if (event.type === "next") return firstTurn(event.hasExample);
   if (turn.phase === "right") return turn; // Only Continue moves on.
+  if (event.type === "model") return turn.phase === "almost" ? { phase: "example" } : turn;
   switch (event.type) {
     case "example-read":
       return turn;

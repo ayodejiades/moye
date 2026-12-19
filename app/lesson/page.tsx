@@ -16,7 +16,7 @@ import { ENERGY_KEY, sessionQuestions, todaysEnergy, type EnergyLevel } from "@/
 import { LOCALE_BY_LENS } from "@/lib/content.generated";
 import { getQuestionsForLevel, SKILL_TITLES, TOTAL_QUESTION_COUNT } from "@/lib/lesson-bank";
 import { SKILL_NODES } from "@/lib/levels";
-import { firstRun, isLastInRun, nextRun, type Run, type RunEvent } from "@/lib/lesson-run";
+import { firstRun, isLastInRun, isRetakeCopy, nextRun, type Run, type RunEvent } from "@/lib/lesson-run";
 import { firstTurn, nextTurn } from "@/lib/lesson-turn";
 import { commitLessonAnswer, seedFrom } from "@/lib/lesson-commit";
 import { selectAt } from "@/lib/next-item";
@@ -119,7 +119,19 @@ function LessonPlayerContent({ levelId }: { levelId: string }) {
     hint: exampleContent?.hint ?? "",
     alreadySeenSkill: skillsWithExample.includes(question.skillId) || !exampleContent,
   });
-  const example = turn.phase === "example" ? scaffold.example : null;
+  // A model is available even when the child has seen this skill\'s example before, so a second miss can show it.
+  const modelExample =
+    exampleContent && exampleRendered
+      ? scaffoldForQuestion({
+          tier: question.tier,
+          prompt: exampleContent.prompt,
+          readAloud: exampleContent.readAloud || exampleContent.prompt,
+          answer: exampleRendered.options.find((o) => o.isCorrect)?.text ?? "",
+          hint: exampleContent.hint ?? "",
+          alreadySeenSkill: false,
+        }).example
+      : null;
+  const example = turn.phase === "example" ? scaffold.example ?? modelExample : null;
   const heardText = useMemo(
     () => (example ? exampleLines(example.prompt, example.steps, example.answer) : readText),
     [example, readText],
@@ -147,6 +159,8 @@ function LessonPlayerContent({ levelId }: { levelId: string }) {
   }, [view]);
 
   const isLast = isLastInRun(run);
+  // The second miss on the same question: it is not requeued again, so the child chooses what next.
+  const stuck = turn.phase === "almost" && isRetakeCopy(run, question.id);
   const finished = turn.phase === "right" && isLast;
   const doneHref = `/done?level=${levelId}`;
 
@@ -361,6 +375,19 @@ function LessonPlayerContent({ levelId }: { levelId: string }) {
               }
             >
               <AnswerList onHear={toggleSpeech} options={rendered.options} turn={turn} onPick={pick} />
+              {stuck && (
+                <div role="group" aria-label="What next" className="flex flex-col gap-3">
+                  <p className="text-base">You have missed this one twice. You can see how it works, or come back to it later.</p>
+                  {modelExample && (
+                    <button type="button" onClick={() => { stopSpeech(); sendTurn({ type: "model" }); }} className="btn-3d btn-3d-plum w-full text-base">
+                      Show me how
+                    </button>
+                  )}
+                  <button type="button" onClick={leave} className="btn-3d btn-3d-card w-full text-base">
+                    Come back later
+                  </button>
+                </div>
+              )}
               <p data-demo="difficulty-indicator" className="text-center text-base text-[var(--fg-muted)]">
                 {mastery ? ZONE_WORDS[mastery.zone] : "Take your time."}
               </p>
