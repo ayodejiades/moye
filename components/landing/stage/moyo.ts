@@ -72,9 +72,11 @@ export function buildMoyo(kit: Kit, shared: Shared, shells: number) {
   }
   const arms = [-1, 1].map((s) => {
     const arm = new Group();
-    arm.position.set(s * 0.98, 1.22, 0.28);
+    arm.name = s < 0 ? "leftArm" : "rightArm";
+    // Pivot at the shoulder. Keep the resting paw in the same place as the stills.
+    arm.position.set(s * 1.06, 1.22, 0.48);
     body.add(arm);
-    furry(arm, [0.25, 0.46, 0.26], null, [-s * 0.1, -0.24, 0.46], [-0.75, 0, -s * 0.62], undefined, 0.11);
+    furry(arm, [0.25, 0.46, 0.26], null, [-s * 0.18, -0.24, 0.26], [-0.75, 0, -s * 0.62], undefined, 0.11);
     return arm;
   });
 

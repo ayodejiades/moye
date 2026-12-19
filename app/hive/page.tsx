@@ -2,9 +2,8 @@
 
 import { useState, type ComponentType } from "react";
 import { AppHeader, HoneyCount } from "@/components/app-header";
-import { ChildMoyo } from "@/components/child-moyo";
 import { HiveShareImage } from "@/components/hive-share-image";
-import { MoyoMeadow } from "@/components/hive/moyo-meadow";
+import { MoyoMeadow, StillMeadow } from "@/components/hive/moyo-meadow";
 import { HIVE_COSMETICS, type HiveCosmetic } from "@/lib/honey";
 import { useMoyeStore } from "@/lib/moye-store";
 import { canShowIn3D, hatIn3D } from "@/lib/outfit";
@@ -119,9 +118,7 @@ export default function HivePage() {
           {canShowIn3D(state) ? (
             <MoyoMeadow hat={hatIn3D(state.equippedHat)} cheers={cheers} />
           ) : (
-            <span className="absolute inset-x-0 bottom-4 flex justify-center">
-              <ChildMoyo pose="cheer" size={240} />
-            </span>
+            <StillMeadow cheers={cheers} />
           )}
           {Decor && (
             <span aria-hidden="true" className={`pointer-events-none absolute ${DECOR_PLACE[state.equippedDecor!]}`}>

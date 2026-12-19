@@ -1,10 +1,12 @@
 /** Moyo's acting: looking, blinking, jumping, sleeping. Used by every scene Moyo is in. */
-import { MathUtils, type Object3D } from "three";
+import { MathUtils, Vector3, type Object3D } from "three";
 import { Spring, type Base } from "./base";
 import { dispose } from "./kit";
 import { buildHat, buildMoyo, HEAD_Y, type Hat, type Zone } from "./moyo";
 
 const TURN = Math.PI * 2;
+// Swing forward around each shoulder, then up beside the cheeks.
+const liftAxes = [-1, 1].map((side) => new Vector3(-0.75, side * 0.66, 0).normalize());
 export type Mood = "awake" | "asleep";
 
 export function createRig(base: Base, shells = base.small ? 8 : 12) {
@@ -65,8 +67,9 @@ export function createRig(base: Base, shells = base.small ? 8 : 12) {
       const flop = MathUtils.clamp(jump.v * 0.05, -0.4, 0.4) + (asleep ? 0.18 : 0);
       m.ears[0].rotation.z = 0.5 + ear.x + flop;
       m.ears[1].rotation.z = -0.5 + ear.x - flop;
-      m.arms[0].rotation.z = -Math.max(-0.1, arm.x) * 2.2;
-      m.arms[1].rotation.z = Math.max(-0.1, arm.x) * 2.2;
+      const lift = MathUtils.clamp(arm.x * 3.05, -0.12, 1.95);
+      m.arms[0].quaternion.setFromAxisAngle(liftAxes[0], lift);
+      m.arms[1].quaternion.setFromAxisAngle(liftAxes[1], lift);
       const n = noseSize.x;
       m.nose.scale.set(0.17 * n, 0.125 * n, 0.11 * n);
       m.hatSlot.position.y = 1.19 + hat.x;

@@ -3,6 +3,8 @@
 import { useEffect, useRef } from "react";
 import { useScene } from "@/components/landing/use-scene";
 import { ChildMoyo } from "@/components/child-moyo";
+import { MeadowBackdrop } from "@/components/meadow-moyo";
+import { useMoyoCheer } from "@/components/use-moyo-cheer";
 import type { Hat3D } from "@/lib/outfit";
 
 const loadScene = () => import("@/components/hive/stage").then((m) => m.createHiveScene);
@@ -26,15 +28,27 @@ export function MoyoMeadow({ hat, cheers }: { hat: Hat3D; cheers: number }) {
   }, [cheers, sceneRef]);
 
   return (
-    <button type="button" aria-label="Cheer with Moyo" onClick={() => sceneRef.current?.cheer()} className="absolute inset-0 rounded-3xl">
-      <div ref={boxRef} aria-hidden="true" data-inview="false" className="absolute inset-0">
-        <canvas ref={canvasRef} className={`absolute inset-0 h-full w-full ${status === "live" ? "" : "invisible"}`} />
-        {status !== "live" && (
-          <span className="absolute inset-x-0 bottom-4 flex justify-center">
-            <ChildMoyo pose="cheer" size={240} />
-          </span>
-        )}
-      </div>
+    <div ref={boxRef} data-inview="false" className="absolute inset-0">
+      <canvas ref={canvasRef} aria-hidden="true" className={`absolute inset-0 h-full w-full ${status === "live" ? "" : "invisible"}`} />
+      {status === "live" ? (
+        <button type="button" aria-label="Cheer with Moyo" onClick={() => sceneRef.current?.cheer()} className="absolute inset-0 rounded-3xl" />
+      ) : (
+        <StillMeadow cheers={cheers} />
+      )}
+    </div>
+  );
+}
+
+/** Same scene and tap response for outfits without a model and devices without WebGL. */
+export function StillMeadow({ cheers }: { cheers: number }) {
+  const { cheering, cheer } = useMoyoCheer(cheers);
+
+  return (
+    <button type="button" aria-label="Cheer with Moyo" onClick={cheer} className="absolute inset-0 rounded-3xl">
+      <MeadowBackdrop />
+      <span className="absolute inset-x-0 bottom-[8%] flex justify-center">
+        <ChildMoyo pose={cheering ? "cheer" : "smile"} size={240} />
+      </span>
     </button>
   );
 }

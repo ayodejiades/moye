@@ -1,5 +1,15 @@
 import Image from "next/image";
-import type { Hat } from "./stage/moyo";
+import type { Hat, Zone } from "./stage/moyo";
+
+/** Hit regions in the original 600 by 800 frame. All hero hats share these anchors. */
+export function stillZoneAt(x: number, y: number): Zone {
+  const fromCentre = Math.abs(x - 300);
+  if (fromCentre < 66 && Math.abs(y - 542) < 48) return "nose";
+  if (fromCentre > 135 && y < 390) return "ear";
+  if (y >= 710 && fromCentre > 35) return "foot";
+  if (y >= 615) return "tummy";
+  return "head";
+}
 
 /**
  * A photograph of the 3D Moyo, so she looks the same where she cannot move: small corners, and

@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useReducer, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
-import { MoyoStill } from "@/components/landing/moyo-still";
+import { MoyoStill, stillZoneAt } from "@/components/landing/moyo-still";
+import { useMoyoCheer } from "@/components/use-moyo-cheer";
 import { useAccessibility } from "@/lib/accessibility-context";
 import { playNote } from "@/lib/audio";
 import { countLine, findLine, PRIZES, SPIN_LINE, WORLD_WORDS, winLine, ZONE_LINES } from "@/lib/moyo-lines";
@@ -46,11 +47,12 @@ function layoutFor(width: number) {
       spots: [[-x, -225], [-x, -85], [x, -245], [x, -138], [x, -38]],
     };
   }
+  const reach = width / 2 - 50; // Keep the outer buttons within the meadow on tablets.
   return {
     ground: 420,
     scale: 84,
     target: 92,
-    spots: [[-230, -305], [-345, -115], [235, -315], [365, -205], [275, -60]],
+    spots: [[-230, -305], [-Math.min(reach, 345), -115], [235, -315], [Math.min(reach, 365), -205], [Math.min(reach, 275), -60]],
   };
 }
 
@@ -61,6 +63,7 @@ export function HeroMascotInteractive({ children }: { children: ReactNode }) {
   const [line, setLine] = useState<string | null>(null);
   const [inView, setInView] = useState(true);
   const [status, setStatus] = useState<StageStatus>("loading");
+  const { cheering, cheer } = useMoyoCheer();
   // null until measured. Sizes that matter before then are in CSS, so nothing jumps as the page loads.
   const [width, setWidth] = useState<number | null>(null);
 
@@ -205,7 +208,8 @@ export function HeroMascotInteractive({ children }: { children: ReactNode }) {
     say(lines[taps.current % lines.length]);
     taps.current += 1;
     playNote(zone === "nose" ? 7 : zone === "ear" ? 5 : 2, soundEnabled);
-    stage.current?.react(zone);
+    if (ready) stage.current?.react(zone);
+    else cheer();
   };
 
   const onMoyoUp = (e: PointerEvent<HTMLButtonElement>) => {
@@ -214,7 +218,14 @@ export function HeroMascotInteractive({ children }: { children: ReactNode }) {
     stage.current?.release();
     if (!d) return;
     if (d.moved > 8) {
-      say(SPIN_LINE);
+      if (ready) say(SPIN_LINE);
+      return;
+    }
+    if (!ready) {
+      const image = e.currentTarget.querySelector("img")?.getBoundingClientRect();
+      react(image?.width && image.height
+        ? stillZoneAt((e.clientX - image.left) * 600 / image.width, (e.clientY - image.top) * 800 / image.height)
+        : "head");
       return;
     }
     const box = rootRef.current?.getBoundingClientRect();
@@ -272,7 +283,7 @@ export function HeroMascotInteractive({ children }: { children: ReactNode }) {
         <div className="relative h-[330px] sm:h-[420px]">
           <button
             type="button"
-            aria-label="Play with Moyo. Tap to tickle, drag to spin."
+            aria-label={ready ? "Play with Moyo. Tap to tickle, drag to spin." : "Play with Moyo. Tap to tickle."}
             onPointerDown={(e) => {
               drag.current = { x: e.clientX, moved: 0 };
               e.currentTarget.setPointerCapture(e.pointerId);
@@ -283,7 +294,7 @@ export function HeroMascotInteractive({ children }: { children: ReactNode }) {
               const dx = e.clientX - d.x;
               d.x = e.clientX;
               d.moved += Math.abs(dx);
-              if (d.moved > 8) stage.current?.spin(dx);
+              if (ready && d.moved > 8) stage.current?.spin(dx);
             }}
             onPointerUp={onMoyoUp}
             onPointerCancel={() => {
@@ -294,9 +305,9 @@ export function HeroMascotInteractive({ children }: { children: ReactNode }) {
               // detail is 0 for Enter, Space and screen readers. Pointer taps were handled above.
               if (e.detail === 0) react(KEYBOARD_ZONES[taps.current % KEYBOARD_ZONES.length]);
             }}
-            className="h-[250px] w-[200px] sm:h-[320px] sm:w-[280px] absolute bottom-0 left-1/2 -translate-x-1/2 flex items-end justify-center cursor-grab active:cursor-grabbing touch-pan-y rounded-3xl focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--plum-700)]"
+            className={`h-[250px] w-[200px] sm:h-[320px] sm:w-[280px] absolute bottom-0 left-1/2 -translate-x-1/2 flex items-end justify-center ${ready ? "cursor-grab active:cursor-grabbing touch-pan-y" : "cursor-pointer"} rounded-3xl focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--plum-700)]`}
           >
-            {!ready && <MoyoStill eager pose={game.phase === "won" ? "cheer" : "smile"} hat={hat} className="w-[253px] max-w-none shrink-0 sm:w-[335px]" />}
+            {!ready && <MoyoStill eager pose={game.phase === "won" || cheering ? "cheer" : "smile"} hat={hat} className="w-[253px] max-w-none shrink-0 sm:w-[335px]" />}
           </button>
 
           {width !== null && layout.spots.map(([x, y], i) => {
