@@ -11,6 +11,7 @@ import { useReadAloud } from "@/components/lesson/use-read-aloud";
 import { ChildMoyo } from "@/components/child-moyo";
 import { WorkedExamplePanel } from "@/components/worked-example";
 import { useAccessibility } from "@/lib/accessibility-context";
+import { admitPick, type LastTap } from "@/lib/answer-guard";
 import { playChime } from "@/lib/audio";
 import { ENERGY_KEY, sessionQuestions, todaysEnergy, type EnergyLevel } from "@/lib/energy";
 import { LOCALE_BY_LENS } from "@/lib/content.generated";
@@ -86,6 +87,12 @@ function LessonPlayerContent() {
   );
   const [mastery, setMastery] = useState<MasteryUpdateResult | null>(null);
   const [paused, setPaused] = useState(false);
+  // Updated in the same tick as a tap, so a second tap before the next render sees the new phase.
+  const phaseRef = useRef(turn.phase);
+  const lastTapRef = useRef<LastTap | null>(null);
+  useEffect(() => {
+    phaseRef.current = turn.phase;
+  }, [turn.phase]);
 
   const question = run.queue[run.index] ?? session[0];
   const theme = state.selectedTheme;
@@ -147,13 +154,17 @@ function LessonPlayerContent() {
     (optionId: string) => {
       // No answers during the example. After a right answer only Continue moves on.
       // After a miss, another answer is a retry.
-      if (turn.phase === "example" || turn.phase === "right" || paused) return;
+      if (paused) return;
+      const tapKey = `${run.index}:${question.id}:${optionId}`;
+      const now = Date.now();
+      if (!admitPick(phaseRef.current, lastTapRef.current, tapKey, now)) return;
       const option = rendered.options.find((o) => o.id === optionId);
       if (!option) return;
+      lastTapRef.current = { key: tapKey, at: now };
       playChime("tap", soundEnabled);
 
       // Retry taps are useful practice. Only the first independent answer updates the estimate.
-      const independent = turn.phase === "asking" && run.index < session.length;
+      const independent = phaseRef.current === "asking" && run.index < session.length;
       const next = independent ? observeSkill(state.skillMastery, question.skillId, option.isCorrect) : null;
       setMastery(next);
       logAttempt({
@@ -166,6 +177,7 @@ function LessonPlayerContent() {
       sendRun({ type: option.isCorrect ? "solved" : "missed" });
 
       if (!option.isCorrect) {
+        phaseRef.current = "almost";
         sendTurn({ type: "missed", optionId });
         playChime("retry", soundEnabled);
         return;
@@ -173,11 +185,12 @@ function LessonPlayerContent() {
       const reward = run.mastered.includes(question.id)
         ? { amount: 0, dropType: "small" as const, capped: false, newDailyTotal: state.honeyToday?.amount ?? 0, hitDailyCap: false }
         : earnHoney(Date.now());
+      phaseRef.current = "right";
       sendTurn({ type: "solved", optionId, reward });
       if (isLast && coversLevel && new Set([...run.mastered, question.id]).size === session.length) completeLevelAndUnlockNext(levelId);
       playChime(isLast ? "complete" : "correct", soundEnabled);
     },
-    [turn.phase, paused, rendered.options, soundEnabled, state.skillMastery, state.honeyToday, run, session.length, logAttempt, question, updateSkillMastery,
+    [paused, rendered.options, soundEnabled, state.skillMastery, state.honeyToday, run, session.length, logAttempt, question, updateSkillMastery,
       earnHoney, isLast, coversLevel, completeLevelAndUnlockNext, levelId],
   );
 
