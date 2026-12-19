@@ -19,7 +19,7 @@ import { SKILL_NODES } from "@/lib/levels";
 import { firstRun, isLastInRun, isRetakeCopy, nextRun, type Run, type RunEvent } from "@/lib/lesson-run";
 import { firstTurn, nextTurn } from "@/lib/lesson-turn";
 import { commitLessonAnswer, seedFrom } from "@/lib/lesson-commit";
-import { selectAt } from "@/lib/next-item";
+import { lastSeenByQuestion, selectAt } from "@/lib/next-item";
 import { localDay } from "@/lib/honey";
 import { type MasteryUpdateResult } from "@/lib/mastery";
 import { getStorageStatus, setAsideDamagedState, useMoyeStore } from "@/lib/moye-store";
@@ -57,6 +57,8 @@ function LessonPlayerContent({ levelId }: { levelId: string }) {
   const { state } = useMoyeStore();
   // The learner this lesson opened for. A different active profile refuses every answer.
   const [openedProfile] = useState(() => state.currentProfileId);
+  // Least recently seen breaks ties between equally suitable questions (see lib/next-item.ts).
+  const lastSeen = useMemo(() => lastSeenByQuestion(state.attemptLogs), [state.attemptLogs]);
   // One run per level per local day, so reloading does not start a new run and credit again.
   const [runId] = useState(() => `${levelId}:${localDay()}`);
   const tapSeq = useRef(0);
@@ -84,7 +86,7 @@ function LessonPlayerContent({ levelId }: { levelId: string }) {
     (current: Run<Question>, event: RunEvent | { type: "advance"; queue: Question[] }) =>
       event.type === "advance" ? nextRun({ ...current, queue: event.queue }, { type: "next" }) : nextRun(current, event),
     session,
-    (initial) => firstRun(selectAt(initial, 0, initial.length, state.skillMastery)),
+    (initial) => firstRun(selectAt(initial, 0, initial.length, state.skillMastery, lastSeen)),
   );
   // Skills this child has already worked through together (features.md B5).
   const [skillsWithExample, setSkillsWithExample] = useState<string[]>([]);
@@ -228,11 +230,11 @@ function LessonPlayerContent({ levelId }: { levelId: string }) {
       return;
     }
     if (isLast) return router.push(doneHref);
-    const queue = selectAt(run.queue, run.index + 1, session.length, state.skillMastery);
+    const queue = selectAt(run.queue, run.index + 1, session.length, state.skillMastery, lastSeen);
     sendTurn({ type: "next", hasExample: needsExample(levelQuestions, queue[run.index + 1], skillsWithExample) });
     setMastery(null);
     sendRun({ type: "advance", queue });
-  }, [isLast, turn.phase, router, doneHref, stopSpeech, levelQuestions, run, skillsWithExample, session.length, state.skillMastery]);
+  }, [isLast, turn.phase, router, doneHref, stopSpeech, levelQuestions, run, skillsWithExample, session.length, state.skillMastery, lastSeen]);
 
   const pause = useCallback(
     (value: boolean) => {
