@@ -16,13 +16,12 @@ import { ENERGY_KEY, sessionQuestions, todaysEnergy, type EnergyLevel } from "@/
 import { LOCALE_BY_LENS } from "@/lib/content.generated";
 import { getQuestionsForLevel, SKILL_TITLES, TOTAL_QUESTION_COUNT } from "@/lib/lesson-bank";
 import { SKILL_NODES } from "@/lib/levels";
-import { firstRun, isLastInRun, isRetakeCopy, nextRun, type Run, type RunEvent } from "@/lib/lesson-run";
-import { firstTurn, nextTurn } from "@/lib/lesson-turn";
+import { isLastInRun, isRetakeCopy } from "@/lib/lesson-run";
+import { canAnswer, lessonReducer, startLesson, type LessonControl, type LessonEvent } from "@/lib/lesson-controller";
 import { commitLessonAnswer, seedFrom } from "@/lib/lesson-commit";
 import { lastSeenByQuestion, selectAt } from "@/lib/next-item";
 import { reviewFirst } from "@/lib/due-review";
 import { localDay } from "@/lib/honey";
-import { type MasteryUpdateResult } from "@/lib/mastery";
 import { getStorageStatus, setAsideDamagedState, useMoyeStore } from "@/lib/moye-store";
 import { lessonAccess, type LessonAccess } from "@/lib/lesson-access";
 import {
@@ -63,7 +62,6 @@ function LessonPlayerContent({ levelId }: { levelId: string }) {
   // One run per level per local day, so reloading does not start a new run and credit again.
   const [runId] = useState(() => `${levelId}:${localDay()}`);
   const tapSeq = useRef(0);
-  const [saveProblem, setSaveProblem] = useState<string | null>(null);
   // Known before the first question: a blocked or unreadable device must say so before any answer.
   const [storage] = useState(getStorageStatus);
   const { speech, toggle: toggleSpeech, stop: stopSpeech } = useReadAloud();
@@ -84,19 +82,16 @@ function LessonPlayerContent({ levelId }: { levelId: string }) {
   const [session] = useState(() => reviewFirst(sessionQuestions(levelQuestions, energy), levelQuestions, state.attemptLogs));
   // A tired child's three questions end kindly, but the level waits for a fuller day.
   const coversLevel = energy !== "tired";
-  const [run, sendRun] = useReducer(
-    (current: Run<Question>, event: RunEvent | { type: "advance"; queue: Question[] }) =>
-      event.type === "advance" ? nextRun({ ...current, queue: event.queue }, { type: "next" }) : nextRun(current, event),
-    session,
-    (initial) => firstRun(selectAt(initial, 0, initial.length, state.skillMastery, lastSeen)),
+  // The lesson screen's one state: run, turn, pause, examples seen, mastery reading and save problem.
+  const [firstQueue] = useState(() => selectAt(session, 0, session.length, state.skillMastery, lastSeen));
+  const [control, send] = useReducer(
+    (current: LessonControl<Question>, event: LessonEvent<Question>) => lessonReducer(current, event),
+    undefined,
+    () => startLesson(firstQueue, needsExample(levelQuestions, firstQueue[0], [])),
   );
-  // Skills this child has already worked through together (features.md B5).
-  const [skillsWithExample, setSkillsWithExample] = useState<string[]>([]);
-  const [turn, sendTurn] = useReducer(nextTurn, undefined, () =>
-    firstTurn(needsExample(levelQuestions, run.queue[0], [])),
-  );
-  const [mastery, setMastery] = useState<MasteryUpdateResult | null>(null);
-  const [paused, setPaused] = useState(false);
+  const { run, turn, paused, skillsWithExample, mastery, saveProblem } = control;
+  // The question index this child answered right on. Stale taps after it are ignored and never logged.
+  const solvedIndex = useRef<number | null>(null);
 
   const question = run.queue[run.index] ?? session[0];
   const theme = state.selectedTheme;
@@ -172,7 +167,7 @@ function LessonPlayerContent({ levelId }: { levelId: string }) {
     (optionId: string) => {
       // No answers during the example. After a right answer only Continue moves on.
       // After a miss, another answer is a retry.
-      if (turn.phase === "example" || turn.phase === "right" || paused) return;
+      if (!canAnswer(control) || solvedIndex.current === run.index) return;
       const option = rendered.options.find((o) => o.id === optionId);
       if (!option) return;
       playChime("tap", soundEnabled);
@@ -198,26 +193,23 @@ function LessonPlayerContent({ levelId }: { levelId: string }) {
       });
 
       if (outcome.status === "not-saved") {
-        setSaveProblem("This answer is not saved on this device yet. Check the device has space, then choose the answer again.");
+        send({ type: "notSaved", message: "This answer is not saved on this device yet. Check the device has space, then choose the answer again." });
         return;
       }
       if (outcome.status === "refused") {
-        setSaveProblem("This lesson now belongs to a different learner. Go back to learning and open it again.");
+        send({ type: "notSaved", message: "This lesson now belongs to a different learner. Go back to learning and open it again." });
         return;
       }
-      setSaveProblem(null);
-      if (outcome.mastery) setMastery(outcome.mastery);
-      sendRun({ type: option.isCorrect ? "solved" : "missed" });
+      send({ type: "answered", optionId, correct: option.isCorrect, reward: outcome.reward, mastery: outcome.mastery });
 
       if (!option.isCorrect) {
-        sendTurn({ type: "missed", optionId });
         playChime("retry", soundEnabled);
         return;
       }
-      sendTurn({ type: "solved", optionId, reward: outcome.reward });
+      solvedIndex.current = run.index;
       playChime(isLast ? "complete" : "correct", soundEnabled);
     },
-    [turn.phase, paused, rendered.options, soundEnabled, run, session.length, question, isLast, coversLevel, levelId, runId, openedProfile],
+    [control, rendered.options, soundEnabled, run, session.length, question, isLast, coversLevel, levelId, runId, openedProfile],
   );
 
   // Every answer is already written to the store, so leaving has nothing to save.
@@ -227,21 +219,19 @@ function LessonPlayerContent({ levelId }: { levelId: string }) {
     stopSpeech();
     // A miss on the last question queues it again, so "last" here means a right answer.
     if (isLast && turn.phase !== "right") {
-      sendTurn({type:"next",hasExample:false});
+      send({ type: "retryLast" });
       mainRef.current?.querySelector("h1")?.focus();
       return;
     }
     if (isLast) return router.push(doneHref);
     const queue = selectAt(run.queue, run.index + 1, session.length, state.skillMastery, lastSeen);
-    sendTurn({ type: "next", hasExample: needsExample(levelQuestions, queue[run.index + 1], skillsWithExample) });
-    setMastery(null);
-    sendRun({ type: "advance", queue });
+    send({ type: "advance", queue, hasExample: needsExample(levelQuestions, queue[run.index + 1], skillsWithExample) });
   }, [isLast, turn.phase, router, doneHref, stopSpeech, levelQuestions, run, skillsWithExample, session.length, state.skillMastery, lastSeen]);
 
   const pause = useCallback(
     (value: boolean) => {
       if (value) stopSpeech();
-      setPaused(value);
+      send({ type: "pause", value });
     },
     [stopSpeech],
   );
@@ -345,8 +335,7 @@ function LessonPlayerContent({ levelId }: { levelId: string }) {
             onRead={() => toggleSpeech(heardText)}
             onContinue={() => {
               stopSpeech();
-              setSkillsWithExample((seen) => [...seen, question.skillId]);
-              sendTurn({ type: "example-read" });
+              send({ type: "example-read" });
             }}
           />
         ) : (
@@ -383,7 +372,7 @@ function LessonPlayerContent({ levelId }: { levelId: string }) {
                 <div role="group" aria-label="What next" className="flex flex-col gap-3">
                   <p className="text-base">You have missed this one twice. You can see how it works, or come back to it later.</p>
                   {modelExample && (
-                    <button type="button" onClick={() => { stopSpeech(); sendTurn({ type: "model" }); }} className="btn-3d btn-3d-plum w-full text-base">
+                    <button type="button" onClick={() => { stopSpeech(); send({ type: "model" }); }} className="btn-3d btn-3d-plum w-full text-base">
                       Show me how
                     </button>
                   )}
