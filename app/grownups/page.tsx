@@ -10,7 +10,12 @@ import {
   type ClassChild,
 } from "@/lib/classroom";
 
+import Link from "next/link";
 import { useState } from "react";
+import { CONTENT_LENSES } from "@/lib/content.generated";
+import { ADVICE_WORDS, buildReport, WINDOW_DAYS } from "@/lib/grownups-report";
+import { SKILL_TITLES } from "@/lib/lesson-bank";
+import { getStorageStatus, useMoyeStore, type UserProfile } from "@/lib/moye-store";
 import { PrinterIcon } from "@/components/ui/svg-icons";
 import { buildParentSummary, type SummaryInput } from "@/lib/parent-summary";
 
@@ -60,7 +65,7 @@ const SOLID = 0.8;
 
 function summaryOf(child: SampleChild): SummaryInput {
   return {
-    childName: child.name,
+    childName: `${child.name} (example, not a real child)`,
     strongSkills: child.skills.filter((s) => s.pKnown >= SOLID).map((s) => s.name),
     growingSkills: child.skills.filter((s) => s.pKnown < SOLID).map((s) => s.name),
     focusMinutes: child.focusMinutes,
@@ -79,7 +84,7 @@ const CLASS: ClassChild[] = SAMPLE_CHILDREN.map((c) => ({
   honeyBalance: 0,
 }));
 
-export default function GrownupsReportPage() {
+function ExampleReport() {
   const [childId, setChildId] = useState(SAMPLE_CHILDREN[0].id);
   const child = SAMPLE_CHILDREN.find((c) => c.id === childId) ?? SAMPLE_CHILDREN[0];
   const summary = summaryOf(child);
@@ -88,10 +93,7 @@ export default function GrownupsReportPage() {
   const helpList = whoNeedsHelp(CLASS);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[var(--paper)] text-[var(--plum-900)]">
-      <AppHeader home="/" />
-
-      <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-10 px-4 sm:px-6 py-8">
+    <>
         <div aria-hidden="true" className="landing-edge" data-land="desk" />
         <section data-demo="weekly-report" className="flex flex-col gap-5">
           {SAMPLE_CHILDREN.length > 1 && (
@@ -111,8 +113,8 @@ export default function GrownupsReportPage() {
           )}
 
           <div>
-            <h1 className="text-3xl font-bold">{child.name}</h1>
-            <p className="text-base text-[var(--fg-muted)]">This week. Sample data, not a real child.</p>
+            <h1 className="text-3xl font-bold">{child.name} (example)</h1>
+            <p className="text-base text-[var(--fg-muted)]">Example report. These children are made up and are not on this device.</p>
           </div>
 
           <div className="flex flex-col gap-3 text-lg leading-relaxed">
@@ -198,6 +200,153 @@ export default function GrownupsReportPage() {
             </pre>
           </details>
         </section>
+    </>
+  );
+}
+
+function nameOf(skillId: string): string {
+  return SKILL_TITLES[skillId] ?? skillId.replace(/-/g, " ");
+}
+
+function RealReport() {
+  const { state, mounted } = useMoyeStore();
+  const [now] = useState(() => Date.now());
+  const [chosen, setChosen] = useState<string | null>(null);
+  if (!mounted) return <p role="status">Opening the report…</p>;
+
+  const learners = state.profiles.filter((p) => p.role === "learner");
+  const child: UserProfile | undefined = learners.find((p) => p.id === chosen) ?? learners.find((p) => p.id === state.currentProfileId) ?? learners[0];
+  const storage = getStorageStatus();
+  const unreadable = storage === "damaged" || storage === "unavailable";
+
+  if (!child) {
+    return (
+      <section data-demo="weekly-report" className="flex flex-col gap-4">
+        <h1 className="text-3xl font-bold">No learners on this device yet</h1>
+        {unreadable && <p role="alert" className="text-lg">This device cannot read its saved profiles right now, so nothing can be shown. Leave private browsing or free some space, then reload.</p>}
+        <p className="text-lg">When a child has done a lesson here, their week appears on this page. Nothing is sent anywhere.</p>
+        <Link href="/start" className="btn-3d btn-3d-plum self-start text-base">Create a profile</Link>
+      </section>
+    );
+  }
+
+  const logs = child.id === state.currentProfileId ? state.attemptLogs : child.progress?.attemptLogs ?? [];
+  const report = buildReport(logs, now);
+  const lens = CONTENT_LENSES.find((l) => l.id === child.curriculum)?.name ?? child.curriculum;
+  const strong = report.rows.filter((r) => r.advice === "unfamiliar").map((r) => nameOf(r.skillId));
+  const growing = report.rows.filter((r) => r.advice !== "unfamiliar").map((r) => nameOf(r.skillId));
+  const summary: SummaryInput = {
+    childName: child.name,
+    strongSkills: strong,
+    growingSkills: growing,
+    focusMinutes: null,
+    sparks: child.id === state.currentProfileId ? state.streakDays : child.streakDays,
+    curriculum: lens,
+  };
+  const dateWords = new Date(now).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+
+  return (
+    <section data-demo="weekly-report" className="flex flex-col gap-5">
+      {learners.length > 1 && (
+        <div className="flex flex-wrap gap-2 print:hidden">
+          {learners.map((p, i) => (
+            <button key={p.id} type="button" aria-pressed={p.id === child.id} onClick={() => setChosen(p.id)}
+              className={`btn-3d btn-3d-card text-base ${p.id === child.id ? "selected" : ""}`}>
+              {p.name}, profile {i + 1}
+            </button>
+          ))}
+        </div>
+      )}
+
+      <div>
+        <h1 className="text-3xl font-bold break-words">{child.name}</h1>
+        <p className="text-base text-[var(--fg-muted)]">
+          The last {WINDOW_DAYS} days, up to {dateWords}. Counted from what this device saved.
+        </p>
+      </div>
+
+      {unreadable && <p role="alert" className="text-base font-semibold">This device cannot read all of its saved data right now, so this report may be missing days.</p>}
+
+      {report.rows.length === 0 ? (
+        <div className="flex flex-col gap-3 text-lg">
+          <p>{child.name} has no saved answers in the last {WINDOW_DAYS} days, so there is nothing to report yet.</p>
+          {report.undated > 0 && <p className="text-base">{report.undated} older answers have no date and are not counted.</p>}
+          <Link href="/learn" className="btn-3d btn-3d-plum self-start text-base print:hidden">Start a lesson together</Link>
+        </div>
+      ) : (
+        <>
+          <div className="flex flex-wrap items-start gap-3 print:hidden">
+            <CopySummaryButton key={child.id} summary={summary} />
+            <button type="button" onClick={() => window.print()} className="btn-3d btn-3d-card text-base gap-2">
+              <PrinterIcon size={16} />
+              <span>Print</span>
+            </button>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[34rem] border-collapse text-left text-base">
+              <caption className="sr-only">Practice by skill for {child.name}</caption>
+              <thead>
+                <tr className="border-b-2 border-[var(--border)]">
+                  <th scope="col" className="py-2 pr-3 font-bold">Skill</th>
+                  <th scope="col" className="py-2 pr-3 font-bold">Asked</th>
+                  <th scope="col" className="py-2 pr-3 font-bold">On their own</th>
+                  <th scope="col" className="py-2 pr-3 font-bold">With help</th>
+                  <th scope="col" className="py-2 pr-3 font-bold">Come back to</th>
+                </tr>
+              </thead>
+              <tbody>
+                {report.rows.map((r) => (
+                  <tr key={r.skillId} className="border-b border-[var(--border)] align-top">
+                    <th scope="row" className="py-3 pr-3 font-normal first-letter:uppercase">{nameOf(r.skillId)}</th>
+                    <td className="py-3 pr-3">{r.offered}</td>
+                    <td className="py-3 pr-3">{r.independentCorrect}{r.percent !== null && ` (${r.percent} percent)`}</td>
+                    <td className="py-3 pr-3">{r.assistedCorrect}</td>
+                    <td className="py-3 pr-3">{r.deferred}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div className="flex flex-col gap-3">
+            <h2 className="text-2xl font-bold">What to try</h2>
+            <ul className="flex flex-col gap-2">
+              {report.rows.map((r) => (
+                <li key={r.skillId} className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 text-base">
+                  <strong className="font-bold first-letter:uppercase">{nameOf(r.skillId)}.</strong> {ADVICE_WORDS[r.advice]}
+                  {r.repeatedMistake && <span className="block text-[var(--fg-muted)]">The slip that repeated: {r.repeatedMistake.replace(/[-_]/g, " ")}.</span>}
+                </li>
+              ))}
+            </ul>
+            <p className="text-base text-[var(--fg-muted)]">
+              These counts come from short practice on one device. They are not a grade and not a test result. With few answers, no percentage is shown.
+            </p>
+          </div>
+        </>
+      )}
+    </section>
+  );
+}
+
+export default function GrownupsReportPage() {
+  const [example, setExample] = useState(false);
+  return (
+    <div className="min-h-screen flex flex-col bg-[var(--paper)] text-[var(--plum-900)]">
+      <AppHeader home="/" />
+      <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-10 px-4 sm:px-6 py-8">
+        <div aria-hidden="true" className="landing-edge" data-land="desk" />
+        {example ? (
+          <>
+            <p role="status" className="rounded-2xl border border-[var(--plum-700)] bg-white p-4 text-base font-semibold">
+              Example only. None of this is a real child.
+            </p>
+            <ExampleReport />
+          </>
+        ) : (
+          <RealReport />
+        )}
+        <button type="button" onClick={() => setExample(!example)} aria-pressed={example} className="btn-3d btn-3d-card self-start text-base print:hidden">
+          {example ? "Back to this device's report" : "See an example report"}
+        </button>
       </main>
     </div>
   );
