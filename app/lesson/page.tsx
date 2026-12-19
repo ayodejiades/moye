@@ -11,17 +11,19 @@ import { useReadAloud } from "@/components/lesson/use-read-aloud";
 import { ChildMoyo } from "@/components/child-moyo";
 import { WorkedExamplePanel } from "@/components/worked-example";
 import { useAccessibility } from "@/lib/accessibility-context";
-import { admitPick, type LastTap } from "@/lib/answer-guard";
 import { playChime } from "@/lib/audio";
 import { ENERGY_KEY, sessionQuestions, todaysEnergy, type EnergyLevel } from "@/lib/energy";
 import { LOCALE_BY_LENS } from "@/lib/content.generated";
 import { getQuestionsForLevel, SKILL_TITLES, TOTAL_QUESTION_COUNT } from "@/lib/lesson-bank";
 import { SKILL_NODES } from "@/lib/levels";
-import { firstRun, isLastInRun, nextRun, type Run, type RunEvent } from "@/lib/lesson-run";
-import { firstTurn, nextTurn } from "@/lib/lesson-turn";
-import { selectAt, observeSkill } from "@/lib/next-item";
-import { type MasteryUpdateResult } from "@/lib/mastery";
-import { useMoyeStore } from "@/lib/moye-store";
+import { isLastInRun, isRetakeCopy } from "@/lib/lesson-run";
+import { canAnswer, lessonReducer, startLesson, type LessonControl, type LessonEvent } from "@/lib/lesson-controller";
+import { commitLessonAnswer, seedFrom } from "@/lib/lesson-commit";
+import { lastSeenByQuestion, selectAt } from "@/lib/next-item";
+import { reviewFirst } from "@/lib/due-review";
+import { localDay } from "@/lib/honey";
+import { getStorageStatus, setAsideDamagedState, useMoyeStore } from "@/lib/moye-store";
+import { lessonAccess, type LessonAccess } from "@/lib/lesson-access";
 import {
   getEncouragementPhrase,
   getLocalizedQuestionContent,
@@ -49,14 +51,19 @@ function storedEnergy(): EnergyLevel | null {
   }
 }
 
-function LessonPlayerContent() {
+function LessonPlayerContent({ levelId }: { levelId: string }) {
   const router = useRouter();
-  const route = useParams<{id?: string}>();
-  const query = useSearchParams();
-  const candidate = route?.id || query.get("level") || "s1";
-  const levelId = SKILL_NODES.some(n => n.id === candidate) ? candidate : "s1";
   const { panelOpen, setPanelOpen, readingRuler, setReadingRuler, soundEnabled, narrationLanguage } = useAccessibility();
-  const { state, saveStatus, earnHoney, logAttempt, updateSkillMastery, completeLevelAndUnlockNext } = useMoyeStore();
+  const { state } = useMoyeStore();
+  // The learner this lesson opened for. A different active profile refuses every answer.
+  const [openedProfile] = useState(() => state.currentProfileId);
+  // Least recently seen breaks ties between equally suitable questions (see lib/next-item.ts).
+  const lastSeen = useMemo(() => lastSeenByQuestion(state.attemptLogs), [state.attemptLogs]);
+  // One run per level per local day, so reloading does not start a new run and credit again.
+  const [runId] = useState(() => `${levelId}:${localDay()}`);
+  const tapSeq = useRef(0);
+  // Known before the first question: a blocked or unreadable device must say so before any answer.
+  const [storage] = useState(getStorageStatus);
   const { speech, toggle: toggleSpeech, stop: stopSpeech } = useReadAloud();
 
   // The voices this device has, so the language note can say what the child will hear.
@@ -71,28 +78,20 @@ function LessonPlayerContent() {
 
   const levelQuestions = getQuestionsForLevel(levelId);
   const [energy] = useState(storedEnergy);
-  const [session] = useState(() => sessionQuestions(levelQuestions, energy));
+  // Questions answered wrong last time come first (lib/due-review.ts). The session length does not change.
+  const [session] = useState(() => reviewFirst(sessionQuestions(levelQuestions, energy), levelQuestions, state.attemptLogs));
   // A tired child's three questions end kindly, but the level waits for a fuller day.
   const coversLevel = energy !== "tired";
-  const [run, sendRun] = useReducer(
-    (current: Run<Question>, event: RunEvent | { type: "advance"; queue: Question[] }) =>
-      event.type === "advance" ? nextRun({ ...current, queue: event.queue }, { type: "next" }) : nextRun(current, event),
-    session,
-    (initial) => firstRun(selectAt(initial, 0, initial.length, state.skillMastery)),
+  // The lesson screen's one state: run, turn, pause, examples seen, mastery reading and save problem.
+  const [firstQueue] = useState(() => selectAt(session, 0, session.length, state.skillMastery, lastSeen));
+  const [control, send] = useReducer(
+    (current: LessonControl<Question>, event: LessonEvent<Question>) => lessonReducer(current, event),
+    undefined,
+    () => startLesson(firstQueue, needsExample(levelQuestions, firstQueue[0], [])),
   );
-  // Skills this child has already worked through together (features.md B5).
-  const [skillsWithExample, setSkillsWithExample] = useState<string[]>([]);
-  const [turn, sendTurn] = useReducer(nextTurn, undefined, () =>
-    firstTurn(needsExample(levelQuestions, run.queue[0], [])),
-  );
-  const [mastery, setMastery] = useState<MasteryUpdateResult | null>(null);
-  const [paused, setPaused] = useState(false);
-  // Updated in the same tick as a tap, so a second tap before the next render sees the new phase.
-  const phaseRef = useRef(turn.phase);
-  const lastTapRef = useRef<LastTap | null>(null);
-  useEffect(() => {
-    phaseRef.current = turn.phase;
-  }, [turn.phase]);
+  const { run, turn, paused, skillsWithExample, mastery, saveProblem } = control;
+  // The question index this child answered right on. Stale taps after it are ignored and never logged.
+  const solvedIndex = useRef<number | null>(null);
 
   const question = run.queue[run.index] ?? session[0];
   const theme = state.selectedTheme;
@@ -119,7 +118,19 @@ function LessonPlayerContent() {
     hint: exampleContent?.hint ?? "",
     alreadySeenSkill: skillsWithExample.includes(question.skillId) || !exampleContent,
   });
-  const example = turn.phase === "example" ? scaffold.example : null;
+  // A model is available even when the child has seen this skill\'s example before, so a second miss can show it.
+  const modelExample =
+    exampleContent && exampleRendered
+      ? scaffoldForQuestion({
+          tier: question.tier,
+          prompt: exampleContent.prompt,
+          readAloud: exampleContent.readAloud || exampleContent.prompt,
+          answer: exampleRendered.options.find((o) => o.isCorrect)?.text ?? "",
+          hint: exampleContent.hint ?? "",
+          alreadySeenSkill: false,
+        }).example
+      : null;
+  const example = turn.phase === "example" ? scaffold.example ?? modelExample : null;
   const heardText = useMemo(
     () => (example ? exampleLines(example.prompt, example.steps, example.answer) : readText),
     [example, readText],
@@ -147,6 +158,8 @@ function LessonPlayerContent() {
   }, [view]);
 
   const isLast = isLastInRun(run);
+  // The second miss on the same question: it is not requeued again, so the child chooses what next.
+  const stuck = turn.phase === "almost" && isRetakeCopy(run, question.id);
   const finished = turn.phase === "right" && isLast;
   const doneHref = `/done?level=${levelId}`;
 
@@ -154,44 +167,49 @@ function LessonPlayerContent() {
     (optionId: string) => {
       // No answers during the example. After a right answer only Continue moves on.
       // After a miss, another answer is a retry.
-      if (paused) return;
-      const tapKey = `${run.index}:${question.id}:${optionId}`;
-      const now = Date.now();
-      if (!admitPick(phaseRef.current, lastTapRef.current, tapKey, now)) return;
+      if (!canAnswer(control) || solvedIndex.current === run.index) return;
       const option = rendered.options.find((o) => o.id === optionId);
       if (!option) return;
-      lastTapRef.current = { key: tapKey, at: now };
       playChime("tap", soundEnabled);
 
-      // Retry taps are useful practice. Only the first independent answer updates the estimate.
-      const independent = phaseRef.current === "asking" && run.index < session.length;
-      const next = independent ? observeSkill(state.skillMastery, question.skillId, option.isCorrect) : null;
-      setMastery(next);
-      logAttempt({
+      // One committed change per tap. The store decides credit, mastery and completion from what is saved,
+      // so a double tap or a stale handler cannot count twice.
+      tapSeq.current += 1;
+      const outcome = commitLessonAnswer({
+        eventId: `${runId}|${question.id}|${tapSeq.current}|${Date.now()}`,
+        profileId: openedProfile,
+        runId,
+        levelId,
         questionId: question.id,
         skillId: question.skillId,
+        optionId,
         isCorrect: option.isCorrect,
-        misconceptionTag: option.isCorrect ? undefined : option.misconceptionTag,
+        misconceptionTag: option.misconceptionTag,
+        seed: seedFrom(`${openedProfile}|${runId}|${question.id}`),
+        day: localDay(),
+        levelDone: isLast && new Set([...run.mastered, question.id]).size === session.length,
+        levelCounts: coversLevel,
+        at: Date.now(),
       });
-      if (next) updateSkillMastery(question.skillId, next.newPKnown, next.recommendedTier);
-      sendRun({ type: option.isCorrect ? "solved" : "missed" });
+
+      if (outcome.status === "not-saved") {
+        send({ type: "notSaved", message: "This answer is not saved on this device yet. Check the device has space, then choose the answer again." });
+        return;
+      }
+      if (outcome.status === "refused") {
+        send({ type: "notSaved", message: "This lesson now belongs to a different learner. Go back to learning and open it again." });
+        return;
+      }
+      send({ type: "answered", optionId, correct: option.isCorrect, reward: outcome.reward, mastery: outcome.mastery });
 
       if (!option.isCorrect) {
-        phaseRef.current = "almost";
-        sendTurn({ type: "missed", optionId });
         playChime("retry", soundEnabled);
         return;
       }
-      const reward = run.mastered.includes(question.id)
-        ? { amount: 0, dropType: "small" as const, capped: false, newDailyTotal: state.honeyToday?.amount ?? 0, hitDailyCap: false }
-        : earnHoney(Date.now());
-      phaseRef.current = "right";
-      sendTurn({ type: "solved", optionId, reward });
-      if (isLast && coversLevel && new Set([...run.mastered, question.id]).size === session.length) completeLevelAndUnlockNext(levelId);
+      solvedIndex.current = run.index;
       playChime(isLast ? "complete" : "correct", soundEnabled);
     },
-    [paused, rendered.options, soundEnabled, state.skillMastery, state.honeyToday, run, session.length, logAttempt, question, updateSkillMastery,
-      earnHoney, isLast, coversLevel, completeLevelAndUnlockNext, levelId],
+    [control, rendered.options, soundEnabled, run, session.length, question, isLast, coversLevel, levelId, runId, openedProfile],
   );
 
   // Every answer is already written to the store, so leaving has nothing to save.
@@ -201,21 +219,19 @@ function LessonPlayerContent() {
     stopSpeech();
     // A miss on the last question queues it again, so "last" here means a right answer.
     if (isLast && turn.phase !== "right") {
-      sendTurn({type:"next",hasExample:false});
+      send({ type: "retryLast" });
       mainRef.current?.querySelector("h1")?.focus();
       return;
     }
     if (isLast) return router.push(doneHref);
-    const queue = selectAt(run.queue, run.index + 1, session.length, state.skillMastery);
-    sendTurn({ type: "next", hasExample: needsExample(levelQuestions, queue[run.index + 1], skillsWithExample) });
-    setMastery(null);
-    sendRun({ type: "advance", queue });
-  }, [isLast, turn.phase, router, doneHref, stopSpeech, levelQuestions, run, skillsWithExample, session.length, state.skillMastery]);
+    const queue = selectAt(run.queue, run.index + 1, session.length, state.skillMastery, lastSeen);
+    send({ type: "advance", queue, hasExample: needsExample(levelQuestions, queue[run.index + 1], skillsWithExample) });
+  }, [isLast, turn.phase, router, doneHref, stopSpeech, levelQuestions, run, skillsWithExample, session.length, state.skillMastery, lastSeen]);
 
   const pause = useCallback(
     (value: boolean) => {
       if (value) stopSpeech();
-      setPaused(value);
+      send({ type: "pause", value });
     },
     [stopSpeech],
   );
@@ -276,11 +292,26 @@ function LessonPlayerContent() {
       <AccessibilitySheet lessonControls={menu} />
       <LessonHeader done={run.mastered.length} total={session.length} onLeave={leave} paused={paused} onPause={() => pause(!paused)} onMenu={() => setPanelOpen(true)} />
 
-      {saveStatus === "unsaved" && (
-        <p role="status" className="mx-auto w-full max-w-2xl px-4 pt-3 text-base font-semibold text-[var(--plum-700)]">
-          This device is not keeping your progress right now. You can carry on, but it will be lost if you close this page.
+      {storage === "unavailable" && (
+        <p role="alert" className="mx-auto w-full max-w-2xl px-4 pt-4 text-base text-[var(--plum-700)]">
+          This browser will not keep progress, so answers here are not saved. Practice still works.
         </p>
       )}
+      {storage === "damaged" && (
+        <div role="alert" className="mx-auto flex w-full max-w-2xl flex-col gap-3 px-4 pt-4 text-base text-[var(--plum-700)]">
+          <p>This device&apos;s saved progress cannot be read, so nothing new is saved. The old copy is still on the device.</p>
+          <button
+            type="button"
+            className="btn-3d btn-3d-card text-base"
+            onClick={() => {
+              if (setAsideDamagedState()) window.location.reload();
+            }}
+          >
+            Keep the old copy and start again on this device
+          </button>
+        </div>
+      )}
+
       <main ref={mainRef} data-lesson-place={levelId.startsWith("r")?"library":"lagoon"} className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center px-4 py-6">
         {paused ? (
           <section className="rest-panel">
@@ -304,8 +335,7 @@ function LessonPlayerContent() {
             onRead={() => toggleSpeech(heardText)}
             onContinue={() => {
               stopSpeech();
-              setSkillsWithExample((seen) => [...seen, question.skillId]);
-              sendTurn({ type: "example-read" });
+              send({ type: "example-read" });
             }}
           />
         ) : (
@@ -338,6 +368,19 @@ function LessonPlayerContent() {
               }
             >
               <AnswerList onHear={toggleSpeech} options={rendered.options} turn={turn} onPick={pick} />
+              {stuck && (
+                <div role="group" aria-label="What next" className="flex flex-col gap-3">
+                  <p className="text-base">You have missed this one twice. You can see how it works, or come back to it later.</p>
+                  {modelExample && (
+                    <button type="button" onClick={() => { stopSpeech(); send({ type: "model" }); }} className="btn-3d btn-3d-plum w-full text-base">
+                      Show me how
+                    </button>
+                  )}
+                  <button type="button" onClick={leave} className="btn-3d btn-3d-card w-full text-base">
+                    Come back later
+                  </button>
+                </div>
+              )}
               <p data-demo="difficulty-indicator" className="text-center text-base text-[var(--fg-muted)]">
                 {mastery ? ZONE_WORDS[mastery.zone] : "Take your time."}
               </p>
@@ -345,6 +388,9 @@ function LessonPlayerContent() {
         )}
       </main>
 
+      {saveProblem && !paused && (
+        <p role="alert" className="mx-auto w-full max-w-2xl px-4 text-center text-base font-bold text-[var(--plum-700)]">{saveProblem}</p>
+      )}
       {!paused && (
         <FeedbackStrip retryHere={isLast && turn.phase === "almost"} turn={turn} sentence={sentence} balance={state.honeyBalance} finishHref={finished ? doneHref : null} onContinue={goOn} />
       )}
@@ -352,12 +398,42 @@ function LessonPlayerContent() {
   );
 }
 
+function LockedLesson({ access }: { access: Exclude<LessonAccess, { kind: "open" }> }) {
+  const text =
+    access.kind === "locked"
+      ? "This lesson opens after the one before it."
+      : access.kind === "empty"
+        ? "No questions are ready for this lesson yet."
+        : "This lesson is not in Moye.";
+  return (
+    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-center justify-center gap-4 px-4 py-10 text-center">
+      <h1 className="text-2xl font-bold text-[var(--plum-900)]">{text}</h1>
+      <a href="/learn" className="btn-3d btn-3d-plum w-full max-w-xs text-base">
+        Back to the learning map
+      </a>
+    </main>
+  );
+}
+
+/** Opens a lesson only when the stored unlocks and the bank allow it. Nothing else is mounted otherwise. */
+function LessonGate() {
+  const route = useParams<{ id?: string }>();
+  const query = useSearchParams();
+  const { state } = useMoyeStore();
+  const candidate = route?.id || query.get("level");
+  const known = SKILL_NODES.some((n) => n.id === (candidate || "s1"));
+  const bank = known ? getQuestionsForLevel(candidate || "s1").length : 0;
+  const access = lessonAccess(candidate, state.unlockedLevels, SKILL_NODES.map((n) => n.id), bank);
+  if (access.kind !== "open") return <LockedLesson access={access} />;
+  return <LessonPlayerContent levelId={access.levelId} />;
+}
+
 export default function LessonPlayerPage() {
   const { mounted } = useMoyeStore();
   if (!mounted) return <p role="status">Opening your lesson…</p>;
   return (
     <Suspense fallback={<div className="min-h-screen bg-[var(--paper)]" />}>
-      <LessonPlayerContent />
+      <LessonGate />
     </Suspense>
   );
 }

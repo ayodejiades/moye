@@ -67,3 +67,8 @@ given, so leaving keeps the honey and the mastery already earned. It lands on th
 map. There is no quit confirmation, no "are you sure" gate and no lost-streak warning,
 because a child who cannot walk away from a lesson is being held, and that would
 contradict the no time pressure rule in SPEC.md section 2.
+
+## Revision 2 candidate (branch moye/product-cycle-2)
+
+- Built: the MOYE.patch candidate (3D scenery stills, studio, lesson and picture-view changes). Verified by tsc, eslint, 204 unit tests, claim verifier, static export, cache simulation and headless smoke checks. The status file docs/plans/moye/IMPLEMENTATION_STATUS.md is local only.
+- Not built or not verified: real device tests, live WebGL view, Google sign-in, Supabase, the lesson state machine (M03), shared-device storage safety (M02), adult report from real data (M06), and the update and offline tests for M07.

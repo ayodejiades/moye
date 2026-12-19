@@ -31,3 +31,9 @@ export function nextRun<Q extends { id: string }>(run: Run<Q>, event: RunEvent):
       return isLastInRun(run) ? run : { ...run, index: run.index + 1 };
   }
 }
+
+/** True when the current question is its requeued copy, so a miss now is the second one. */
+export function isRetakeCopy<Q extends { id: string }>(run: Run<Q>, questionId: string): boolean {
+  const first = run.queue.findIndex((q) => q.id === questionId);
+  return first !== -1 && first < run.index;
+}

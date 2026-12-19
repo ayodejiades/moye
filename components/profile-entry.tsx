@@ -10,7 +10,7 @@ import { MoyoScene } from "@/components/moyo-scene";
 import { MoyoStill } from "@/components/landing/moyo-still";
 import { useAccessibility } from "@/lib/accessibility-context";
 import { CONTENT_LENSES } from "@/lib/content.generated";
-import { exportProfileCopy, getMoyeState, useMoyeStore } from "@/lib/moye-store";
+import { exportProfileCopy, getMoyeState, getStorageStatus, useMoyeStore } from "@/lib/moye-store";
 import { type PlacementResult } from "@/lib/placement";
 import { firstStart, nextStart, type Draft } from "@/lib/start-flow";
 import {
@@ -34,7 +34,8 @@ function StartJourney({ entry }: { entry?: "signin"|"signup" }) {
   const query = useSearchParams();
   const mode = entry ?? query.get("mode");
   const {reducedMotion} = useAccessibility();
-  const { state, saveStatus, signInProfile, removeProfile, createProfile, mounted } = useMoyeStore();
+  const { state, signInProfile, removeProfile, createProfile, mounted } = useMoyeStore();
+  const storageStatus = getStorageStatus();
   const [removing, setRemoving] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
   const keepRef = useRef<HTMLButtonElement>(null);
@@ -203,7 +204,7 @@ function StartJourney({ entry }: { entry?: "signin"|"signup" }) {
                           <p className="mt-1">Their honey, progress and outfits are deleted here. Other profiles are not touched. This cannot be undone. Save a copy first if you might want it back.</p>
                           <div className="mt-3 flex flex-wrap gap-3">
                             <button ref={keepRef} type="button" onClick={() => setRemoving(null)} className="btn-3d btn-3d-plum text-base">Keep {label}</button>
-                            <button type="button" onClick={() => { removeProfile(profile.id); setRemoving(null); setNotice(`${label} was removed from this device.`); }} className="btn-3d btn-3d-card text-base">Remove</button>
+                            <button type="button" onClick={() => { const ok = removeProfile(profile.id); setRemoving(null); setNotice(ok ? `${label} was removed from this device.` : `${label} could not be removed because this device cannot save changes right now.`); }} className="btn-3d btn-3d-card text-base">Remove</button>
                           </div>
                         </div>
                       ) : (
@@ -221,9 +222,9 @@ function StartJourney({ entry }: { entry?: "signin"|"signup" }) {
             )}
 
             <p role="status" className="min-h-6 text-center text-base">{notice}</p>
-            {saveStatus === "unsaved" && (
+            {(storageStatus === "unavailable" || storageStatus === "damaged") && (
               <p role="alert" className="w-full rounded-2xl border border-[var(--plum-700)] bg-white p-4 text-base font-semibold">
-                This device is not keeping profiles right now. Storage may be full or blocked. Free some space or leave private browsing, or what you do here will be lost when this page closes.
+                This device is not keeping profiles right now. Storage is blocked or its saved data cannot be read. Leave private browsing or free some space. Nothing changes here until then.
               </p>
             )}
             <div data-demo="profiles-note" className="w-full rounded-3xl bg-[var(--plum-100)] p-6 text-base">
