@@ -50,7 +50,7 @@ export function NoiseToy() {
   };
 
   return (
-    <ToyCard
+    <ToyCard place="still"
       tone="plum"
       title="Tap the noise away."
       body="Under all that hurry there is just one question."

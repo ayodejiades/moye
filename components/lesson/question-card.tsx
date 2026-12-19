@@ -1,14 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { MoyoStill } from "@/components/landing/moyo-still";
+import { ChildMoyo } from "@/components/child-moyo";
 import { SpeakerIcon } from "@/components/ui/svg-icons";
+import type { Turn } from "@/lib/lesson-turn";
 import type { Speech } from "@/lib/speak";
 
 /** Moyo, the question, the read aloud button on it, and the reading ruler. */
 export function QuestionCard({
   prompt,
-  pose,
+  phase,
   speech,
   onRead,
   ruler,
@@ -16,7 +17,7 @@ export function QuestionCard({
   children,
 }: {
   prompt: string;
-  pose: "smile" | "cheer";
+  phase: Turn["phase"];
   speech: Speech;
   onRead: () => void;
   ruler: boolean;
@@ -55,9 +56,7 @@ export function QuestionCard({
         className="relative flex flex-wrap items-center gap-3"
       >
         {ruler && <div className="reading-ruler-guide" style={{ top: `${rulerTop}px`, height: "44px" }} aria-hidden="true" />}
-        <span className="h-24 w-[72px] shrink-0">
-          <MoyoStill pose={pose} eager className="h-full w-full" />
-        </span>
+        <ChildMoyo lesson={phase} />
         <h1 ref={textRef} tabIndex={-1} className="outline-none relative z-[1] min-w-0 flex-1 basis-56 text-2xl sm:text-3xl font-bold leading-relaxed">
           {highlighted(prompt, speech)}
         </h1>

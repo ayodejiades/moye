@@ -92,6 +92,7 @@ export default function GrownupsReportPage() {
       <AppHeader home="/" />
 
       <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-10 px-4 sm:px-6 py-8">
+        <div aria-hidden="true" className="landing-edge" data-land="desk" />
         <section data-demo="weekly-report" className="flex flex-col gap-5">
           {SAMPLE_CHILDREN.length > 1 && (
             <div className="flex flex-wrap gap-2 print:hidden">

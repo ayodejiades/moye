@@ -1,5 +1,6 @@
 "use client";
 
+import { levelsToUnlock, type PlacementResult } from "./placement";
 import { useCallback, useSyncExternalStore } from "react";
 import { computeHoneyReward, earnedToday, localDay, type HoneyDay, type HoneyRewardResult } from "./honey";
 
@@ -141,6 +142,16 @@ const FRESH_PROGRESS: ProfileProgress = {
   honeyToday: null,
 };
 
+export function newLearnerProgress(result?: PlacementResult): ProfileProgress {
+  const currentLevelId = result?.startingLevelId ?? "s1";
+  return {
+    ...FRESH_PROGRESS,
+    currentLevelId,
+    unlockedLevels: [...levelsToUnlock(currentLevelId, LEVEL_SEQUENCE), "r1"],
+    skillMastery: { ...result?.masterySeed },
+  };
+}
+
 function progressOf(state: MoyeAppState): ProfileProgress {
   const out = {} as Record<string, unknown>;
   for (const key of PROGRESS_KEYS) out[key] = state[key];
@@ -194,18 +205,15 @@ export function getMoyeState(): MoyeAppState {
     const parsed = JSON.parse(raw);
     const updatedProfiles = (parsed.profiles || DEFAULT_PROFILES)
       .map((p: UserProfile) => {
-      if (p.name?.toLowerCase() === "ada") return { ...p, id: "profile-anjola", name: "Anjola" };
-      if (p.name?.toLowerCase() === "chidi") return { ...p, id: "profile-ayodeji", name: "Ayodeji" };
+      if (p.id === "profile-ada") return { ...p, id: "profile-anjola", name: "Anjola" };
+      if (p.id === "profile-chidi") return { ...p, id: "profile-ayodeji", name: "Ayodeji" };
       return p;
     })
     // the retired seeded profile, including a legacy "Ada" that was renamed to it
     .filter((p: UserProfile) => p.id !== "profile-anjola");
-    const activeProfileName =
-      parsed.activeProfileName === "Ada"
-        ? "Anjola"
-        : parsed.activeProfileName === "Chidi"
-        ? "Ayodeji"
-        : parsed.activeProfileName || "Ayodeji";
+    // A nickname never identifies a seed. Two different children can share it.
+    const activeProfileName = parsed.currentProfileId === "profile-chidi"
+      ? "Ayodeji" : parsed.activeProfileName || "Ayodeji";
     const currentProfileId =
       parsed.currentProfileId === "profile-ada"
         ? "profile-anjola"
@@ -395,6 +403,7 @@ export function useMoyeStore() {
     curriculum?: string;
     theme?: string;
     email?: string;
+    placement?: PlacementResult;
   }) => {
     const current = getMoyeState();
     const cleanName = data.name.trim() || "Anjola";
@@ -404,13 +413,15 @@ export function useMoyeStore() {
       role: data.role || "learner",
       curriculum: data.curriculum || "ng-ube",
       theme: data.theme || "dinosaurs",
-      honeyBalance: 15,
-      streakDays: 4,
+      honeyBalance: 0,
+      streakDays: 0,
+      progress: newLearnerProgress(data.placement),
       email: data.email || "",
     };
+    const next = switchProfilePatch(current, newProfile);
     saveMoyeState({
-      ...switchProfilePatch(current, newProfile),
-      profiles: [...switchProfilePatch(current, newProfile).profiles!, newProfile],
+      ...next,
+      profiles: [...next.profiles!, newProfile],
     });
     return newProfile;
   }, []);

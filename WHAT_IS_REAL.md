@@ -5,6 +5,7 @@
 | Component | Status | Verification Level | Evidence and Implementation |
 |---|---|---|---|
 | **Focus Mode and Lesson Player** | Built | **LIVE_IN_BROWSER** | One question at a time, visual progress bar with no timers, Web Speech read aloud, pause state. Lives in `app/lesson/page.tsx` and `lib/lesson-bank.ts`. |
+| **Moyo** | Built | **PROVEN_LOCAL_EXECUTION** | The illustrated cub wears the active outfit through examples, questions, hints, cheers and pauses. The landing page and Hive use 3D where supported. The still works without WebGL. See the [pose sheet](evidence/moyo-poses.png) and [component and movement tests](tests/moyo.test.mjs). |
 | **Profile Management and Sign In / Sign Up** | Built | **LIVE_IN_BROWSER** | Dual mode account setup, saved profile switcher (Anjola, Ayodeji), credentials login with role toggle, local store sync. Lives in `app/start/page.tsx` and `lib/moye-store.ts`. |
 | **Adaptive Difficulty and BKT Engine** | Built | **PROVEN_LOCAL_EXECUTION** | Bayesian Knowledge Tracing updates $p_{known}$ per attempt, moving struggling learners to tier 1 and strong learners to tier 3. Verified by unit tests in `lib/mastery.ts`. |
 | **Honey Economy, Shop, and Daily Cap** | Built | **PROVEN_LOCAL_EXECUTION** | Seeded deterministic drop rewards, cosmetic item unlocks, 50 drop daily limit with Done for Today screen. Lives in `lib/honey.ts`, `app/hive/page.tsx`, and `app/done/page.tsx`. |

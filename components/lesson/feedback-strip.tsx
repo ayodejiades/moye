@@ -3,19 +3,21 @@ import { CheckIcon, HoneyDropIcon, RetryIcon } from "@/components/ui/svg-icons";
 import type { Turn } from "@/lib/lesson-turn";
 
 /**
- * What happened, in one strip at the bottom: an icon, a sentence and one button. It sits
- * in the page flow and sticks to the bottom, so it can never cover the question for good.
+ * What happened, in one strip at the bottom: an icon, a sentence and one button. It stays
+ * in the page flow to leave each answer visible at large text sizes.
  */
 export function FeedbackStrip({
   turn,
   sentence,
   balance,
+  retryHere = false,
   finishHref,
   onContinue,
 }: {
   turn: Turn;
   sentence: string;
   balance: number;
+  retryHere?: boolean;
   /** Set on the last right answer of a level. */
   finishHref: string | null;
   onContinue: () => void;
@@ -25,7 +27,7 @@ export function FeedbackStrip({
   const button = "btn-3d btn-3d-teal w-full sm:w-40 text-base";
   return (
     <div
-      className={`panel-in sticky bottom-0 z-30 border-t-2 px-4 py-4 ${
+      className={`panel-in mx-auto my-4 w-full max-w-2xl rounded-2xl border px-4 py-4 ${
         right
           ? "border-[var(--teal-500)] bg-[color-mix(in_srgb,var(--teal-500)_14%,var(--paper))]"
           : "border-[var(--plum-500)] bg-[var(--plum-100)]"
@@ -57,7 +59,7 @@ export function FeedbackStrip({
           </Link>
         ) : (
           <button type="button" onClick={onContinue} className={button}>
-            Continue
+            {retryHere ? "Try again" : "Continue"}
           </button>
         )}
       </div>

@@ -24,7 +24,7 @@ export function ReadingToy() {
   };
 
   return (
-    <ToyCard
+    <ToyCard place="binding"
       tone="teal"
       title="Words that sit still."
       body="Made with dyslexia in mind. Tap a word to hear it."
