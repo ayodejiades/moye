@@ -20,6 +20,7 @@ import { firstRun, isLastInRun, isRetakeCopy, nextRun, type Run, type RunEvent }
 import { firstTurn, nextTurn } from "@/lib/lesson-turn";
 import { commitLessonAnswer, seedFrom } from "@/lib/lesson-commit";
 import { lastSeenByQuestion, selectAt } from "@/lib/next-item";
+import { reviewFirst } from "@/lib/due-review";
 import { localDay } from "@/lib/honey";
 import { type MasteryUpdateResult } from "@/lib/mastery";
 import { getStorageStatus, setAsideDamagedState, useMoyeStore } from "@/lib/moye-store";
@@ -79,7 +80,8 @@ function LessonPlayerContent({ levelId }: { levelId: string }) {
 
   const levelQuestions = getQuestionsForLevel(levelId);
   const [energy] = useState(storedEnergy);
-  const [session] = useState(() => sessionQuestions(levelQuestions, energy));
+  // Questions answered wrong last time come first (lib/due-review.ts). The session length does not change.
+  const [session] = useState(() => reviewFirst(sessionQuestions(levelQuestions, energy), levelQuestions, state.attemptLogs));
   // A tired child's three questions end kindly, but the level waits for a fuller day.
   const coversLevel = energy !== "tired";
   const [run, sendRun] = useReducer(
