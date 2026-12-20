@@ -36,6 +36,7 @@ try {
   const out = join(stage, "out");
   const hash = createHash("sha256");
   const urls = [];
+  const sizes = {};
   let bytes = 0;
   const files = readdirSync(out,{recursive:true}).filter(f=>statSync(join(out,f)).isFile()).sort();
   if (files.length + 1 > 20000) throw Error("Too many files for Pages Free");
@@ -47,19 +48,27 @@ try {
     if (path === "404.html" || path.startsWith("_not-found") || path === "sw.js" || path === "_headers") continue;
     const url = "/" + (path === "index.html" ? "" : path.replace(/\.html$/, ""));
     urls.push(url);
+    sizes[url] = content.length;
     hash.update(path).update(content);
     bytes += content.length;
   }
-  for (const key of ["/", "/start", "/learn", "/lesson", "/lesson/r1", "/grownups", "/done", "/hive", "/proof", "/privacy", "/manifest.webmanifest"]) {
+  for (const key of ["/", "/start", "/learn", "/lesson", "/lesson/r1", "/grownups", "/done", "/hive", "/proof", "/privacy", "/offline", "/manifest.webmanifest"]) {
     if (!urls.includes(key)) throw Error("Missing offline route: " + key);
   }
-  if (bytes > 16*1024*1024) throw Error("Split optional packs before exceeding the demo download budget");
+  // Recordings are optional: a device voice reads every line when a recording is missing.
+  const packs = {core: {files: [], bytes: 0}, voice: {files: [], bytes: 0}};
+  for (const url of urls) {
+    const pack = /^\/voice\/.+\.mp3$/.test(url) ? packs.voice : packs.core;
+    pack.files.push(url);
+    pack.bytes += sizes[url];
+  }
+  if (packs.core.bytes > 8*1024*1024) throw Error("Core pack over its 8 MB budget. Move something optional into its own pack.");
   const worker = text("tools/pages-cache.js");
   const version = hash.update(worker).digest("hex").slice(0,20);
-  write("out/sw.js", "const CACHE = " + JSON.stringify("moye-static-"+version) + ";\nconst FILES = " + JSON.stringify(urls) + ";\n" + worker);
+  write("out/sw.js", "const CACHE = " + JSON.stringify("moye-static-"+version) + ";\nconst PACKS = " + JSON.stringify(packs) + ";\n" + worker);
   write("out/_headers", "/*\n  X-Content-Type-Options: nosniff\n  X-Frame-Options: SAMEORIGIN\n  Referrer-Policy: no-referrer\n/sw.js\n  Cache-Control: no-cache, no-store, must-revalidate\n");
   cpSync(out, output, {recursive:true,force:false,errorOnExist:true});
-  console.log(JSON.stringify({version,precache:urls.length,bytes}));
+  console.log(JSON.stringify({version,precache:urls.length,bytes,core:{files:packs.core.files.length,bytes:packs.core.bytes},voice:{files:packs.voice.files.length,bytes:packs.voice.bytes}}));
 } finally {
   rmSync(stage,{recursive:true,force:true});
 }

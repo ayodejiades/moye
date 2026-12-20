@@ -344,9 +344,12 @@ export default function GrownupsReportPage() {
         ) : (
           <RealReport />
         )}
-        <button type="button" onClick={() => setExample(!example)} aria-pressed={example} className="btn-3d btn-3d-card self-start text-base print:hidden">
-          {example ? "Back to this device's report" : "See an example report"}
-        </button>
+        <div className="flex flex-wrap gap-3 print:hidden">
+          <button type="button" onClick={() => setExample(!example)} aria-pressed={example} className="btn-3d btn-3d-card text-base">
+            {example ? "Back to this device's report" : "See an example report"}
+          </button>
+          <Link href="/offline" className="btn-3d btn-3d-card text-base">Check offline readiness</Link>
+        </div>
       </main>
     </div>
   );

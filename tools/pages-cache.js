@@ -1,19 +1,43 @@
-/* global CACHE, FILES */
-// Public Next export only. A failed install must leave the active release intact.
+/* global CACHE, PACKS */
+// Public Next export only. PACKS is {core:{files,bytes},voice:{files,bytes}} injected by tools/build-pages.mjs.
+//
+// core  : the app and every lesson. Installed all at once. If any file is wrong, the new
+//         release is thrown away and the release already running stays untouched.
+// voice : recordings. Optional. Saved on request or as a lesson opens. Never blocks an install.
+//
+// Nothing here deletes a cache it did not create (names start with "moye-static-").
+const META = "moye-meta";
+const PACK_IDS = Object.keys(PACKS);
+const FILES = PACK_IDS.flatMap(id => PACKS[id].files);
 const assets = new Set(FILES);
+const packOf = key => PACK_IDS.find(id => PACKS[id].files.includes(key));
+
+const TYPES = [
+  [/\.js$/, /javascript/], [/\.css$/, /text\/css/], [/\.webp$/, /image\/webp/],
+  [/\.png$/, /image\/png/], [/\.mp3$/, /audio\/mpeg/], [/\.woff2$/, /font\/woff2|application\/font-woff2|octet-stream/],
+  [/\.json$/, /json/], [/\.webmanifest$/, /json|manifest/],
+];
+/** A wrong type means a host rewrote the file or served an error page as a 200. */
+function typeIsRight(key, type) {
+  type = type || "";
+  for (const [ext, want] of TYPES) if (ext.test(key)) return want.test(type);
+  // Pages with no extension are documents.
+  if (!/\.[a-z0-9]+$/i.test(key)) return /text\/html/.test(type);
+  return true;
+}
+
+async function download(cache, key) {
+  const res = await fetch(key, {cache:"reload", redirect:"error"});
+  if (!res.ok || !typeIsRight(key, res.headers.get("content-type"))) throw Error("Incomplete download: " + key);
+  await cache.put(key, res);
+}
+
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
+    const core = PACKS.core.files;
     try {
-      for (let i=0; i<FILES.length; i+=8) {
-        await Promise.all(FILES.slice(i,i+8).map(async key => {
-          const res = await fetch(key, {cache:"reload", redirect:"error"});
-          if (!res.ok || (key.endsWith(".js") && !res.headers.get("content-type")?.includes("javascript"))) {
-            throw Error("Incomplete download: " + key);
-          }
-          await cache.put(key, res);
-        }));
-      }
+      for (let i=0; i<core.length; i+=8) await Promise.all(core.slice(i,i+8).map(key => download(cache, key)));
     } catch (error) {
       await caches.delete(CACHE);
       throw error;
@@ -23,12 +47,61 @@ self.addEventListener("install", event => {
 // No skipWaiting. Existing lessons finish on their current release.
 self.addEventListener("activate", event => {
   event.waitUntil((async () => {
+    // Keep the release that was running, so a tab opened before the update can still load its own files.
+    const meta = await caches.open(META);
+    const before = await meta.match("/active");
+    const previous = before ? await before.text() : "";
+    await meta.put("/active", new Response(CACHE));
+    await meta.put("/previous", new Response(previous && previous !== CACHE ? previous : ""));
+    const keep = new Set([CACHE, previous]);
     for (const name of await caches.keys()) {
-      if (name.startsWith("moye-static-") && name !== CACHE) await caches.delete(name);
+      if (name.startsWith("moye-static-") && !keep.has(name)) await caches.delete(name);
     }
     await self.clients.claim();
   })());
 });
+
+async function previousCache() {
+  const meta = await caches.open(META);
+  const res = await meta.match("/previous");
+  const name = res ? await res.text() : "";
+  return name ? caches.open(name) : null;
+}
+
+/** What is really saved, counted from the cache itself. navigator.onLine proves nothing about this. */
+async function status() {
+  const cache = await caches.open(CACHE);
+  const have = new Set((await cache.keys()).map(r => new URL(r.url).pathname));
+  const packs = {};
+  for (const id of PACK_IDS) {
+    const files = PACKS[id].files;
+    const saved = files.filter(f => have.has(f)).length;
+    packs[id] = {files: files.length, saved, bytes: PACKS[id].bytes, ready: saved === files.length};
+  }
+  return {version: CACHE, packs};
+}
+
+/** Saves what is missing from one pack. Keeps going past a failure and reports how many it could not get. */
+async function fillPack(id) {
+  const cache = await caches.open(CACHE);
+  const files = PACKS[id]?.files ?? [];
+  let failed = 0;
+  const missing = [];
+  for (const key of files) if (!(await cache.match(key))) missing.push(key);
+  for (let i=0; i<missing.length; i+=4) {
+    await Promise.all(missing.slice(i,i+4).map(key => download(cache, key).catch(() => { failed++; })));
+  }
+  return {...(await status()), failed};
+}
+
+self.addEventListener("message", event => {
+  const data = event.data || {};
+  const port = event.ports && event.ports[0];
+  if (!port) return;
+  if (data.type === "status") event.waitUntil(status().then(s => port.postMessage(s)));
+  else if (data.type === "fill" && PACKS[data.pack]) event.waitUntil(fillPack(data.pack).then(s => port.postMessage(s)));
+});
+
 self.addEventListener("fetch", event => {
   const req = event.request;
   const url = new URL(req.url);
@@ -37,15 +110,34 @@ self.addEventListener("fetch", event => {
   if (!assets.has(key) && !/%2f|%5c/i.test(key)) {
     try { key = decodeURI(key); } catch { return; }
   }
+  if (!assets.has(key)) {
+    // A page that is not saved. Offline, send the learner to a page that says so and links to practice.
+    if (req.mode === "navigate" && !/\.[a-z0-9]+$/i.test(key)) {
+      event.respondWith(fetch(req).catch(() =>
+        Response.redirect(url.origin + "/offline?missing=" + encodeURIComponent(url.pathname), 302)));
+    }
+    return;
+  }
   // Only public documents and build artifacts can ignore the query. Never return
   // an HTML document to a component or data request.
-  if (!assets.has(key) || (req.headers.has("RSC") && !key.endsWith(".txt"))) return;
+  if (req.headers.has("RSC") && !key.endsWith(".txt")) return;
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
-    const res = await cache.match(key);
+    let res = await cache.match(key);
     if (!res) {
-      try { return await fetch(req); }
-      catch { return new Response("Reconnect to restore this lesson.",{status:503}); }
+      // An old tab asking for a file only the previous release had.
+      const old = await previousCache();
+      res = old ? await old.match(key) : undefined;
+    }
+    if (!res) {
+      try {
+        const live = await fetch(req);
+        // Optional files fill the cache as they are used. A wrong type or error is passed on, never stored.
+        if (live.ok && packOf(key) !== "core" && typeIsRight(key, live.headers.get("content-type"))) {
+          await cache.put(key, live.clone());
+        }
+        return live;
+      } catch { return new Response("Reconnect to restore this lesson.",{status:503}); }
     }
     const range = req.headers.get("range");
     if (!range || !key.endsWith(".mp3")) return res;
