@@ -370,7 +370,7 @@ export function HeroMascotInteractive({ children }: { children: ReactNode }) {
             </button>
           </div>
 
-          <div role="group" aria-label="Pick a world" className="flex gap-3">
+          <div role="group" aria-label="Pick a world" className="flex flex-wrap gap-3">
             {WORLDS.map((w) => (
               <button
                 key={w.id}

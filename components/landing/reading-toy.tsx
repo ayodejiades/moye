@@ -33,7 +33,7 @@ export function ReadingToy() {
           type="button"
           aria-pressed={easier}
           onClick={() => setStyle(easier ? "standard" : "easier")}
-          className="btn-3d btn-3d-card min-w-40 text-base"
+          className="btn-3d btn-3d-card min-w-40 max-w-full text-base"
         >
           {easier ? "Back to standard" : "Make it easier"}
         </button>

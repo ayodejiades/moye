@@ -15,10 +15,10 @@ export function Playground() {
       <Glade kind="edge" />
 
       <div className={`${ROW} lg:grid-cols-12`}>
-        <Reveal className="lg:col-span-7">
+        <Reveal className="min-w-0 lg:col-span-7">
           <NoiseToy />
         </Reveal>
-        <Reveal index={1} className="lg:col-span-5">
+        <Reveal index={1} className="min-w-0 lg:col-span-5">
           <JarToy />
         </Reveal>
       </div>
@@ -26,7 +26,7 @@ export function Playground() {
       <Glade kind="left" />
 
       <div className={ROW}>
-        <Reveal>
+        <Reveal className="min-w-0">
           <ClimbToy />
         </Reveal>
       </div>
@@ -34,10 +34,10 @@ export function Playground() {
       <Glade kind="right" />
 
       <div className={ROW}>
-        <Reveal>
+        <Reveal className="min-w-0">
           <ReadingToy />
         </Reveal>
-        <Reveal>
+        <Reveal className="min-w-0">
           <p className="pt-8 text-center text-lg text-[var(--fg-muted)]">
             See what a weekly report could look like.{" "}
             <Link href="/grownups" className="inline-flex min-h-11 items-center font-semibold text-[var(--plum-700)] underline underline-offset-4">

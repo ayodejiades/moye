@@ -60,7 +60,7 @@ export default function FirstSteps() {
   }
   const primary="btn-3d btn-3d-plum text-base w-full";
   const secondary="btn-3d btn-3d-card text-base min-w-14 min-h-14";
-  return <main className="mx-auto flex max-w-lg flex-col gap-4 px-4 pb-8 text-center">
+  return <main className="mx-auto flex w-full max-w-lg flex-col gap-4 px-4 pb-8 text-center">
     <header className="flex flex-wrap items-center justify-between gap-2 py-2">
       {model ? <button className="min-h-14 font-semibold text-base" disabled={busy} onClick={back}>Stop for now</button>
         : <Link href="/" className="inline-flex min-h-14 items-center font-semibold text-base">Home</Link>}
@@ -68,7 +68,7 @@ export default function FirstSteps() {
       <ComfortButton/>
     </header>
     {mode==="done" || mode==="pause" || !model ? (
-      <div className="mx-auto w-48">
+      <div className="mx-auto w-48 max-w-full">
         <MoyoScene place={!model?"porch":mode==="done"?"night":"garden"}>
           <MoyoStill pose={!model?"smile":"sleepy"} className="h-full w-auto"/>
         </MoyoScene>
@@ -80,7 +80,7 @@ export default function FirstSteps() {
     </h1>
     {error && <p role="alert">{error}</p>}
     {!model ? <>
-      <div className="grid grid-cols-2 gap-4">{pictures.map(p=>
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] gap-4">{pictures.map(p=>
         <button className={secondary+" flex-col"} key={p} disabled={busy} onClick={()=>act(p)}><PictureLabel name={p}/></button>)}</div>
       <p>Practice pictures are shared on this device. Anyone here can open them.</p>
     </> : mode==="report" ? <>

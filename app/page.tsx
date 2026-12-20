@@ -59,14 +59,14 @@ export default function LandingPage() {
       </a>
 
       <header className="sticky top-0 z-40 bg-[var(--paper)] border-b border-[var(--border)]">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 min-h-16 flex flex-wrap items-center justify-between gap-2">
           <Link href="/" className="flex items-center gap-2 min-h-11 shrink-0">
             <span className="text-2xl font-bold tracking-tight text-[var(--plum-900)] lowercase select-none">
               moye
             </span>
           </Link>
 
-          <nav aria-label="Primary navigation" className="flex items-center gap-2 sm:gap-4 text-sm font-semibold text-[var(--fg-muted)]">
+          <nav aria-label="Primary navigation" className="flex flex-wrap items-center justify-end gap-2 sm:gap-4 text-sm font-semibold text-[var(--fg-muted)]">
             <Link
               href="/grownups"
               className="hidden sm:inline-flex sm:items-center min-h-11 hover:text-[var(--plum-700)] transition-colors"
@@ -116,7 +116,7 @@ export default function LandingPage() {
             aria-label="Available course examples"
           >
             <div className="mx-auto max-w-6xl flex flex-wrap justify-center items-center gap-4">
-              <span className="text-xs font-bold text-[var(--fg-muted)] shrink-0">Available courses</span>
+              <span className="text-sm font-bold text-[var(--fg-muted)] shrink-0">Available courses</span>
               <div className="flex flex-wrap justify-center items-center gap-4 text-base font-semibold text-[var(--plum-900)]">
                 {FRAMEWORKS.map((f) => (
                   <span

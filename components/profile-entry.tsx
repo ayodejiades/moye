@@ -80,7 +80,7 @@ function StartJourney({ entry }: { entry?: "signin"|"signup" }) {
   if (!mounted) return <p role="status">Opening your profiles…</p>;
   return (
     <div className="flex min-h-screen flex-col items-center bg-[var(--paper)] px-4 pb-16 text-[var(--plum-900)]">
-      <div className="flex h-16 w-full max-w-lg items-center justify-between">
+      <header className="flex h-16 w-full max-w-lg items-center justify-between">
         {start.at === "theme" || start.at === "quiz" || start.at === "result" ? (
           <button type="button" onClick={() => send({ type: "back" })} className={textLink}>
             Back
@@ -91,7 +91,7 @@ function StartJourney({ entry }: { entry?: "signin"|"signup" }) {
           </Link>
         )}
         <ComfortButton quiet />
-      </div>
+      </header>
 
       <main ref={boxRef} className="flex w-full max-w-lg flex-col items-center gap-4">
         {start.at === "name" && (

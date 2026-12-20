@@ -67,7 +67,7 @@ export function NoiseToy() {
         )}
         <div className="absolute inset-x-0 top-0 flex flex-col items-center gap-3 px-4 pt-6 text-center sm:pt-8">
           <p className="text-2xl sm:text-3xl font-bold text-[var(--plum-900)]">2, 4, 6, what comes next?</p>
-          <div className={`flex gap-3 ${quiet ? "pop-in" : "invisible"}`}>
+          <div className={`flex flex-wrap gap-3 ${quiet ? "pop-in" : "invisible"}`}>
             {[7, 8, 9].map((n) => (
               <button
                 key={n}

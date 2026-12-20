@@ -66,7 +66,7 @@ function Stone({ level, status, focus, left, last }: {
     </span>
   );
 
-  const row = `relative flex items-center gap-2 ${left ? "" : "flex-row-reverse"}`;
+  const row = `relative flex flex-wrap items-center gap-2 ${left ? "" : "flex-row-reverse"}`;
   const inset = left ? { paddingLeft: "calc(22% - 56px)" } : { paddingRight: "calc(22% - 56px)" };
 
   return (
@@ -89,7 +89,7 @@ function Stone({ level, status, focus, left, last }: {
           {stone}
           <span className={`flex min-w-0 flex-col gap-3 ${left ? "items-start" : "items-end"}`}>
             {words}
-            <Link href={href} className="btn-3d btn-3d-plum w-32 text-base">
+            <Link href={href} className="btn-3d btn-3d-plum w-32 max-w-full text-base">
               Start
             </Link>
           </span>
