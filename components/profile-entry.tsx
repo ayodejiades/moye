@@ -10,7 +10,8 @@ import { MoyoScene } from "@/components/moyo-scene";
 import { MoyoStill } from "@/components/landing/moyo-still";
 import { useAccessibility } from "@/lib/accessibility-context";
 import { CONTENT_LENSES } from "@/lib/content.generated";
-import { exportProfileCopy, getMoyeState, getStorageStatus, useMoyeStore } from "@/lib/moye-store";
+import { planRestore, restorePatch, type RestorePlan } from "@/lib/learner-restore";
+import { exportProfileCopy, getMoyeState, getStorageStatus, persistMoyeState, useMoyeStore } from "@/lib/moye-store";
 import { type PlacementResult } from "@/lib/placement";
 import { firstStart, nextStart, type Draft } from "@/lib/start-flow";
 import {
@@ -53,6 +54,38 @@ function StartJourney({ entry }: { entry?: "signin"|"signup" }) {
     link.click();
     URL.revokeObjectURL(url);
     setNotice(`A copy of ${name} was saved to your downloads.`);
+  };
+  const [plan, setPlan] = useState<RestorePlan | null>(null);
+  const [restoreError, setRestoreError] = useState("");
+  const pickRef = useRef<HTMLInputElement>(null);
+  const planRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (plan) planRef.current?.focus();
+  }, [plan]);
+
+  const chooseFile = async (file: File | undefined) => {
+    setNotice("");
+    setPlan(null);
+    if (!file) return;
+    if (file.size > 2_000_000) {
+      setRestoreError("That file is too large to be a Moye copy.");
+      return;
+    }
+    const result = planRestore(getMoyeState(), await file.text());
+    if (result.ok) {
+      setRestoreError("");
+      setPlan(result);
+    } else {
+      setRestoreError(result.reason);
+    }
+    if (pickRef.current) pickRef.current.value = "";
+  };
+  const applyRestore = (mode: "add" | "keep-both" | "replace") => {
+    if (!plan) return;
+    const name = plan.learner.name;
+    const done = persistMoyeState(restorePatch(getMoyeState(), plan, mode)).ok;
+    setPlan(null);
+    setNotice(done ? `${name} was restored on this device.` : `${name} could not be restored because this device cannot save changes right now.`);
   };
   const [start, send] = useReducer(nextStart, mode, firstStart);
 
@@ -222,6 +255,32 @@ function StartJourney({ entry }: { entry?: "signin"|"signup" }) {
             )}
 
             <p role="status" className="min-h-6 text-center text-base">{notice}</p>
+            <div className="flex w-full flex-col items-center gap-2">
+              <input ref={pickRef} id="restore-file" aria-label="Choose a saved Moye copy" tabIndex={-1} type="file" accept="application/json,.json" className="sr-only" onChange={(e) => void chooseFile(e.target.files?.[0])} />
+              <button type="button" onClick={() => pickRef.current?.click()} className={textLink}>Restore a saved copy</button>
+              {restoreError && <p role="alert" className="w-full rounded-2xl border border-[var(--plum-700)] bg-white p-4 text-base font-semibold">{restoreError} Nothing was changed.</p>}
+              {plan && (
+                <div role="alertdialog" aria-label="Restore a learner" className="w-full rounded-2xl border border-[var(--plum-700)] bg-white p-4 text-base">
+                  <p className="font-semibold">Restore {plan.summary.name} from a copy saved {new Date(plan.savedAt).toLocaleDateString()}?</p>
+                  <p className="mt-2">{plan.summary.honey} honey, {plan.summary.levelsDone} levels finished, {plan.summary.answers} saved answers.</p>
+                  {plan.conflict ? (
+                    <>
+                      <p className="mt-2">This device already has a learner with this copy&apos;s id, named {plan.conflict.name}. Replacing overwrites only that learner.</p>
+                      <div className="mt-3 flex flex-wrap gap-3">
+                        <button ref={planRef} type="button" onClick={() => applyRestore("keep-both")} className="btn-3d btn-3d-plum text-base">Keep both</button>
+                        <button type="button" onClick={() => applyRestore("replace")} className="btn-3d btn-3d-card text-base">Replace {plan.conflict.name}</button>
+                        <button type="button" onClick={() => setPlan(null)} className="btn-3d btn-3d-card text-base">Cancel</button>
+                      </div>
+                    </>
+                  ) : (
+                    <div className="mt-3 flex flex-wrap gap-3">
+                      <button ref={planRef} type="button" onClick={() => applyRestore("add")} className="btn-3d btn-3d-plum text-base">Restore {plan.summary.name}</button>
+                      <button type="button" onClick={() => setPlan(null)} className="btn-3d btn-3d-card text-base">Cancel</button>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
             {(storageStatus === "unavailable" || storageStatus === "damaged") && (
               <p role="alert" className="w-full rounded-2xl border border-[var(--plum-700)] bg-white p-4 text-base font-semibold">
                 This device is not keeping profiles right now. Storage is blocked or its saved data cannot be read. Leave private browsing or free some space. Nothing changes here until then.

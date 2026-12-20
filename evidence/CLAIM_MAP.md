@@ -21,6 +21,7 @@ Status words: **checked** means a test or script in this repo exercises it and p
 | Progress stays on this device and nothing is sent | all | `lib/moye-store.ts` | `tests/privacy.test.mjs` | not in the demo |
 | A full or blocked disk is reported and never overwrites unreadable saved data | `/lesson/*`, `/start` | `lib/moye-store.ts` (`persistMoyeState`, `setAsideDamagedState`) | `tests/storage-status.test.mjs` | not in the demo |
 | Removing a learner leaves other learners untouched | `/signin` | `lib/moye-store.ts` (`removeProfilePatch`) | `tests/storage-safety.test.mjs`; browser check on two learners with the same name | not in the demo |
+| A saved learner copy restores only if every field and id is known, never overwrites without a choice, and touches no other learner | `/signin` | `lib/learner-restore.ts` | `tests/learner-restore.test.mjs` (10 tests); browser run: bad file, unknown course, cancel, add, keep both, replace | not in the demo |
 | The grown ups report counts only this device's saved answers from the last 7 days | `/grownups` | `lib/grownups-report.ts` | `tests/grownups-report.test.mjs`; browser check with seeded answers | 22, 1:04 |
 | The report shows no percentage with fewer than 5 first answers, and no ranking | `/grownups` | `lib/grownups-report.ts` (`MIN_FOR_PERCENT`) | `tests/grownups-report.test.mjs` | 22, 1:04 |
 | The example report is separate and labelled | `/grownups` | `app/grownups/page.tsx` | by hand | not in the demo |

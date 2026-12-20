@@ -7,7 +7,7 @@
 | **Focus Mode and Lesson Player** | Built | **LIVE_IN_BROWSER** | One question at a time, visual progress bar with no timers, read aloud from a recording with the device voice as the fallback, pause state. Lives in `app/lesson/page.tsx` and `lib/lesson-bank.ts`. |
 | **Moyo** | Built | **PROVEN_LOCAL_EXECUTION** | The illustrated cub wears the active outfit through examples, questions, hints, cheers and pauses. The landing page and Hive use 3D where supported. The still works without WebGL. See the [pose sheet](evidence/moyo-poses.png) and [component and movement tests](tests/moyo.test.mjs). |
 | **Offline readiness** | Built | **PROVEN_LOCAL_EXECUTION** | The static worker saves the app and lessons as a core pack (about 4.8 MB) and recordings as an optional voice pack (about 5.2 MB). `/offline` counts what is really saved, repairs missing files and saves the voices. A failed install keeps the running release, and the previous release stays for open tabs. Checked in Chrome on a desktop Mac with a simulated disconnect and a deleted cache entry, and by [worker tests](tests/offline-worker.test.mjs). Not tried on a real phone, iOS, or a slow connection. |
-| **Local Profiles and Adult Sign In Preview** | Built | **LIVE_IN_BROWSER** | Children use local profiles with an optional nickname. No account, email or password is needed. Learners with the same name are told apart by number. A grown up can save a copy of one learner or remove one. The Google buttons are disabled previews and send nothing. Lives in `components/profile-entry.tsx`, `lib/moye-store.ts` and `components/adult-access.tsx`. |
+| **Local Profiles and Adult Sign In Preview** | Built | **LIVE_IN_BROWSER** | Children use local profiles with an optional nickname. No account, email or password is needed. Learners with the same name are told apart by number. A grown up can save a copy of one learner, restore one from a saved copy (strict check, then choose keep both or replace), or remove one. The Google buttons are disabled previews and send nothing. Lives in `components/profile-entry.tsx`, `lib/moye-store.ts` and `components/adult-access.tsx`. |
 | **Adaptive Difficulty and BKT Engine** | Built | **PROVEN_LOCAL_EXECUTION** | Bayesian Knowledge Tracing updates $p_{known}$ per attempt, moving struggling learners to tier 1 and strong learners to tier 3. Verified by unit tests in `lib/mastery.ts`. |
 | **Honey Economy, Shop, and Daily Cap** | Built | **PROVEN_LOCAL_EXECUTION** | Seeded deterministic drop rewards, cosmetic item unlocks, 50 drop daily limit with Done for Today screen. Lives in `lib/honey.ts`, `app/hive/page.tsx`, and `app/done/page.tsx`. |
 | **Spark Streaks and Rest Tokens** | Built | **PROVEN_LOCAL_EXECUTION** | Timezone safe consecutive day streak counter, automatic rest token protection, guilt free rest pauses. Verified in `lib/streak.ts`. |
@@ -72,11 +72,11 @@ contradict the no time pressure rule in SPEC.md section 2.
 ## Next product cycle (on main since 20 December 2026)
 
 Built and checked on a desktop Mac: the local learning code from `MOYE.patch`, the lesson controller and idempotent answer commit, storage failure handling (M02), the grown ups report from real answers (M06), the pack based offline worker with a readiness page (M07), a layout and axe sweep (M05), and the content generator fix (M01).
-Evidence: `evidence/CLAIM_MAP.md`, `evidence/DEMO_RUNS.md`, `tests/` (288 non database tests), and `docs/plans/moye/IMPLEMENTATION_STATUS.md` (local only).
+Evidence: `evidence/CLAIM_MAP.md`, `evidence/DEMO_RUNS.md`, `tests/` (298 non database tests), and `docs/plans/moye/IMPLEMENTATION_STATUS.md` (local only).
 
 Not built, or built but not verified:
 - Any real device: no phone, no iOS, no slow network, no screen reader, no 400 percent zoom.
-- Restore from a saved learner copy, and the importer for old saved data.
+- The importer for old (version 1) saved data, and restore tested with two tabs open.
 - Hive consolidation: the old Hive purchase flow and the new fitting room both still exist.
 - Teacher reviewed lessons, real recordings from a consenting speaker, and any educator or safeguarding review (M04).
 - Google sign in, school accounts and cloud sync (M09). The adult buttons are disabled previews.
