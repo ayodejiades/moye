@@ -189,5 +189,5 @@ test("[M07] readiness is read from saved counts, never from being online", () =>
 });
 
 test("[M07] sizes read as megabytes", () => {
-  assert.equal(formatMegabytes(5.2 * 1024 * 1024), "5.2 MB");
+  assert.equal(formatMegabytes(5_186_900), "5.2 MB");
 });

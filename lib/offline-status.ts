@@ -32,7 +32,7 @@ export function readinessOf(status: WorkerStatus | null, supported: boolean): Re
 
 /** One decimal place, in megabytes, the way a person reads a download size. */
 export function formatMegabytes(bytes: number): string {
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  return `${(bytes / 1_000_000).toFixed(1)} MB`;
 }
 
 export function supportsWorker(): boolean {

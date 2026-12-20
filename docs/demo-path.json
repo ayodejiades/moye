@@ -4,7 +4,7 @@
     "width": 1920,
     "height": 1080
   },
-  "_note": "Selectors are targets for the builder: add matching data-demo attributes. Full narrative in docs/SPEC.md section 7. Steps 4 to 12 cover the onboarding placement check added in features.md A2, which finds the child's real starting point before the first lesson. It is skippable, so a short demo can jump straight from step 4 to the Skip control.",
+  "_note": "Selectors are targets for the builder: add matching data-demo attributes. Full narrative in docs/SPEC.md section 7. Steps 4 to 12 cover the onboarding placement check added in features.md A2, which finds the child's real starting point before the first lesson. It is skippable, so a short demo can jump straight from step 4 to the Skip control. M08: a new learner starts with 0 honey, so the demo cannot afford a 15 honey hat after one lesson answer. Steps 19 and 20 now show the cost and the preview instead of a purchase. The original is kept in docs/demo-path.before-m08.json.",
   "steps": [
     {
       "say": "Meet Moyo, a learning app that meets kids where they are",
@@ -114,17 +114,16 @@
       "waitMs": 3000
     },
     {
-      "say": "Tap a hat once to choose it",
+      "say": "The hive shows what a hat costs and how much more honey is needed",
       "goto": "/hive",
-      "click": "[data-demo='buy-hat']",
       "waitFor": "[data-demo='buy-hat']",
-      "waitMs": 2000
+      "waitMs": 3000
     },
     {
-      "say": "Tap again to spend honey on it",
+      "say": "Tapping a hat only previews it. Honey is spent only when you confirm",
       "click": "[data-demo='buy-hat']",
-      "waitFor": "[data-demo='owned']",
-      "waitMs": 6000
+      "waitFor": "[data-demo='buy-hat']",
+      "waitMs": 4000
     },
     {
       "say": "Teachers and parents get a plain-language report",
