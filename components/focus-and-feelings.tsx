@@ -35,7 +35,7 @@ export function FocusAndFeelings() {
     <section
       aria-labelledby="focus-feelings-heading"
       data-demo="focus-feelings"
-      className="w-full max-w-2xl bg-white border-2 border-[var(--border)] rounded-2xl p-5 flex flex-col gap-4"
+      className="w-full max-w-2xl bg-white border-2 border-[var(--border)] rounded-2xl p-4 flex flex-col gap-4"
     >
       {mode === "choose" && (
         <>
@@ -44,14 +44,14 @@ export function FocusAndFeelings() {
               Need a moment?
             </h2>
             <p className="text-base text-[var(--fg-muted)] mt-1">
-              {focusOpeningLine(state.activeProfileName)} None of this is graded.
+              {focusOpeningLine(state.activeProfileName)}
             </p>
           </div>
           <div className="flex flex-col gap-2">
             {[
-              { id: "breathe" as const, label: "Breathe with Moyo", blurb: "A slow pattern, as long as you want." },
-              { id: "feelings" as const, label: "What am I feeling?", blurb: "Pick a word. That is enough." },
-              { id: "break" as const, label: "Plan a break", blurb: "Split the work into small steps." },
+              { id: "breathe" as const, label: "Breathe with Moyo" },
+              { id: "feelings" as const, label: "What am I feeling?" },
+              { id: "break" as const, label: "Plan a break" },
             ].map((option) => (
               <button
                 key={option.id}
@@ -61,7 +61,6 @@ export function FocusAndFeelings() {
                 className="text-left rounded-xl border-2 border-[var(--border)] bg-white p-3 transition-colors hover:bg-[var(--paper)]"
               >
                 <span className="block text-base font-bold text-[var(--plum-900)]">{option.label}</span>
-                <span className="block text-base text-[var(--fg-muted)] mt-0.5">{option.blurb}</span>
               </button>
             ))}
           </div>
@@ -78,7 +77,7 @@ export function FocusAndFeelings() {
 
       {mode === "feelings" && (
         <div className="flex flex-col gap-3">
-          <h3 className="text-lg font-bold text-[var(--plum-900)]">What am I feeling?</h3>
+          <h3 id="focus-feelings-heading" className="text-lg font-bold text-[var(--plum-900)]">What am I feeling?</h3>
           <div className="flex flex-wrap gap-2">
             {FEELINGS.map((option) => (
               <button
@@ -107,7 +106,7 @@ export function FocusAndFeelings() {
 
       {mode === "break" && (
         <div className="flex flex-col gap-3">
-          <h3 className="text-lg font-bold text-[var(--plum-900)]">Plan a break</h3>
+          <h3 id="focus-feelings-heading" className="text-lg font-bold text-[var(--plum-900)]">Plan a break</h3>
           <p className="text-base text-[var(--fg-muted)]">How much is there to do?</p>
           <div className="flex flex-wrap gap-2">
             {[5, 10, 15, 20, 30].map((value) => (
@@ -205,10 +204,10 @@ function BreathingView({
 
   return (
     <div className="flex flex-col gap-3">
-      <h3 className="text-lg font-bold text-[var(--plum-900)]">Breathe with Moyo</h3>
+      <h3 id="focus-feelings-heading" className="text-lg font-bold text-[var(--plum-900)]">Breathe with Moyo</h3>
 
       <div className="flex items-center gap-4">
-        <ChildMoyo pose={pose} size={72} />
+        <ChildMoyo pose={pose} size={88} />
         <div
           aria-hidden="true"
           className="w-20 h-20 rounded-full border-2 border-[var(--plum-500)] bg-[var(--plum-100)] shrink-0"
@@ -223,7 +222,7 @@ function BreathingView({
             {breathPhasePrompt(phase.phase)}
           </p>
           <p className="text-base text-[var(--fg-muted)] mt-1">
-            Round {round} of {BREATHING_ROUNDS}. It loops, so you can stop whenever.
+            Round {round} of {BREATHING_ROUNDS}. Stop whenever.
           </p>
         </div>
       </div>

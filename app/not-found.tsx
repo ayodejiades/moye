@@ -5,7 +5,7 @@ import { MoyoStill } from "@/components/landing/moyo-still";
 export default function NotFound() {
   return (
     <main className="min-h-screen flex flex-col items-center justify-center gap-6 bg-[var(--paper)] text-[var(--plum-900)] px-6 py-12 text-center">
-      <MoyoStill pose="smile" eager className="h-40 w-32" />
+      <MoyoStill pose="lost" eager className="h-40 w-40" />
 
       <h1 className="max-w-md text-2xl font-bold">This page is not here</h1>
 

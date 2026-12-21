@@ -34,7 +34,7 @@ export function AdultAccess({begin,initial}: {begin?:Begin;initial:Intent}) {
       <div className="grid gap-3">
         <h2 className="text-2xl font-bold">{joining?"Create an adult account":"Open an adult account"}</h2>
         <p className="text-base">{begin?"Google may create an adult account on your first visit. No learner is linked automatically.":
-          "Preview only. Google accounts are off in this version. Choose a local profile to learn."}</p>
+          "Preview only. Google accounts are off."}</p>
         <button type="button" disabled={!begin || status==="opening"} onClick={start}
           className="flex min-h-14 w-full items-center justify-center rounded-md border border-[var(--fg-muted)] bg-white px-3 py-2 text-base font-semibold text-[var(--plum-900)]">
           {title}

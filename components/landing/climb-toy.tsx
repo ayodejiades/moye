@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useAccessibility } from "@/lib/accessibility-context";
 import { playNote } from "@/lib/audio";
 import { DEFAULT_BKT_PARAMS, updatePKnown } from "@/lib/mastery";
+import { useLandingWorld } from "./landing-world";
 import { MoyoStill } from "./moyo-still";
 import type { Ledge } from "@/components/landing/stage/climb";
 import { ToyCard } from "./toy-card";
@@ -46,6 +47,7 @@ function noteFor({ last }: Climb) {
 /** A real question, scored by the real mastery function the lessons use (lib/mastery.ts). */
 export function ClimbToy() {
   const { soundEnabled } = useAccessibility();
+  const { tell } = useLandingWorld();
   const { boxRef, canvasRef, sceneRef, status } = useScene(loadScene);
   const [climb, setClimb] = useState<Climb>({ p: DEFAULT_BKT_PARAMS.pInit, tier: 1, turn: 0, last: { kind: "none" } });
   const { tier, turn, last } = climb;
@@ -62,14 +64,16 @@ export function ClimbToy() {
     const { newPKnown, recommendedTier } = updatePKnown(climb.p, right);
     const moved = recommendedTier !== tier;
     setClimb({ p: newPKnown, tier: recommendedTier, turn: turn + 1, last: right ? { kind: "right", moved } : { kind: "almost", was: total, moved } });
+    tell({ type: "sum", right });
     playNote(right ? 3 + recommendedTier * 2 : 1, soundEnabled);
   };
 
   return (
     <ToyCard
+      id="toy-climb"
       tone="night"
       title="It moves to meet you."
-      body="Get a few right and Moyo climbs. Get one wrong and the next is kinder."
+      body="Get it right and Moyo climbs. Miss, and the next is kinder."
     >
       <div className="grid items-center gap-6 lg:grid-cols-5 lg:gap-10">
         <div className="-mx-4 sm:mx-0 lg:col-span-3">

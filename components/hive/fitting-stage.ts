@@ -1,7 +1,7 @@
 import {
-  BoxGeometry, BufferGeometry, CatmullRomCurve3, CylinderGeometry, DirectionalLight,
-  Group, HemisphereLight, Material, Mesh, InstancedMesh, Scene, TorusGeometry,
-  TubeGeometry, Vector3, WebGLRenderer
+  BoxGeometry, BufferGeometry, CatmullRomCurve3, CylinderGeometry, DirectionalLight, DoubleSide,
+  Group, HemisphereLight, Material, Mesh, InstancedMesh, LatheGeometry, Scene, TorusGeometry,
+  TubeGeometry, Vector2, Vector3, WebGLRenderer
 } from "three";
 import { buildPlace, cameraFor } from "../places/worlds";
 import { adaptiveBudget, pixelBudget, type Quality } from "../../lib/scene-budget";
@@ -55,10 +55,22 @@ export function dress(initial: Look, shells=3) {
     if (hat && !slots.has(hat)) {
       const h = part(m.hatSlot,hat,[0,0,0]);
       if (hat === "hat-acorn") {
-        spot(h,C.bark,[0,.05,0],[.9,.45,.82]);
-        ring(h,"#68422E",.83,.09,[0,-.05,0]);
-        spot(h,C.bark,[.06,.5,0],[.095,.2,.09],-.35);
-        spot(h,C.tealDeep,[.31,.52,0],[.29,.11,.1],.38);
+        // Overlapping scales, row by row, are what makes a cap read as an acorn.
+        spot(h,"#8A5638",[0,-.05,0],[.93,.62,.9]);
+        const scale=ball(1,12), tones=["#B07A4E","#9C6842","#C08A5B"].map(c=>kit.mat(c,.9));
+        for (let row=0;row<6;row++) {
+          const up=.1+row*.235, count=Math.round(20*Math.cos(up)), wide=Math.cos(up);
+          for (let i=0;i<count;i++) {
+            const a=(i+(row%2)/2)/count*Math.PI*2;
+            const s=add(h,scale,tones[(i+row)%3],[Math.sin(a)*wide*.95,-.07+Math.sin(up)*.62,Math.cos(a)*wide*.92],[.155,.135,.065]);
+            s.rotation.set(-up*.9,a,0,"YXZ");
+          }
+        }
+        ring(h,"#7A4A30",.9,.085,[0,-.08,0]);
+        spot(h,"#7A4A30",[0,.6,0],[.17,.09,.17]);
+        add(h,new TubeGeometry(new CatmullRomCurve3([new Vector3(0,.58,0),new Vector3(.01,.76,0),new Vector3(.1,.93,0)]),12,.055,10),kit.mat("#7A4A30"));
+        spot(h,"#4FA98C",[.33,.83,.02],[.27,.045,.13],.3);
+        spot(h,"#7CC49E",[-.2,.74,.03],[.2,.04,.1],-.35);
       } else if (hat === "hat-safari") {
         spot(h,"#DCB67B",[0,.03,0],[.87,.5,.85]);
         ring(h,C.tealDeep,.84,.09,[0,.03,0]);
@@ -108,16 +120,40 @@ export function dress(initial: Look, shells=3) {
       const cape = scarf === "scarf-star-cape", leaf = scarf === "scarf-leaf-cowl";
       const color = cape ? C.plum700 : leaf ? "#387955" : scarf === "scarf-teal" ? C.teal : C.honey;
       ring(g,color,1.07,.136,[0,0,0]).scale.set(1.07,1,1);
+      // Two soft wraps, one resting on the other.
+      if (!cape) ring(g,color,1.02,.12,[0,.13,.02]).rotation.set(Math.PI/2+.05,.06,0);
+      const tail=(x:number,roll:number,long:number)=>{
+        const t=new Group();
+        t.position.set(x,-.1,1.16);
+        t.rotation.set(-.12,0,roll);
+        g.add(t);
+        add(t,ball(1,20),kit.mat(color),[0,-long/2,0],[.17,long*.6,.075]);
+        for (const f of [-.1,-.034,.034,.1]) add(t,ball(1,8),kit.mat(scarf==="scarf-honey-stripe"?C.cream:color),[f,-long*1.06,0],[.026,.09,.026]);
+        return t;
+      };
       if (cape) {
-        spot(g,color,[0,-.36,-.66],[1.42,.71,.33]);
+        const cloth=new LatheGeometry([[1.02,0],[1.16,-.3],[1.34,-.7],[1.52,-1.08],[1.56,-1.12]].map(([x,y])=>new Vector2(x,y)),64,Math.PI*.62,Math.PI*.76);
+        const p=cloth.getAttribute("position");
+        for (let i=0;i<p.count;i++) {
+          const a=Math.atan2(p.getX(i),p.getZ(i)), k=1-.045*Math.cos(a*14)*p.getY(i);
+          p.setXYZ(i,p.getX(i)*k,p.getY(i),p.getZ(i)*k*.92);
+        }
+        cloth.computeVertexNormals();
+        const mat=kit.mat(color).clone();
+        mat.side=DoubleSide;
+        add(g,cloth,mat);
         add(g,star(.2,.06),kit.mat(C.honey),[0,0,1.22]);
       } else if (leaf) {
-        for (const s of [-1,1]) spot(g,"#83C075",[s*.13,-.05,1.19],[.12,.22,.06],-s*.6);
+        for (let i=0;i<9;i++) {
+          const a=(i-4)*.27;
+          add(g,ball(1,14),kit.mat(i%2?"#83C075":"#5FA86A"),[Math.sin(a)*1.2,-.06,Math.cos(a)*1.17],[.13,.2,.05]).rotation.set(.1,a,(i%2?.35:-.35),"YXZ");
+        }
       } else {
-        spot(g,color,[.32,-.25,1.08],[.18,.41,.081],.3);
+        const front=tail(.3,.16,.62);
+        tail(.5,.42,.46).position.z=1.07;
         if (scarf === "scarf-honey-stripe") {
-          ring(g,C.cream,1.17,.038,[0,-.04,0]).scale.x=1.07;
-          for (const y of [-.36,-.49]) spot(g,C.cream,[.32-y*.3,y,1.157],[.155,.036,.019],.3);
+          ring(g,C.cream,1.17,.045,[0,-.03,0]).scale.x=1.07;
+          for (const y of [-.2,-.36,-.52]) add(front,ball(1,14),kit.mat(C.cream),[0,y,.02],[.165,.032,.075]);
         }
       }
     }
@@ -125,19 +161,54 @@ export function dress(initial: Look, shells=3) {
     if (pet && !slots.has(pet)) {
       const snail=pet==="pet-snail", bug=pet==="pet-ladybug", bee=pet==="pet-bee";
       const p=part(stage,pet,[1.92,snail||bug?.25:1.64,.36]);
-      const color=snail?C.teal:bug?"#D34959":bee?"#F4B249":"#DCF58B";
-      spot(p,color,[.07,0,0],[.31,.23,.21]);
+      const skin=snail?"#F6DDBF":bug?"#5B4A86":bee?"#FFE3A6":"#F6EBC8";
+      /** A light face with big eyes, turned to the child. */
+      const face=(x:number,y:number,z:number,r:number)=>{
+        spot(p,skin,[x,y,z],[r,r*.96,r*.94]);
+        for (const s of [-1,1]) {
+          const cx=x+s*r*.42;
+          spot(p,bug?C.cream:C.ink,[cx,y+r*.12,z+r*.83],[r*.19,r*.24,r*.12]);
+          if (bug) spot(p,C.ink,[cx,y+r*.1,z+r*.94],[r*.11,r*.15,r*.06]);
+          else spot(p,"#FFFFFF",[cx+r*.05,y+r*.21,z+r*.93],[r*.065,r*.075,r*.04]);
+          spot(p,C.rose,[cx+s*r*.2,y-r*.2,z+r*.78],[r*.14,r*.09,r*.07]);
+        }
+      };
+      const feelers=(x:number,y:number,z:number,tip:string)=>{
+        for (const s of [-1,1]) {
+          add(p,new TubeGeometry(new CatmullRomCurve3([new Vector3(x+s*.05,y,z),new Vector3(x+s*.09,y+.1,z),new Vector3(x+s*.14,y+.17,z+.02)]),10,.013,8),kit.mat(C.ink));
+          spot(p,tip,[x+s*.14,y+.18,z+.02],[.035,.035,.035]);
+        }
+      };
       if (snail) {
-        spot(p,C.rose,[.12,.15,.1],[.25,.26,.19]);
-        add(p,new TorusGeometry(.13,.03,8,24),kit.mat(C.fur),[.12,.16,.28]);
+        spot(p,skin,[.02,-.17,.02],[.42,.09,.17]);
+        spot(p,"#8A6FD8",[.13,.09,-.02],[.29,.29,.19]);
+        const curl=Array.from({length:40},(_,i)=>{const a=i*.3,k=.21*(1-i/44);return new Vector3(.13+Math.cos(a)*k,.09+Math.sin(a)*k,.13+(.21-k)*.28);});
+        add(p,new TubeGeometry(new CatmullRomCurve3(curl),90,.027,8),kit.mat("#D9CBF7"));
+        spot(p,skin,[-.22,-.05,.06],[.12,.17,.12]);
+        face(-.24,.1,.08,.165);
+        feelers(-.24,.22,.08,skin);
       } else if (bug) {
-        for (const x of [0,.19]) spot(p,C.ink,[x,.06,.198],[.055,.055,.03]);
+        spot(p,"#E8606F",[.07,0,-.02],[.33,.27,.27]);
+        spot(p,C.ink,[.08,.02,-.015],[.012,.275,.275]);
+        for (const [x,y,z] of [[-.08,.16,.17],[.22,.17,.16],[-.1,-.02,.235],[.26,-.02,.2]]) spot(p,C.ink,[x,y,z],[.055,.055,.04]);
+        face(-.24,-.02,.14,.175);
+        feelers(-.24,.13,.14,"#E8606F");
       } else {
-        for (const s of [-1,1]) spot(p,C.cream,[.08+s*.11,.23,-.05],[.092,.19,.066],-s*.62);
-        if (bee) for (const x of [.03,.19]) spot(p,C.ink,[x,0,.14],[.045,.207,.076]);
+        spot(p,bee?"#F4B249":"#6F5AA8",[.09,-.02,-.02],[.32,.23,.22]);
+        if (bee) for (const x of [.09,.25]) add(p,new TorusGeometry(x<.2?.218:.185,.034,10,36),kit.mat(C.ink),[x,-.02,-.02],[1,1.04,1],[0,Math.PI/2,0]);
+        else {
+          const glow=kit.mat("#F5E86B").clone();
+          glow.emissive.set("#E9D94A");
+          glow.emissiveIntensity=.55;
+          add(p,ball(1,20),glow,[.29,-.05,-.02],[.2,.2,.2]);
+        }
+        const wing=kit.mat("#F3EEFF").clone();
+        wing.transparent=true;
+        wing.opacity=.86;
+        for (const s of [-1,1]) add(p,ball(1,18),wing,[.1+s*.1,.29,-.06],[.105,.22,.035],[0,0,-s*.5]);
+        face(-.2,.02,.1,.2);
+        feelers(-.2,.19,.1,C.ink);
       }
-      spot(p,C.fur,[-.19,0,.17],[.171,.172,.16]);
-      for (const x of [-.26,-.135]) spot(p,C.cream,[x,.02,.32],[.03,.04,.02]);
     }
     const decor=look.equippedDecor;
     if (decor && !slots.has(decor)) {
@@ -168,7 +239,7 @@ export function dress(initial: Look, shells=3) {
     m.arms.forEach((arm,i)=>arm.quaternion.setFromAxisAngle(raise[i],on?1.75:0));
   }
   update(initial);
-  return {stage, model:m.root,update,cheer};
+  return {stage, model:m.root,parts:m,update,cheer};
 }
 
 export function disposeDress(stage: Group) {

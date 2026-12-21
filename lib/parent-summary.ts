@@ -63,8 +63,7 @@ export function buildParentSummary(input: SummaryInput): string {
   }
 
   lines.push(`These lessons follow the ${input.curriculum} curriculum.`);
-  lines.push("There were no timers and no countdowns. A wrong answer only ever got a hint.");
-  lines.push("Moye is happy to keep going at this pace, and stopping for the day is fine too.");
+  lines.push("There were no timers. A wrong answer only ever got a hint, and stopping for the day is fine.");
 
   return lines.join("\n\n");
 }

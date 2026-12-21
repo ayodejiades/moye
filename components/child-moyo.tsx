@@ -1,47 +1,31 @@
 "use client";
 
-import { MoyoStill } from "@/components/landing/moyo-still";
-import { MoyoMascot, type MoyoPose } from "@/components/moyo-mascot";
+import { DressedMoyo, type DressedPose } from "@/components/dressed-moyo";
 import type { Turn } from "@/lib/lesson-turn";
-import { canShowIn3D, hatIn3D } from "@/lib/outfit";
 import { useMoyeStore } from "@/lib/moye-store";
 
 const lessonPoses = {
-  example: "smile",
-  asking: "body-double",
+  example: "read",
+  asking: "smile",
   almost: "think",
   right: "cheer",
   paused: "sleepy",
-} as const satisfies Record<Turn["phase"] | "paused", MoyoPose>;
+} as const satisfies Record<Turn["phase"] | "paused", DressedPose>;
 
 type Props =
   | { lesson: keyof typeof lessonPoses }
-  | { pose: "smile" | "cheer" | "sleepy"; size: number };
+  | { pose: DressedPose; size: number };
 
-/**
- * The lesson uses one drawing throughout so Moyo can think, blink and cheer
- * without switching styles. Elsewhere use the 3D still when it fits the outfit.
- */
+/** The child's own Moyo, in the outfit they chose. While a question waits she breathes and blinks beside it. */
 export function ChildMoyo(props: Props) {
   const { state } = useMoyeStore();
   const inLesson = "lesson" in props;
-  const size = inLesson ? (props.lesson === "paused" ? 160 : 72) : props.size;
+  const size = inLesson ? (props.lesson === "paused" ? 160 : 112) : props.size;
+  // Every picture leaves room for a hat. With no hat, the lesson takes that room back.
+  const spare = inLesson && props.lesson !== "paused" && !state.equippedHat ? -26 : 0;
   return (
-    <span aria-hidden="true" className="inline-flex shrink-0 items-end justify-center" style={{ width: size, height: size }}>
-      {!inLesson && canShowIn3D(state) ? (
-        <span className="block h-full" style={{ width: size * 0.75 }}>
-          <MoyoStill pose={props.pose} hat={hatIn3D(state.equippedHat)} eager className="h-full w-full" />
-        </span>
-      ) : (
-        <MoyoMascot
-          pose={inLesson ? lessonPoses[props.lesson] : props.pose}
-          size={size}
-          hat={state.equippedHat}
-          glasses={state.equippedGlasses}
-          scarf={state.equippedScarf}
-          pet={state.equippedPet}
-        />
-      )}
+    <span aria-hidden="true" className="inline-flex shrink-0 items-end justify-center" style={{ width: inLesson ? size * 0.75 : size, height: size, marginTop: spare }}>
+      <DressedMoyo look={state} pose={inLesson ? lessonPoses[props.lesson] : props.pose} idle={inLesson && props.lesson === "asking"} />
     </span>
   );
 }

@@ -27,14 +27,15 @@ test("all ten settings are indexed 3D geometry with depth and valid cameras",()=
     g.dispose();mesh.material.dispose();
   }
 });
-test("one local still per room and five optional angles fit the shared art budget",async()=>{
+test("one local still per room and five extra views fit the shared art budget",async()=>{
   const names=readdirSync("public/scenes").filter(n=>!n.startsWith("."));
   assert.equal(names.length,15);
   let bytes=0;
   const files=new Set();
   for(const id of worlds){
-    const alt=["pitch","sky","ridge","library","lagoon"].includes(id);
-    for(const suffix of alt?["","-turn"]:[""]){
+    // Story rooms have a side view. The two lesson rooms have one with nobody in it, for the learning path.
+    const extra=["pitch","sky","ridge"].includes(id)?["-turn"]:["library","lagoon"].includes(id)?["-empty"]:[];
+    for(const suffix of ["",...extra]){
       const p="public/scenes/"+id+suffix+".webp";
       const info=await sharp(p).metadata();
       assert.deepEqual([info.format,info.width,info.height],["webp",640,360]);

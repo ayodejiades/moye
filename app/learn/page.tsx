@@ -8,10 +8,12 @@ import { NeedsLearner } from "@/components/needs-learner";
 import { ChildMoyo } from "@/components/child-moyo";
 import { EnergyCheckIn } from "@/components/energy-checkin";
 import { FocusAndFeelings } from "@/components/focus-and-feelings";
+import { LandFoot } from "@/components/land-foot";
 import { InstallPrompt } from "@/components/install-prompt";
 import { PathTrail } from "@/components/path-trail";
 import { ReviewCard } from "@/components/review-card";
 import { focusLevel, levelStatus } from "@/lib/level-status";
+import { worldOf } from "@/lib/theme-world";
 import { SKILL_NODES } from "@/lib/levels";
 import { useMoyeStore } from "@/lib/moye-store";
 
@@ -35,7 +37,7 @@ function LearnPath() {
       </AppHeader>
 
       <div className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-6 flex flex-col lg:flex-row lg:items-start gap-6 lg:gap-10">
-        <main className="flex-1 max-w-lg mx-auto lg:mx-0 w-full flex flex-col gap-4">
+        <main className="min-w-0 flex-1 max-w-lg mx-auto lg:mx-0 w-full flex flex-col gap-4">
           <h1 className="break-words text-center text-3xl font-bold">{state.activeProfileName}&apos;s path</h1>
 
           <div role="group" aria-label="Choose a subject" className="grid grid-cols-2 gap-3">
@@ -49,6 +51,7 @@ function LearnPath() {
           <PathTrail
             title={activeTrail}
             place={activeTrail === "Reading" ? "library" : "lagoon"}
+            world={worldOf(state.selectedTheme)}
             levels={SKILL_NODES.filter(n => n.trail === activeTrail)}
             statusOf={(id) => levelStatus(id, completedLevels, unlockedLevels)}
             focusId={focusId}
@@ -79,16 +82,17 @@ function LearnPath() {
           </details>
         </main>
 
-        <aside className="hidden lg:block w-72 shrink-0 sticky top-24">
+        <aside className="hidden lg:block w-72 min-w-0 shrink sticky top-24">
           <Link
             href="/hive"
             className="btn-3d btn-3d-card w-full flex-col gap-3 text-lg"
           >
-            <ChildMoyo pose="smile" size={160} />
+            <ChildMoyo pose="wave" size={176} />
             <span>{state.activeProfileName}&apos;s Moyo</span>
           </Link>
         </aside>
       </div>
+      <LandFoot time="noon" world={worldOf(state.selectedTheme)} />
     </div>
   );
 }

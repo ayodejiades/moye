@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef, useState, type ComponentType } from "react";
+import { useRef, useState } from "react";
+import Image from "next/image";
 import { AppHeader, HoneyCount } from "@/components/app-header";
 import { FittingRoom } from "@/components/hive/fitting-room";
 import { HiveShareImage } from "@/components/hive-share-image";
@@ -9,32 +10,7 @@ import { HIVE_COSMETICS, type HiveCosmetic } from "@/lib/honey";
 import { useMoyeStore } from "@/lib/moye-store";
 import { preview, quote } from "@/lib/try-on";
 import { commitWardrobe } from "@/lib/wardrobe";
-import {
-  AcornHatIcon,
-  AviatorGlassesIcon,
-  BeanieIcon,
-  BeeIcon,
-  BookshelfIcon,
-  CheckIcon,
-  CushionNookIcon,
-  ExplorerHatIcon,
-  FireflyIcon,
-  FlowerCrownIcon,
-  GoldenScarfIcon,
-  HologramGlobeIcon,
-  HoneycombLampIcon,
-  HoneyCrownIcon,
-  HoneyDropIcon,
-  LadybugIcon,
-  LeafCowlIcon,
-  ReadingGlassesIcon,
-  ScarfIcon,
-  SnailIcon,
-  StarCapeIcon,
-  StarGlassesIcon,
-  SunglassesIcon,
-  WizardHatIcon,
-} from "@/components/ui/svg-icons";
+import { CheckIcon, HoneyDropIcon } from "@/components/ui/svg-icons";
 
 const SHELVES = [
   { id: "hat", label: "Hats" },
@@ -46,30 +22,8 @@ const SHELVES = [
 ] as const;
 type Shelf = (typeof SHELVES)[number]["id"];
 
-const ICONS: Record<string, ComponentType<{ size?: number }>> = {
-  "hat-acorn": AcornHatIcon,
-  "hat-honey-crown": HoneyCrownIcon,
-  "hat-safari": ExplorerHatIcon,
-  "hat-flower-wreath": FlowerCrownIcon,
-  "hat-cozy-beanie": BeanieIcon,
-  "hat-star-wizard": WizardHatIcon,
-  "glasses-reading": ReadingGlassesIcon,
-  "glasses-star": StarGlassesIcon,
-  "glasses-sunglasses": SunglassesIcon,
-  "glasses-aviator": AviatorGlassesIcon,
-  "scarf-teal": ScarfIcon,
-  "scarf-honey-stripe": GoldenScarfIcon,
-  "scarf-star-cape": StarCapeIcon,
-  "scarf-leaf-cowl": LeafCowlIcon,
-  "pet-bee": BeeIcon,
-  "pet-ladybug": LadybugIcon,
-  "pet-firefly": FireflyIcon,
-  "pet-snail": SnailIcon,
-  "decor-honeycomb-lamp": HoneycombLampIcon,
-  "decor-hologram-globe": HologramGlobeIcon,
-  "decor-cushion-pile": CushionNookIcon,
-  "decor-bookshelf": BookshelfIcon,
-};
+/** Looking at the shelves, perhaps with word of what just happened, or trying one thing on. Never both, never saved. */
+type Counter = { at: "looking"; notice: string } | { at: "trying"; profile: string; id: string };
 
 /** The choice bar floats over the page on a tall screen and sits in the page on a short one. */
 function focusQuietly(node: HTMLElement | null, bar: HTMLElement | null) {
@@ -80,38 +34,34 @@ function focusQuietly(node: HTMLElement | null, bar: HTMLElement | null) {
 function Hive() {
   const { state } = useMoyeStore();
   const [shelf, setShelf] = useState<Shelf>("hat");
-  /** The item being tried on, and whose hive it was when they tapped it. Never saved. */
-  const [pending, setPending] = useState<{ profile: string; id: string } | null>(null);
-  const [notice, setNotice] = useState("");
+  const [counter, setCounter] = useState<Counter>({ at: "looking", notice: "" });
   const [cheers, setCheers] = useState(0);
   const [flat, setFlat] = useState(false);
   const opener = useRef<HTMLButtonElement | null>(null);
   const bar = useRef<HTMLDivElement>(null);
   const barTitle = useRef<HTMLHeadingElement>(null);
 
-  const offer = pending && quote(state, pending.id, pending.profile);
+  const offer = counter.at === "trying" ? quote(state, counter.id, counter.profile) : null;
   const look = preview(state, offer?.item);
   const wornNow: (string | null)[] = Object.values(preview(state, undefined));
   const items = shelf === "mine" ? HIVE_COSMETICS.filter((c) => state.ownedCosmetics.includes(c.id)) : HIVE_COSMETICS.filter((c) => c.category === shelf);
 
   function tryOn(item: HiveCosmetic, tile: HTMLButtonElement) {
     opener.current = tile;
-    setNotice("");
-    setPending({ profile: state.currentProfileId, id: item.id });
+    setCounter({ at: "trying", profile: state.currentProfileId, id: item.id });
     requestAnimationFrame(() => focusQuietly(barTitle.current, bar.current));
   }
 
   function close(message: string) {
     const fixed = bar.current;
     const preventScroll = fixed ? getComputedStyle(fixed).position === "fixed" : false;
-    setPending(null);
-    setNotice(message);
+    setCounter({ at: "looking", notice: message });
     requestAnimationFrame(() => opener.current?.focus({ preventScroll }));
   }
 
   function confirm() {
-    if (!offer || !pending || offer.action === "short") return;
-    const result = commitWardrobe({ profileId: pending.profile, itemId: pending.id, action: offer.action, after: offer.after });
+    if (counter.at !== "trying" || !offer || offer.action === "short") return;
+    const result = commitWardrobe({ profileId: counter.profile, itemId: counter.id, action: offer.action, after: offer.after });
     if (result.status === "done") {
       if (result.action !== "remove") setCheers((n) => n + 1);
       close(`${result.action === "remove" ? "Put away" : "Now showing"} ${result.name}. You have ${result.balance} honey.`);
@@ -175,19 +125,18 @@ function Hive() {
               </button>
             ))}
           </div>
-          <p role="status" className="-my-2 min-h-6 text-base font-semibold">
-            {notice}
+          <p role="status" className="-my-4 min-h-6 text-base font-semibold">
+            {counter.at === "looking" ? counter.notice : ""}
           </p>
 
           {items.length === 0 ? (
-            <p className="text-lg">Nothing here yet. Things you get with honey are kept on this shelf.</p>
+            <p className="text-lg">Nothing here yet.</p>
           ) : (
             <ul className="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-3">
               {items.map((item) => {
                 const owned = state.ownedCosmetics.includes(item.id);
                 const on = wornNow.includes(item.id);
                 const trying = offer?.item.id === item.id;
-                const Icon = ICONS[item.id] ?? HoneyDropIcon;
                 return (
                   <li key={item.id} className="flex">
                     <button
@@ -202,8 +151,9 @@ function Hive() {
                           <CheckIcon size={24} />
                         </span>
                       )}
-                      <span className="flex h-16 w-16 shrink-0 items-center justify-center">
-                        <Icon size={64} />
+                      {/* A photograph of the very thing she puts on. scripts/place-stills.mjs shelf */}
+                      <span className="flex h-20 w-20 shrink-0 items-center justify-center">
+                        <Image src={`/shelf/${item.id}.webp`} alt="" width={160} height={160} unoptimized className="max-h-full w-auto max-w-full object-contain" />
                       </span>
                       <span className="max-w-full break-words leading-tight">{item.name}</span>
                       {owned ? (
@@ -227,7 +177,7 @@ function Hive() {
           <h2 id="picture-heading" className="text-xl font-bold">
             Keep a picture
           </h2>
-          <p className="text-base text-[var(--fg-muted)]">Moyo in her own outfit, saved to this device only.</p>
+          <p className="text-base text-[var(--fg-muted)]">Saved to this device only.</p>
           <HiveShareImage />
           <button type="button" aria-pressed={flat} onClick={() => setFlat(!flat)} className="min-h-11 text-base font-semibold text-[var(--plum-700)] hover:underline">
             {flat ? "Try the 3D view again" : "Use picture view"}

@@ -18,7 +18,7 @@ const VIEWPORTS = [{ width: 1280, height: 800 }, { width: 768, height: 1024 }, {
 function sweep(atBottom) {
   const problems = [];
   const lab = (el) => `${el.tagName.toLowerCase()} "${(el.getAttribute("aria-label") || el.textContent || "").trim().replace(/\s+/g, " ").slice(0, 30)}"`;
-  const visible = (el) => { const r = el.getBoundingClientRect(); const cs = getComputedStyle(el); return r.width > 1 && r.height > 1 && cs.visibility !== "hidden" && cs.display !== "none" && cs.opacity !== "0"; };
+  const visible = (el) => { const r = el.getBoundingClientRect(); const cs = getComputedStyle(el); return r.width > 1 && r.height > 1 && cs.visibility !== "hidden" && cs.display !== "none" && cs.opacity !== "0" && el.checkVisibility(); }; // checkVisibility: what a shut <details> holds is not on the page yet
   const lum = (c) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
   // getComputedStyle can return lab(), oklch() or color(srgb ...), so let a canvas turn any colour into rgba.
   const ctx = document.createElement("canvas").getContext("2d", { willReadFrequently: true });

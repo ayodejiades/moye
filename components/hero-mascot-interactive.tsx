@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useCallback, useEffect, useReducer, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
 import { MoyoStill, stillZoneAt } from "@/components/landing/moyo-still";
 import { useMoyoCheer } from "@/components/use-moyo-cheer";
@@ -7,18 +8,18 @@ import { useAccessibility } from "@/lib/accessibility-context";
 import { playNote } from "@/lib/audio";
 import { countLine, findLine, PRIZES, SPIN_LINE, WORLD_WORDS, winLine, ZONE_LINES } from "@/lib/moyo-lines";
 import { speak, stop } from "@/lib/speak";
-import { BeeIcon, DinosaurIcon, DinoShapesIcon, RocketIcon, SpeakerIcon, StarIcon } from "@/components/ui/svg-icons";
+import { SpeakerIcon } from "@/components/ui/svg-icons";
 import { useLandingWorld } from "@/components/landing/landing-world";
 import { canRun3D } from "@/components/landing/can-run-3d";
 import type { Hat, MoyoStage, World, Zone } from "@/components/landing/stage";
 
-const WORLDS: { id: World; label: string; one: string; many: string; Icon: typeof BeeIcon; Item: typeof BeeIcon }[] = [
-  { id: "meadow", label: "Meadow", ...WORLD_WORDS.meadow, Icon: BeeIcon, Item: BeeIcon },
-  { id: "dinosaurs", label: "Dinosaurs", ...WORLD_WORDS.dinosaurs, Icon: DinosaurIcon, Item: DinoShapesIcon },
-  { id: "space", label: "Space", ...WORLD_WORDS.space, Icon: RocketIcon, Item: StarIcon },
+const WORLDS: { id: World; label: string; one: string; many: string; picture: string; item: string }[] = [
+  { id: "meadow", label: "Meadow", ...WORLD_WORDS.meadow, picture: "/shelf/pet-bee.webp", item: "/shelf/pet-bee.webp" },
+  { id: "dinosaurs", label: "Dinosaurs", ...WORLD_WORDS.dinosaurs, picture: "/counters/dinosaur.webp", item: "/counters/egg.webp" },
+  { id: "space", label: "Space", ...WORLD_WORDS.space, picture: "/counters/rocket.webp", item: "/counters/star.webp" },
 ];
 
-/** The stage is in exactly one of these. "drawn" is the flat Moyo, for phones that cannot run 3D. */
+/** The stage is in exactly one of these. "drawn" is her photograph, for phones that cannot run 3D. */
 type StageStatus = "loading" | "live" | "drawn";
 
 /** The game is in exactly one of these. Everything on screen is worked out from it. */
@@ -329,7 +330,7 @@ export function HeroMascotInteractive({ children }: { children: ReactNode }) {
                 }}
                 className="absolute z-10 flex items-center justify-center rounded-3xl focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--plum-700)]"
               >
-                {!ready && <current.Item size={52} />}
+                {!ready && <Image src={current.item} alt="" width={56} height={56} unoptimized className="h-14 w-14 object-contain" />}
                 {isCounted && (
                   <span className={`pop-in absolute -top-1 ${x < 0 ? "-right-1" : "-left-1"} flex h-10 w-10 items-center justify-center rounded-xl border-2 border-[var(--plum-900)] bg-white text-2xl font-bold leading-none text-[var(--plum-900)]`}>
                     {order + 1}
@@ -380,7 +381,7 @@ export function HeroMascotInteractive({ children }: { children: ReactNode }) {
                 onClick={() => pickWorld(w)}
                 className={`flex min-h-20 w-24 flex-col items-center justify-center gap-1 rounded-2xl text-sm font-semibold text-[var(--plum-900)] transition-transform duration-200 active:translate-y-1 ${world === w.id ? "bg-white" : "bg-[rgba(255,255,255,0.55)] hover:bg-white"}`}
               >
-                <w.Icon size={36} />
+                <Image src={w.picture} alt="" width={44} height={44} unoptimized className="h-11 w-11 object-contain" />
                 <span>{w.label}</span>
               </button>
             ))}

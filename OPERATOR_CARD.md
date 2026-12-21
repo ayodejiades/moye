@@ -6,7 +6,7 @@ simulations. It has not yet been tried on a borrowed phone, so treat each step a
 ## Install and check it works offline
 1. On the device, with a connection, open the Moye address in Chrome (Android) or Safari (iPhone or iPad).
 2. Wait one minute. Then open the **Grown ups** page and tap **Check offline readiness**.
-3. You want to see **Ready. Lessons open with no connection.** and "229 of 229 files saved" (the number can change with a new release).
+3. You want to see **Ready. Lessons open with no connection.** and "375 of 375 files saved" (the number can change with a new release).
 4. Turn on airplane mode. Open Moye again and start a lesson. If it opens, the device is ready.
 5. Optional: tap **Save recorded voices** while connected. About 5 MB. Without it, the device voice reads each line.
 

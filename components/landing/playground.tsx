@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Reveal } from "@/components/reveal";
 import { NoiseToy } from "./noise-toy";
+import { Island } from "./island";
 import { ClimbToy } from "./climb-toy";
 import { JarToy } from "./jar-toy";
 import { Scene } from "./lands";
@@ -13,6 +14,7 @@ const LAND = "flow-root transition-colors duration-300";
 /**
  * Four things Moye does. Each is one idea with one gesture, and runs the app's own rules.
  * They stand along one day: morning among the trees, noon by the water, a golden afternoon, then sunset on a river.
+ * What the visitor did in each one grows on the island at the end.
  */
 export function Playground() {
   return (
@@ -45,6 +47,7 @@ export function Playground() {
       <Riverside className={ROW} />
 
       <div className={`bg-[var(--land-sunset)] ${LAND}`}>
+        <Island />
         <Reveal className="mx-auto max-w-6xl px-4 sm:px-6">
           <p className="text-center text-lg text-[var(--plum-900)]">
             See what a weekly report could look like.{" "}

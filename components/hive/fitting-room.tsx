@@ -1,21 +1,15 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { canRun3D } from "@/components/landing/can-run-3d";
-import { MoyoMascot } from "@/components/moyo-mascot";
-import { BookshelfIcon, CushionNookIcon, HoneycombLampIcon, HologramGlobeIcon } from "@/components/ui/svg-icons";
+import { DressedMoyo } from "@/components/dressed-moyo";
 import { useMoyoCheer } from "@/components/use-moyo-cheer";
 import { useAccessibility } from "@/lib/accessibility-context";
 import { frameGate, sceneQuality } from "@/lib/scene-budget";
 import type { Look } from "@/lib/try-on";
 import type { studio } from "@/components/hive/fitting-stage";
 
-const DECOR = {
-  "decor-bookshelf": BookshelfIcon,
-  "decor-cushion-pile": CushionNookIcon,
-  "decor-honeycomb-lamp": HoneycombLampIcon,
-  "decor-hologram-globe": HologramGlobeIcon,
-};
 const ANGLES = [-0.58, 0, 0.58];
 const VIEWS = ["Left", "Front", "Right"];
 
@@ -28,7 +22,8 @@ export function FittingRoom({ look, cheers, flat, onFlat }: { look: Look; cheers
   const { reducedMotion } = useAccessibility();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [view, setView] = useState(1);
-  const [live, setLive] = useState(false);
+  /** What is on screen. It is only "3d" while a drawn canvas is really there. */
+  const [shown, setShown] = useState<"picture" | "3d">("picture");
   const { cheering, cheer } = useMoyoCheer(cheers);
   const latest = useRef({ look, view, cheering });
   const frames = useRef<ReturnType<typeof frameGate> | null>(null);
@@ -56,7 +51,7 @@ export function FittingRoom({ look, cheers, flat, onFlat }: { look: Look; cheers
     let api: ReturnType<typeof studio> | undefined;
     const lost = () => {
       if (gone) return;
-      setLive(false);
+      setShown("picture");
       giveUp.current();
     };
     const scheduler = frameGate(
@@ -67,7 +62,7 @@ export function FittingRoom({ look, cheers, flat, onFlat }: { look: Look; cheers
         const now = latest.current;
         try {
           api.draw(now.look, ANGLES[now.view], now.cheering);
-          setLive(true);
+          setShown("3d");
         } catch {
           lost();
         }
@@ -101,6 +96,7 @@ export function FittingRoom({ look, cheers, flat, onFlat }: { look: Look; cheers
     media.addEventListener("change", lost);
     return () => {
       gone = true;
+      setShown("picture");
       frames.current = null;
       scheduler.dispose();
       watch.disconnect();
@@ -112,8 +108,7 @@ export function FittingRoom({ look, cheers, flat, onFlat }: { look: Look; cheers
     };
   }, [flat, reducedMotion]);
 
-  const show = live && !flat && !reducedMotion;
-  const Decor = DECOR[look.equippedDecor as keyof typeof DECOR];
+  const show = shown === "3d" && !flat && !reducedMotion;
   return (
     <>
       <div
@@ -123,18 +118,11 @@ export function FittingRoom({ look, cheers, flat, onFlat }: { look: Look; cheers
         <div aria-hidden="true">
           {!show && (
             <div className="absolute inset-0 flex items-end justify-center pb-4">
-              <MoyoMascot
-                size={184}
-                pose={cheering ? "cheer" : "smile"}
-                hat={look.equippedHat}
-                scarf={look.equippedScarf}
-                glasses={look.equippedGlasses}
-                pet={look.equippedPet}
-              />
-              {Decor && (
-                <span className="absolute bottom-4 left-4">
-                  <Decor size={64} />
-                </span>
+              <span className="block h-60 max-h-full">
+                <DressedMoyo look={look} pose={cheering ? "cheer" : "smile"} />
+              </span>
+              {look.equippedDecor && (
+                <Image data-cosmetic={look.equippedDecor} src={`/shelf/${look.equippedDecor}.webp`} alt="" width={320} height={320} unoptimized className="absolute bottom-4 left-4 h-auto w-20" />
               )}
             </div>
           )}
@@ -151,7 +139,7 @@ export function FittingRoom({ look, cheers, flat, onFlat }: { look: Look; cheers
           ))}
         </div>
       ) : (
-        <p className="text-base text-[var(--fg-muted)]">Picture view. You can still try everything.</p>
+        <p className="text-base text-[var(--fg-muted)]">Picture view</p>
       )}
     </>
   );

@@ -1,6 +1,7 @@
-// Photographs the 3D Moyo into public/moyo/, plus the app icons and the share image, so every picture of her matches the one that moves.
+// Photographs the 3D Moyo into public/moyo/, plus the share image, so every picture of her matches the one that moves.
 // Run it again after changing components/landing/stage/moyo.ts or kit.ts:
 //   node scripts/moyo-stills.mjs
+// scripts/moyo-acts.mjs adds what she does on each page, what she wears, and the app icon.
 // Needs the dev dependencies, Playwright's Chromium and cwebp (brew install webp).
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readdirSync, statSync, writeFileSync } from "node:fs";
@@ -99,25 +100,8 @@ window.flower = (petal) => photo(90, 120, 3, (base) => {
   base.scene.add(g);
   base.frame(90, 120, 0.98, 0, 0.45, 3);
 });
-/** Just her head, \`view\` units across. A background fills the square for app icons. */
-window.face = (size, view, background) => {
-  const canvas = document.createElement("canvas");
-  const base = createBase(canvas, () => { throw new Error("3D failed"); }, 5);
-  const rig = createRig(base, 16);
-  rig.root.children[0].visible = false;
-  base.pose = () => rig.pose();
-  base.renderer.setPixelRatio(1);
-  base.size(size, size);
-  base.frame(size, size, view, 0, 2.08, 0.5);
-  base.draw();
-  const flat = document.createElement("canvas");
-  flat.width = flat.height = size;
-  const g = flat.getContext("2d");
-  if (background) { g.fillStyle = background; g.fillRect(0, 0, size, size); }
-  g.drawImage(canvas, 0, 0);
-  base.dispose();
-  return flat.toDataURL("image/png");
-};`;
+`;
+
 const { outputFiles } = await esbuild.build({ stdin: { contents: entry, resolveDir: root, loader: "ts" }, bundle: true, write: false, format: "iife" });
 
 const tmp = mkdtempSync(join(tmpdir(), "moyo-"));
@@ -127,6 +111,8 @@ page.on("pageerror", (e) => { console.error(e); process.exitCode = 1; });
 await page.addScriptTag({ content: outputFiles[0].text });
 for (const hat of ["none", "flowers", "wizard", "beanie", "crown"]) {
   for (const pose of ["smile", "cheer", "sleepy"]) {
+    if (hat === "none" && pose === "cheer") continue; // moyo-acts.mjs takes this one, with both paws up.
+    if (pose === "sleepy" && !["none", "beanie"].includes(hat)) continue; // Only the night footer sleeps in a hat.
     const name = hat === "none" ? pose : `${pose}-${hat}`;
     const png = join(tmp, `${name}.png`);
     const out = join(root, "public/moyo", `${name}.webp`);
@@ -141,22 +127,6 @@ for (const [name, fn, arg] of [["meadow", "meadow"], ["flower-rose", "flower", "
   writeFileSync(join(tmp, `${name}.png`), Buffer.from(url.split(",")[1], "base64"));
   execFileSync("cwebp", ["-quiet", "-q", "82", join(tmp, `${name}.png`), "-o", join(root, "public/moyo", `${name}.webp`)]);
 }
-const face = async (...args) => Buffer.from((await page.evaluate((a) => window.face(...a), args)).split(",")[1], "base64");
-// Phones cut the maskable icon to their own shape, so her head stays inside the middle of it.
-for (const [file, size, view] of [["moyo-192.png", 192, 3.9], ["moyo-512.png", 512, 3.9], ["moyo-maskable-512.png", 512, 5]])
-  writeFileSync(join(root, "public", file), await face(size, view, "#EFE9F9"));
-// favicon.ico is one 64px PNG behind a 22 byte header.
-const tab = await face(64, 3.4, null);
-const head = Buffer.alloc(22);
-head.writeUInt16LE(1, 2);
-head.writeUInt16LE(1, 4);
-head.writeUInt8(64, 6);
-head.writeUInt8(64, 7);
-head.writeUInt16LE(1, 10);
-head.writeUInt16LE(32, 12);
-head.writeUInt32LE(tab.length, 14);
-head.writeUInt32LE(22, 18);
-writeFileSync(join(root, "app/favicon.ico"), Buffer.concat([head, tab]));
 await page.setViewportSize({ width: 1200, height: 630 });
 const scene = await page.evaluate(() => window.share());
 await page.setContent(`<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;700&display=block" rel="stylesheet">

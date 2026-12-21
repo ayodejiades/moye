@@ -6,6 +6,7 @@ import { useAccessibility } from "@/lib/accessibility-context";
 import { playNote } from "@/lib/audio";
 import { CheckIcon, RetryIcon } from "@/components/ui/svg-icons";
 import { FlowerPatches } from "./flower-patches";
+import { useLandingWorld } from "./landing-world";
 import { MoyoStill } from "./moyo-still";
 import { ToyCard } from "./toy-card";
 
@@ -27,6 +28,7 @@ const ANSWER = 8;
 
 export function NoiseToy() {
   const { soundEnabled } = useAccessibility();
+  const { tell } = useLandingWorld();
   const [gone, setGone] = useState<number[]>([]);
   const [pick, setPick] = useState<number | null>(null);
   const area = useRef<HTMLDivElement>(null);
@@ -46,14 +48,16 @@ export function NoiseToy() {
 
   const answer = (n: number) => {
     setPick(n);
+    if (n === ANSWER) tell({ type: "found-eight" });
     playNote(n === ANSWER ? 7 : 1, soundEnabled);
   };
 
   return (
     <ToyCard
+      id="toy-noise"
       tone="plum"
       title="Tap the noise away."
-      body="Under all that hurry there is just one question."
+      body="One question is hiding underneath."
     >
       <div ref={area} className={`relative min-h-[430px] flex-1 overflow-hidden rounded-2xl transition-colors duration-300 ${quiet ? "bg-[#DDF1F3]" : "bg-white"}`}>
         {quiet && (

@@ -7,9 +7,14 @@ import { answerMark } from "@/lib/fixture-mode";
 import { arrangeOptions } from "@/lib/option-order";
 import { nextPlacementRun, placementIndex } from "@/lib/placement-run";
 import { useAccessibility } from "@/lib/accessibility-context";
-import { MeadowMoyo } from "@/components/meadow-moyo";
+import { MoyoStill } from "@/components/landing/moyo-still";
+import { STORY_POSE } from "@/lib/story-art";
+import { MoyoScene, type Place } from "@/components/moyo-scene";
 import { CheckIcon, RetryIcon, SpeakerIcon } from "@/components/ui/svg-icons";
 import { saveForOffline, speak, stop } from "@/lib/speak";
+
+/** She waits in the story the child just picked. */
+const PLACE_OF: Record<string, Place> = { dinosaurs: "ridge", football: "pitch", space: "sky" };
 
 /**
  * Six questions to find a real starting point (features.md A2, SPEC.md 6.2).
@@ -66,7 +71,11 @@ export function PlacementQuiz({
   return (
     <section aria-labelledby="placement-heading" data-demo="placement-quiz" className="flex w-full flex-col items-center gap-4">
       {/* She cheers the theme the child just picked, then every right answer. */}
-      <MeadowMoyo pose={solved || (index === 0 && run.at === "asking") ? "cheer" : "smile"} />
+      <div className="w-full max-w-sm">
+        <MoyoScene place={PLACE_OF[themeId] ?? "meadow"}>
+          <MoyoStill pose={solved ? "cheer" : "think"} eager className="h-full w-auto" />
+        </MoyoScene>
+      </div>
       <div className="text-center">
         <h1 id="placement-heading" tabIndex={-1} className="text-2xl font-bold outline-none">
           {rendered.prompt}
@@ -81,7 +90,7 @@ export function PlacementQuiz({
         <span>Hear it</span>
       </button>
 
-      <div className="grid w-full gap-4 sm:grid-cols-2">
+      <div className="grid w-full gap-3">
         {options.map((option) => {
           const isPicked = pickedId === option.id;
           const showRight = run.at === "answered" && option.isCorrect;
@@ -134,10 +143,14 @@ export function PlacementQuiz({
 }
 
 /** Warm summary shown once placement is done. */
-export function PlacementSummary({ result, onContinue }: { result: PlacementResult; onContinue: () => void }) {
+export function PlacementSummary({ result, themeId, onContinue }: { result: PlacementResult; themeId: string; onContinue: () => void }) {
   return (
     <section aria-labelledby="placement-result-heading" data-demo="placement-result" className="flex w-full flex-col items-center gap-4 text-center">
-      <MeadowMoyo pose="cheer" />
+      <div className="w-full max-w-sm">
+        <MoyoScene place={PLACE_OF[themeId] ?? "meadow"}>
+          <MoyoStill pose={STORY_POSE[themeId] ?? "cheer"} eager className="h-full w-auto" />
+        </MoyoScene>
+      </div>
       <h1 id="placement-result-heading" tabIndex={-1} className="text-2xl font-bold outline-none">
         {placementHeadline(result.startingLevelTitle)}
       </h1>

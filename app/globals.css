@@ -351,9 +351,6 @@ html.large-text-mode body {
 /* Story choices line up down the left, whatever the length of the name. */
 .theme-choice { justify-content: flex-start; }
 
-/* The learning trail's ground. One solid colour, so words can cover the dotted path cleanly. */
-:root { --trail: color-mix(in srgb, var(--teal-500) 16%, var(--paper)); }
-
 /* The hive. On a tall enough screen Moyo stays in view while the shelves scroll under her, and the choice
    bar floats at the bottom. On a short or zoomed screen both sit in the page, so nothing is ever covered. */
 .hive-stage-frame { height: clamp(14rem, 36vh, 26rem); }
@@ -458,14 +455,17 @@ html.large-text-mode body {
   to { transform: translate3d(6px, -6px, 0) rotate(3deg); }
 }
 
+/* Her closed eyes lie over the open ones, unseen until she blinks. */
+.moyo-eyes { opacity: 0; }
+
 @keyframes moyo-breathe {
   0%, 100% { transform: scale(1); }
   50%      { transform: scale(1.015); }
 }
 
 @keyframes moyo-blink {
-  0%, 94%, 100% { transform: scaleY(1); }
-  97%           { transform: scaleY(0.1); }
+  0%, 96.5%, 100% { opacity: 0; }
+  97%, 99.5%      { opacity: 1; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -489,14 +489,11 @@ html.large-text-mode body {
   }
 
   .moyo-head {
-    transform-box: fill-box;
     transform-origin: 50% 100%;
     animation: moyo-breathe 4.8s ease-in-out infinite;
   }
 
   .moyo-eyes {
-    transform-box: fill-box;
-    transform-origin: 50% 50%;
     animation: moyo-blink 6s ease-in-out infinite;
   }
 
@@ -532,14 +529,6 @@ html.large-text-mode body {
   }
 }
 
-/* Moyo cheer: paws lift */
-.moyo-paws {
-  transition: transform 240ms cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-.moyo-paws-up {
-  transform: translateY(-3px);
-}
-
 /* Reduced motion: the OS setting ... */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
@@ -562,56 +551,26 @@ html.large-text-mode body {
   transform: none !important;
 }
 
-/* Keep the prompt on its own line when the companion leaves too little space. */
+/* Moyo and Hear it share the first row. The prompt always has a line of its own. */
 .question-card h1 {
   font-size: max(var(--font-question-size), 1.75rem);
-  line-height: 1.6;
-}
-@media (max-width: 30rem) {
-  .question-card h1 { flex-basis: 100%; }
+  line-height: 1.5;
+  text-wrap: pretty;
+  letter-spacing: normal;
+  scroll-margin-top: 1rem;
 }
 .question-card [data-demo="read-aloud"] {
   min-height: 56px;
   min-width: 56px;
   font-size: 1rem;
 }
-
-/* Keep the text measure independent of whichever Moyo pose is installed. */
-.question-card, [data-demo="worked-example"] {
+.question-card { width: 100%; overflow-wrap: anywhere; }
+[data-demo="worked-example"] {
   width: 100%;
   max-width: 40rem;
   margin-inline: auto;
   overflow-wrap: anywhere;
 }
-.question-card {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 1rem;
-}
-.question-card > * { grid-column: 1 / -1; }
-.question-card > :first-child {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: .75rem;
-}
-.question-card > :first-child > :first-child:not(.reading-ruler-guide):not(h1),
-.question-card > :first-child > .reading-ruler-guide + :not(h1) {
-  max-width: 4rem;
-  height: 4rem;
-}
-.question-card > :first-child h1 {
-  width: 100%;
-  text-wrap: pretty;
-  letter-spacing: normal;
-  scroll-margin-top: 1rem;
-}
-.question-card [data-demo="read-aloud"] {
-  grid-row: 1;
-  grid-column: 2;
-  justify-self: end;
-  z-index: 2;
-}
-.question-card > :first-child { grid-row: 1; }
 .question-card [data-answer] {
   white-space: normal;
   text-align: start;
@@ -631,9 +590,6 @@ html.large-text-mode body {
 @media (max-width: 30rem) {
   [data-demo="worked-example"] > :nth-child(2) { padding: 1rem; }
   [data-demo="worked-example"] h1 { flex-basis: 100%; }
-}
-@media (max-width: 22rem) {
-  .question-card { display: flex; }
 }
 
 /* A deliberate change of angle uses two renders, never a scroll loop. */
@@ -667,13 +623,31 @@ html.large-text-mode body {
 }
 .reduced-motion-mode .rest-panel::before { display: none; }
 
+/* Creating a profile happens on the same land, under a sky that follows each choice. */
+.start-page { background-color: var(--land-strip); transition: background-color 300ms ease-out; }
+.start-card { background-color: #FFFFFF; }
+:is(.dyslexic-mode, .tint-cream, .tint-peach, .tint-mint, .tint-sky) .start-card { background-color: var(--surface); }
+
+/* The lesson is one white sheet on the calm colour of the child's own world. No scenery behind a question. */
+.lesson-page { background-color: var(--land-noon); }
+.path-trail { background-color: color-mix(in srgb, var(--land-noon) 70%, white); }
+/* A level for later keeps its shape and loses most of its colour. */
+.path-later { filter: saturate(0.45) opacity(0.6); }
+.lesson-sheet { background-color: #FFFFFF; border-radius: 1.5rem; padding: 1rem; }
+.counting-tray { background-color: color-mix(in srgb, var(--land-noon) 55%, white); }
+@media (min-width: 640px) { .lesson-sheet { padding: 2rem; } }
+/* A tint chosen in Comfort settings wins over the world's colour. */
+:is(.dyslexic-mode, .tint-cream, .tint-peach, .tint-mint, .tint-sky) .lesson-page { background-color: var(--paper); }
+:is(.dyslexic-mode, .tint-cream, .tint-peach, .tint-mint, .tint-sky) .lesson-sheet { background-color: var(--surface); }
+
 /* Only the mascot gets a small scenic recess. The prompt and answers stay plain.
    Backgrounds have no hit area, movement, counters or effects on line wrapping. */
 [data-lesson-place="library"] { --lesson-place: url("/scenes/library.webp"); }
 [data-lesson-place="lagoon"] { --lesson-place: url("/scenes/lagoon.webp"); }
 @media (min-width: 23rem) and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-  [data-lesson-place] .question-card > :first-child > span[aria-hidden="true"],
-  [data-lesson-place] .question-card > :first-child > span.shrink-0 {
+  .question-window {
+    justify-content: center;
+    width: 8rem;
     background: var(--lesson-place) center / cover no-repeat;
     border-radius: 1rem;
   }

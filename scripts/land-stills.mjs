@@ -42,7 +42,7 @@ const spots = existsSync(spotsFile) ? JSON.parse(readFileSync(spotsFile, "utf8")
 for (const name of (await page.evaluate(() => window.names)).filter((n) => !only.length || only.some((o) => n.startsWith(o)))) {
   for (const [shape, size] of Object.entries(SIZES)) {
     const shot = await page.evaluate(([n, s, z]) => window.shoot(n, s, z), [name, shape, size]);
-    console.log(`${name}-${shape}`, `${save(shot.picture, `${name}-${shape}`, 80)} KB`);
+    console.log(`${name}-${shape}`, `${save(shot.picture, `${name}-${shape}`, shape === "wide" ? 66 : 76)} KB`);
     if (shot.loose.length && name === "meadow-sunset") spots[shape] = shot.loose.map(({ left, top, width, w, h }) => ({ left: +left.toFixed(2), top: +top.toFixed(2), width: +width.toFixed(2), w, h }));
     if (shape === "wide" && name === "meadow-sunset") shot.loose.forEach((s, i) => save(s.url, `stone-${i + 1}`, 88));
   }

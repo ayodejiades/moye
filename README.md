@@ -343,7 +343,7 @@ lib/
   moye-store.ts     device persistence
   content/          JSON source, Zod schemas, generated module
 content/           the content that ships, validated against those schemas
-tests/             159 unit and standards tests, plus the browser suites
+tests/             344 unit and standards tests, plus the browser suites
 tools/             content build, claim verifier
 evidence/          committed cases and the generated claim ledger
 ```

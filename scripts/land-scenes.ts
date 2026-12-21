@@ -15,17 +15,18 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { add, ball, blob, C, Kit, random, star, turned } from "../components/landing/stage/kit";
 import { dino, flower, mushroom, palm, tree } from "../components/landing/stage/worlds";
+import { alien, buggy, duck, hedgehog, pterosaur, rabbit, stegosaurus, triceratops } from "./land-animals";
 
 type Height = (x: number, z: number) => number;
 type Paint = (x: number, z: number, y: number, slope: number, out: Color) => void;
 type Size = { width: number; height: number };
 
-const smooth = MathUtils.smoothstep;
+export const smooth = MathUtils.smoothstep;
 const mixed = (a: string, b: string, t: number, out: Color) => out.set(a).lerp(tmp.set(b), MathUtils.clamp(t, 0, 1));
 const tmp = new Color();
 
 /** Soft rolling noise from -1 to 1. */
-function noise(seed: number) {
+export function noise(seed: number) {
   const r = random(seed);
   const waves = Array.from({ length: 7 }, (_, i) => {
     const a = r() * Math.PI * 2;
@@ -36,7 +37,7 @@ function noise(seed: number) {
   return (x: number, z: number) => waves.reduce((n, w) => n + w.k * Math.sin(x * w.x + z * w.z + w.p), 0) / total;
 }
 
-function ground(scene: Object3D, box: [number, number, number, number], step: number, height: Height, paint: Paint) {
+export function ground(scene: Object3D, box: [number, number, number, number], step: number, height: Height, paint: Paint) {
   const [x0, x1, z0, z1] = box;
   const geo = new PlaneGeometry(x1 - x0, z1 - z0, Math.round((x1 - x0) / step), Math.round((z1 - z0) / step));
   geo.rotateX(-Math.PI / 2);
@@ -58,7 +59,7 @@ function ground(scene: Object3D, box: [number, number, number, number], step: nu
 }
 
 /** Many copies of one small plant. `place` returns null to leave a spot bare. */
-function sow(scene: Object3D, geo: BufferGeometry, count: number, seed: number, colors: string[], place: (r: () => number) => { x: number; y: number; z: number; s: number; lean?: number; dim?: number } | null, shadow = true) {
+export function sow(scene: Object3D, geo: BufferGeometry, count: number, seed: number, colors: string[], place: (r: () => number) => { x: number; y: number; z: number; s: number; lean?: number; dim?: number } | null, shadow = true) {
   const r = random(seed);
   const mesh = new InstancedMesh(geo, new MeshStandardMaterial({ roughness: 1, vertexColors: Boolean(geo.getAttribute("color")), side: 2 }), count);
   const m = new Matrix4(), q = new Quaternion(), tilt = new Quaternion(), up = new Vector3(0, 1, 0), side = new Vector3(0, 0, 1), c = new Color();
@@ -80,7 +81,7 @@ function sow(scene: Object3D, geo: BufferGeometry, count: number, seed: number, 
 }
 
 /** One tuft: five bent blades. */
-function tuft() {
+export function tuft() {
   const blades = [-0.5, -0.22, 0.05, 0.3, 0.55].map((lean, i) => {
     const h = 0.75 + (i % 3) * 0.18;
     const g = new ConeGeometry(0.05, h, 4, 4);
@@ -118,7 +119,7 @@ function wheat([stalk, low, high]: string[]) {
   return mergeGeometries(parts);
 }
 
-const at = (g: Object3D, x: number, y: number, z: number, s = 1, ry = 0) => {
+export const at = (g: Object3D, x: number, y: number, z: number, s = 1, ry = 0) => {
   const o = new Group();
   o.position.set(x, y, z);
   o.scale.setScalar(s);
@@ -127,7 +128,7 @@ const at = (g: Object3D, x: number, y: number, z: number, s = 1, ry = 0) => {
   return o;
 };
 
-function pine(o: Object3D, kit: Kit, dark: string, light: string) {
+export function pine(o: Object3D, kit: Kit, dark: string, light: string) {
   add(o, new CylinderGeometry(0.12, 0.17, 0.8, 10), kit.mat(C.bark, 0.9), [0, 0.3, 0]);
   [[1, 1.15, 0.5], [0.84, 1.1, 1.1], [0.64, 1, 1.7], [0.42, 0.85, 2.25]].forEach(([r, h, y], i) => {
     const geo = turned([[0, -0.05], [r * 0.7, -0.05], [r, 0.03], [r * 0.84, 0.2], [r * 0.38, h * 0.65], [0.04, h], [0, h + 0.02]], 26);
@@ -142,16 +143,16 @@ function pine(o: Object3D, kit: Kit, dark: string, light: string) {
   });
 }
 
-function bush(o: Object3D, kit: Kit, dark: string, light: string) {
+export function bush(o: Object3D, kit: Kit, dark: string, light: string) {
   for (const [x, y, z, r, c] of [[0, 0.42, 0, 0.62, dark], [-0.66, 0.26, 0.15, 0.42, light], [0.68, 0.28, 0.1, 0.46, light]] as const) add(o, blob(r, 0.14), kit.mat(c, 1), [x, y, z]);
 }
 
-function cloud(o: Object3D) {
+export function cloud(o: Object3D) {
   const white = new MeshStandardMaterial({ color: "#FFFFFF", roughness: 1, fog: false, emissive: "#DDE9F4", emissiveIntensity: 0.35 });
   for (const [x, y, r] of [[-1.5, 0, 0.6], [-0.75, 0.3, 0.9], [0.25, 0.45, 1.1], [1.15, 0.2, 0.8], [1.85, -0.02, 0.5]]) add(o, blob(r, 0.06), white, [x, y, 0], [1, 0.72, 0.7]).castShadow = false;
 }
 
-function skep(o: Object3D, kit: Kit, straw = "#F2B544") {
+export function skep(o: Object3D, kit: Kit, straw = "#F2B544") {
   add(o, turned([[0, 0], [0.95, 0], [1, 0.06], [0.98, 0.14], [0, 0.15]], 40), kit.mat("#B4774F", 0.9), [0, 0.42, 0]);
   for (const [x, z] of [[-0.6, 0.4], [0.6, 0.4], [-0.5, -0.4], [0.5, -0.4]]) add(o, new CylinderGeometry(0.08, 0.07, 0.5, 10), kit.mat(C.bark, 0.9), [x, 0.2, z]);
   for (const [y, r] of [[0.74, 0.72], [0.98, 0.74], [1.22, 0.68], [1.44, 0.56], [1.63, 0.4], [1.78, 0.22]]) add(o, new TorusGeometry(r * 0.72, r * 0.3 + 0.05, 16, 44), kit.mat(straw, 0.85), [0, y, 0], [1, 1, 0.72], [Math.PI / 2, 0, 0]);
@@ -159,7 +160,7 @@ function skep(o: Object3D, kit: Kit, straw = "#F2B544") {
   add(o, ball(1, 20), kit.mat("#5B3826", 1), [0, 0.86, 0.72], [0.19, 0.2, 0.08]);
 }
 
-function sunflower(o: Object3D, kit: Kit, back = "#E9A02B", front = "#FFC44E", eye = "#6B432A") {
+export function sunflower(o: Object3D, kit: Kit, back = "#E9A02B", front = "#FFC44E", eye = "#6B432A") {
   add(o, new TubeGeometry(new CatmullRomCurve3([new Vector3(0, -0.1, 0), new Vector3(0.07, 0.8, 0), new Vector3(0, 1.6, 0)]), 14, 0.055, 8), kit.mat("#4F9A66", 1));
   for (const [side, y] of [[-1, 0.55], [1, 0.85]]) add(o, ball(1, 14), kit.mat("#63B37A", 1), [side * 0.3, y, 0.05], [0.3, 0.13, 0.06], [0, 0, side * 0.5]);
   const head = at(o, 0, 1.72, 0.08);
@@ -189,7 +190,7 @@ function windmill(o: Object3D, kit: Kit) {
   }
 }
 
-function boat(o: Object3D, kit: Kit) {
+export function boat(o: Object3D, kit: Kit) {
   const hull = new MeshStandardMaterial({ color: "#B4774F", roughness: 0.8, side: 2 });
   add(o, new SphereGeometry(1, 44, 20, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), hull, [0, 0.42, 0], [1.25, 0.55, 0.5]);
   add(o, new TorusGeometry(1, 0.06, 12, 56), kit.mat(C.rose, 0.6), [0, 0.42, 0], [1.25, 0.5, 0.6], [Math.PI / 2, 0, 0]);
@@ -197,7 +198,7 @@ function boat(o: Object3D, kit: Kit) {
   for (const [x, r, h, c] of [[0.44, 0.44, 1.3, "#FFFDF7"], [-0.33, 0.28, 0.95, "#FFD3DF"]] as const) add(o, turned([[0, 0], [r * 0.8, 0], [r, 0.07], [r * 0.9, 0.2], [r * 0.45, h * 0.6], [0.04, h], [0, h + 0.02]], 36), kit.mat(c, 0.9), [x, 0.66, 0], [1, 1, 0.25]);
 }
 
-function lilies(o: Object3D, kit: Kit) {
+export function lilies(o: Object3D, kit: Kit) {
   for (const [x, z, r, c] of [[-0.75, 0, 0.5, "#4FA98C"], [0.15, 0.35, 0.62, "#63BDA3"], [0.95, -0.25, 0.4, "#4FA98C"], [-0.2, -0.75, 0.36, "#63BDA3"]] as const) add(o, new CylinderGeometry(r, r * 0.94, 0.05, 36, 1, false, 0.5, Math.PI * 1.86), kit.mat(c, 0.9), [x, 0.04, z]);
   for (const [n, open, len] of [[8, 1, 0.3], [6, 0.5, 0.26]]) for (let i = 0; i < n; i++) {
     const a = (i / n) * Math.PI * 2;
@@ -207,7 +208,7 @@ function lilies(o: Object3D, kit: Kit) {
   add(o, ball(0.07, 14), kit.mat(C.honey, 0.7), [0.2, 0.24, 0.35]);
 }
 
-function cattail(o: Object3D, kit: Kit, r: () => number) {
+export function cattail(o: Object3D, kit: Kit, r: () => number) {
   for (let i = 0; i < 9; i++) {
     const h = 0.9 + r() * 0.8;
     const g = new ConeGeometry(0.05, h, 6);
@@ -224,7 +225,7 @@ function cattail(o: Object3D, kit: Kit, r: () => number) {
 }
 
 /** An arched footbridge from x = -2.2 to 2.2, walked along x. */
-function bridge(o: Object3D, kit: Kit, plank = "#CF9468", plank2 = "#BE8157", rail: string = C.bark) {
+export function bridge(o: Object3D, kit: Kit, plank = "#CF9468", plank2 = "#BE8157", rail: string = C.bark) {
   const arc = (x: number) => 0.7 * (1 - (x / 2.3) ** 2);
   for (let i = 0; i < 19; i++) {
     const x = -2.2 + i * 0.2445;
@@ -238,7 +239,7 @@ function bridge(o: Object3D, kit: Kit, plank = "#CF9468", plank2 = "#BE8157", ra
 
 /* Dinosaurs */
 
-function fern(o: Object3D, kit: Kit, dark: string, light: string) {
+export function fern(o: Object3D, kit: Kit, dark: string, light: string) {
   for (let i = 0; i < 11; i++) {
     const leaf = at(o, 0, 0, 0, 1, (i / 11) * Math.PI * 2 + (i % 2) * 0.2);
     const long = i % 2 ? 1.05 : 0.8;
@@ -256,7 +257,7 @@ function fern(o: Object3D, kit: Kit, dark: string, light: string) {
   }
 }
 
-function egg(o: Object3D, kit: Kit, spot: string) {
+export function egg(o: Object3D, kit: Kit, spot: string) {
   const g = add(o, new SphereGeometry(0.34, 32, 24), kit.mat(C.cream, 0.6), [0, 0.34, 0], [1, 1.24, 1]);
   g.rotation.z = 0.1;
   for (const [a, y, r] of [[0.1, -0.1, 0.08], [0.8, 0.12, 0.06], [-0.7, 0.05, 0.07], [0.35, 0.2, 0.05], [-0.25, 0.22, 0.06], [2.2, 0, 0.08], [-1.5, -0.12, 0.07]]) {
@@ -265,7 +266,7 @@ function egg(o: Object3D, kit: Kit, spot: string) {
   }
 }
 
-function nest(o: Object3D, kit: Kit, r: () => number) {
+export function nest(o: Object3D, kit: Kit, r: () => number) {
   for (let i = 0; i < 26; i++) {
     const a = (i / 26) * Math.PI * 2;
     add(o, new CylinderGeometry(0.045, 0.045, 0.95, 6), kit.mat(i % 2 ? "#B98A62" : "#9C6F4C", 1), [Math.cos(a) * 0.78, 0.13 + (i % 3) * 0.09, Math.sin(a) * 0.78], [1, 1, 1], [Math.PI / 2 + (r() - 0.5) * 0.4, 0, a + (r() - 0.5) * 0.5]);
@@ -275,7 +276,7 @@ function nest(o: Object3D, kit: Kit, r: () => number) {
 
 /* Space */
 
-function planetTree(o: Object3D, kit: Kit, fruit: string, ring: string) {
+export function planetTree(o: Object3D, kit: Kit, fruit: string, ring: string) {
   add(o, new TubeGeometry(new CatmullRomCurve3([new Vector3(0, -0.1, 0), new Vector3(0.1, 0.9, 0), new Vector3(0, 1.9, 0)]), 16, 0.11, 12), kit.mat("#8D78C9", 0.9));
   const top = at(o, 0, 2.45, 0);
   top.rotation.set(0.35, 0, 0.32);
@@ -287,7 +288,7 @@ function planetTree(o: Object3D, kit: Kit, fruit: string, ring: string) {
   }
 }
 
-function crystals(o: Object3D, a: string, b: string) {
+export function crystals(o: Object3D, a: string, b: string) {
   for (const [x, z, h, r, lean, c] of [[0, 0, 1.7, 0.3, 0.04, a], [-0.42, 0.12, 1.05, 0.23, 0.3, b], [0.42, 0.08, 1.2, 0.25, -0.26, b], [0.1, 0.35, 0.65, 0.18, -0.1, a], [-0.75, 0.05, 0.55, 0.16, 0.5, a]] as const) {
     const g = turned([[0, 0], [r * 0.9, 0], [r, h * 0.62], [0.02, h]], 6).toNonIndexed();
     // Straight sides and a flat facet each, unlike everything soft around it.
@@ -298,17 +299,17 @@ function crystals(o: Object3D, a: string, b: string) {
   }
 }
 
-function starFlower(o: Object3D, kit: Kit, petal: string) {
+export function starFlower(o: Object3D, kit: Kit, petal: string) {
   add(o, new CylinderGeometry(0.022, 0.03, 0.6, 8), kit.mat("#6FB9B4", 1), [0, 0.3, 0]);
   add(o, star(0.17, 0.03), kit.mat(petal, 0.7), [0, 0.68, 0.02], [1, 1, 1], [-0.25, 0, 0.1]);
 }
 
-function crater(o: Object3D, kit: Kit, rim: string, floor: string) {
+export function crater(o: Object3D, kit: Kit, rim: string, floor: string) {
   add(o, new TorusGeometry(0.8, 0.2, 16, 44), kit.mat(rim, 1), [0, 0, 0], [1, 1, 0.55], [Math.PI / 2, 0, 0]);
   add(o, ball(1, 28), kit.mat(floor, 1), [0, -0.02, 0], [0.74, 0.05, 0.74]);
 }
 
-function rocket(o: Object3D, kit: Kit) {
+export function rocket(o: Object3D, kit: Kit) {
   add(o, turned([[0, 0.1], [0.4, 0.1], [0.62, 0.6], [0.7, 1.2], [0.62, 1.85], [0.38, 2.45], [0, 2.85]]), kit.mat(C.cream, 0.45));
   add(o, new SphereGeometry(0.5, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), kit.mat(C.rose, 0.5), [0, 2.2, 0], [1, 1.5, 1]);
   add(o, new TorusGeometry(0.27, 0.08, 14, 36), kit.mat(C.plum500, 0.5), [0, 1.35, 0.67]);
@@ -327,7 +328,7 @@ function saucer(o: Object3D, kit: Kit) {
 }
 
 /** Hangs in the sky, in front of the haze. */
-function planet(o: Object3D, color: string, band: string, ring?: string) {
+export function planet(o: Object3D, color: string, band: string, ring?: string) {
   const paint = (c: string) => new MeshStandardMaterial({ color: c, roughness: 0.9, fog: false });
   const parts = [add(o, ball(1, 48), paint(color))];
   for (const [y, w] of [[0.42, 0.06], [0.05, 0.1], [-0.4, 0.05]]) parts.push(add(o, new TorusGeometry(Math.sqrt(1 - y * y) - 0.02, w, 10, 60), paint(band), [0, y, 0], [1, 1, 1.4], [Math.PI / 2, 0, 0]));
@@ -336,7 +337,7 @@ function planet(o: Object3D, color: string, band: string, ring?: string) {
   o.rotation.set(0.35, 0, 0.35);
 }
 
-function lantern(o: Object3D, kit: Kit) {
+export function lantern(o: Object3D, kit: Kit) {
   add(o, new CylinderGeometry(0.05, 0.07, 1.5, 10), kit.mat("#5B4030", 0.9), [0, 0.75, 0]);
   add(o, ball(0.2, 22), new MeshStandardMaterial({ color: "#FFE2A0", emissive: "#FFC65A", emissiveIntensity: 1.5, fog: false }), [0, 1.62, 0], [1, 1.15, 1]);
   add(o, turned([[0, 0], [0.24, 0], [0.2, 0.08], [0.05, 0.2], [0, 0.21]], 24), kit.mat("#5B4030", 0.9), [0, 1.8, 0]);
@@ -383,7 +384,14 @@ const leafy = (o: Object3D, kit: Kit, r: Rand, time: Times) => {
   else tree(o, kit, d, l);
 };
 
-const WORLDS: Record<"meadow" | "dinosaurs" | "space", World> = {
+/** A pterosaur in the air, tipped towards us so both wings show. */
+const fly = (scene: Object3D, kit: Kit, x: number, y: number, z: number, s: number, turn: number, bank: number) => {
+  const o = at(scene, x, y, z, s);
+  o.rotation.set(0.75, turn, bank * 0.5, "XYZ");
+  pterosaur(o, kit);
+};
+
+export const WORLDS: Record<"meadow" | "dinosaurs" | "space", World> = {
   meadow: {
     page: ["#B7E7B6", "#DCF1D9", "#C6E7EE", "#FCF0CD", "#FAD9CF"],
     ground: { morning: ["#93D49C", "#B4E3AE"], noon: ["#9FDBA6", "#6FBF97"], golden: ["#C9D98A", "#E3DF9C"], sunset: ["#A9D69A", "#D6E0A0"], twilight: ["#5E8F86", "#7A9C94"] },
@@ -402,6 +410,13 @@ const WORLDS: Record<"meadow" | "dinosaurs" | "space", World> = {
     landmark: windmill,
     afloat: boat,
     crossing: (o, kit) => bridge(o, kit),
+    guests: {
+      morning: (on, kit) => { rabbit(on(-2.5, 0.9, 1, -0.5), kit); rabbit(on(-3.7, 0.2, 0.72, 0.2), kit, "#D9B99C"); hedgehog(on(6.4, 1.7, 0.95, Math.PI + 0.5), kit); },
+      noon: (_on, kit, scene) => { duck(at(scene, -1.6, -0.06, -1.4, 0.95, -0.35), kit); [[-2.9, -1.9], [-3.7, -1.5], [-4.4, -2.1]].forEach(([x, z]) => duck(at(scene, x, -0.05, z, 0.48, -0.3), kit, "#FFE9A6")); },
+      golden: (on, kit) => { rabbit(on(1.3, -2.4, 1.15, 0.3), kit, "#F3E4D3"); },
+      sunset: (_on, kit, scene) => { duck(at(scene, 0.6, -0.05, 0.7, 0.62, 0.4), kit); duck(at(scene, 1.5, -0.05, 0.1, 0.5, 0.4), kit, "#8E9BC9"); },
+      twilight: (on, kit) => { hedgehog(on(-1.3, 1.2, 0.9, 0.1), kit); rabbit(on(5.6, 0.4, 0.9, Math.PI + 0.3), kit, "#C9B6D6"); },
+    },
   },
   dinosaurs: {
     page: ["#F6CFBB", "#F9D9D3", "#CDEDE6", "#FBE8BA", "#F8CCC0"],
@@ -422,10 +437,11 @@ const WORLDS: Record<"meadow" | "dinosaurs" | "space", World> = {
     afloat: (o, kit) => { const swimmer = at(o, 0, -0.62, 0, 0.85, 0.1); dino(swimmer, kit); },
     crossing: (o, kit) => bridge(o, kit, "#E9BC90", "#DBA67A", "#B97C5A"),
     guests: {
-      morning: (on, kit) => { dino(on(-2.7, -4.4, 1.15, 0.25), kit); dino(on(-5.2, 0.6, 0.5, -0.3), kit); dino(on(8, -0.6, 0.62, Math.PI + 0.4), kit); },
-      golden: (on, kit) => { dino(on(1.6, -3.2, 0.62, 0.3), kit); },
-      sunset: (on, kit) => { dino(on(8.6, -0.2, 0.85, Math.PI + 0.45), kit); dino(on(5.9, 1.2, 0.4, Math.PI + 0.2), kit); },
-      twilight: (on, kit) => { dino(on(-5.6, -1.2, 0.95, 0.2), kit); dino(on(-3, 0.6, 0.42, 0.4), kit); },
+      morning: (on, kit) => { dino(on(-2.7, -4.4, 1.15, 0.25), kit); dino(on(-5.2, 0.6, 0.5, -0.3), kit); triceratops(on(7.6, -0.4, 0.78, Math.PI + 0.45), kit); },
+      noon: (_on, kit, scene) => { fly(scene, kit, -3.4, 7.2, -16, 1.2, 0.35, 0.5); fly(scene, kit, 7.4, 7.4, -18, 0.9, Math.PI - 0.5, -0.4); },
+      golden: (on, kit, scene) => { stegosaurus(on(1.8, -2.6, 0.8, 0.25), kit); fly(scene, kit, 8.6, 6.4, -13, 1, Math.PI - 0.4, -0.45); },
+      sunset: (on, kit) => { triceratops(on(8.4, -0.2, 0.95, Math.PI + 0.45), kit); triceratops(on(10.6, 0.8, 0.45, Math.PI + 0.3), kit);  },
+      twilight: (on, kit) => { stegosaurus(on(6.6, -0.6, 0.8, Math.PI + 0.35), kit); dino(on(-5.6, -1.2, 0.95, 0.2), kit); dino(on(-3, 0.6, 0.42, 0.4), kit); },
     },
   },
   space: {
@@ -456,13 +472,15 @@ const WORLDS: Record<"meadow" | "dinosaurs" | "space", World> = {
         const r = on(-2.6, -3.4, 0.95, 0.3);
         r.rotation.z = 0.06;
         rocket(r, kit);
+        alien(on(-0.9, 1.3, 0.92, -1.1), kit);
+        alien(on(-4.3, 1.1, 0.68, -0.7), kit, "#F3A9C8", "#8FE3D8");
         planet(at(scene, 3.4, 6.5, -24, 1.5), "#F2A7C0", "#F9C9D6", "#FBE3D6");
         planet(at(scene, -13.6, 7, -26, 0.8), "#8FD8D0", "#B4E8E1");
       },
       noon: (_on, _kit, scene) => { planet(at(scene, -4.7, 9, -46, 1.7), "#F2A7C0", "#F9C9D6", "#FBE3D6"); planet(at(scene, 13.4, 9.6, -46, 1), "#FFD27A", "#FFE3AC"); planet(at(scene, 1.6, 10.1, -46, 0.5), "#8FD8D0", "#B4E8E1"); },
-      golden: (_on, _kit, scene) => { planet(at(scene, -6, 6.4, -30, 1.5), "#8FD8D0", "#B4E8E1", "#FFE9DA"); planet(at(scene, 13, 6.9, -30, 0.8), "#F2A7C0", "#F9C9D6"); },
-      sunset: (_on, _kit, scene) => { planet(at(scene, 3.2, 5.6, -26, 1), "#FFD27A", "#FFE3AC", "#F7C6DC"); },
-      twilight: (_on, _kit, scene) => { planet(at(scene, 1.7, 6.7, -26, 1.2), "#C77FAE", "#DB9CC2", "#F0C4DA"); planet(at(scene, 12, 7, -28, 0.8), "#6FBFC4", "#93D3D3"); },
+      golden: (on, kit, scene) => { buggy(on(1.7, -2.6, 1.15, 0.35), kit); planet(at(scene, -6, 6.4, -30, 1.5), "#8FD8D0", "#B4E8E1", "#FFE9DA"); planet(at(scene, 13, 6.9, -30, 0.8), "#F2A7C0", "#F9C9D6"); },
+      sunset: (on, kit, scene) => { alien(on(7.4, 1.3, 0.85, -1.9), kit, "#F3A9C8", "#8FE3D8"); planet(at(scene, 3.2, 5.6, -26, 1), "#FFD27A", "#FFE3AC", "#F7C6DC"); },
+      twilight: (on, kit, scene) => { buggy(on(5.8, 0.2, 0.9, Math.PI + 0.3), kit); alien(on(-1.5, 1.1, 0.8, -0.9), kit); planet(at(scene, 1.7, 6.7, -26, 1.2), "#C77FAE", "#DB9CC2", "#F0C4DA"); planet(at(scene, 12, 7, -28, 0.8), "#6FBFC4", "#93D3D3"); },
     },
   },
 };
@@ -769,7 +787,7 @@ export const LANDS: Record<string, Land> = Object.fromEntries(
 
 export interface Shot { picture: string; loose: { url: string; left: number; top: number; width: number; w: number; h: number }[] }
 
-const sheet = ({ width, height }: Size) => {
+export const sheet = ({ width, height }: Size) => {
   const c = document.createElement("canvas");
   c.width = width;
   c.height = height;

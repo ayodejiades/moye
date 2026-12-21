@@ -1,33 +1,34 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useReducer, useRef } from "react";
+import { LandFoot } from "@/components/land-foot";
 import { ComfortButton } from "@/components/comfort-button";
 import { MoyoScene } from "@/components/moyo-scene";
 import { MoyoStill } from "@/components/landing/moyo-still";
-import { BeeIcon, DinosaurIcon, FootballIcon, RocketIcon } from "@/components/ui/svg-icons";
+import Image from "next/image";
 import { useAccessibility } from "@/lib/accessibility-context";
-import { pictures, task, sessionSize, type Picture, type Snapshot } from "@/lib/first-pack";
+import { pictures, task, sessionSize, type Picture } from "@/lib/first-pack";
 import { localSession } from "@/lib/local-session";
 import { localDay } from "@/lib/honey";
+import { FIRST_STEPS_START, nextFirstSteps } from "@/lib/first-steps-run";
 
-const art={Football:FootballIcon,Rocket:RocketIcon,Bee:BeeIcon,Dinosaur:DinosaurIcon};
+const art={Football:"/counters/football.webp",Rocket:"/counters/rocket.webp",Bee:"/shelf/pet-bee.webp",Dinosaur:"/counters/dinosaur.webp"};
 function PictureLabel({name}:{name:string}) {
-  const Icon=pictures.includes(name as Picture) ? art[name as Picture] : null;
-  return <>{Icon && <span aria-hidden="true"><Icon size={48} /></span>}{name}</>;
+  const src=pictures.includes(name as Picture) ? art[name as Picture] : null;
+  return <>{src && <Image src={src} alt="" width={64} height={64} unoptimized className="h-16 w-16 object-contain"/>}{name}</>;
 }
 
 export default function FirstSteps() {
-  const [model,setModel]=useState<Snapshot|null>(null);
-  const [mode,setMode]=useState<"open"|"pause"|"next"|"done"|"report">("open");
-  const [error,setError]=useState("");
-  const [busy,setBusy]=useState(false);
-  const [silent,setSilent]=useState(false);
+  const [{screen,save,silent},send]=useReducer(nextFirstSteps,FIRST_STEPS_START);
+  const mode=screen.at;
+  const model=screen.at==="pictures" ? null : screen.model;
+  const busy=save==="busy";
   const lock=useRef(false);
   const heading=useRef<HTMLHeadingElement>(null);
   const {panelOpen,speechSpeed}=useAccessibility();
   const q=model ? task(model) : null;
-  const back=()=>{window.speechSynthesis?.cancel();setModel(null);setMode("open");setError("");setSilent(false);};
+  const back=()=>{window.speechSynthesis?.cancel();send({type:"leave"});};
   useEffect(()=>{
     function key(e:KeyboardEvent) {
       if (e.key==="Escape" && !panelOpen && !lock.current) back();
@@ -39,50 +40,49 @@ export default function FirstSteps() {
   function hear(line:string) {
     const engine=window.speechSynthesis;
     const voice=engine?.getVoices().find(v=>v.localService && /^en\b/i.test(v.lang));
-    if (!voice) {setSilent(true);return;}
+    if (!voice) {send({type:"no-voice"});return;}
     engine.cancel();
     const utterance=new SpeechSynthesisUtterance(line);
     utterance.voice=voice;
     utterance.rate=speechSpeed;
-    utterance.onerror=event=>{if (!["interrupted","canceled"].includes(event.error)) setSilent(true);};
+    utterance.onerror=event=>{if (!["interrupted","canceled"].includes(event.error)) send({type:"no-voice"});};
     engine.speak(utterance);
   }
   async function act(slot:Picture,choice?:string) {
     if (lock.current) return;
-    lock.current=true;setBusy(true);setError("");window.speechSynthesis?.cancel();
+    lock.current=true;send({type:"saving"});window.speechSynthesis?.cancel();
     try {
       const result=await localSession(slot,choice && model ? {expected:model.sequence,choice,day:localDay()}:undefined);
-      setModel(result);
-      setMode(choice && !result.needsHelp ? (result.index%sessionSize===0 ? "done":"next") : "open");
+      send(choice ? {type:"answered",model:result,lastInSession:result.index%sessionSize===0} : {type:"opened",model:result});
     } catch {
-      setError("I could not check your save. Close other tabs, check storage, then open your picture again.");
-    } finally {lock.current=false;setBusy(false);}
+      send({type:"failed"});
+    } finally {lock.current=false;}
   }
   const primary="btn-3d btn-3d-plum text-base w-full";
   const secondary="btn-3d btn-3d-card text-base min-w-14 min-h-14";
-  return <main className="mx-auto flex min-h-screen w-full max-w-lg flex-col gap-4 px-4 pb-8 text-center text-[var(--plum-900)]">
+  return <div className="flex min-h-screen flex-col bg-[var(--paper)]"><main className="mx-auto flex w-full max-w-lg flex-col gap-4 px-4 pb-8 text-center text-[var(--plum-900)]">
     <header className="flex min-h-16 flex-wrap items-center justify-between gap-2">
       {model ? <button className="min-h-14 font-semibold text-base" disabled={busy} onClick={back}>Stop for now</button>
         : <Link href="/" className="inline-flex min-h-14 items-center font-semibold text-base">Home</Link>}
-      {model && mode==="open" && <button className={secondary} onClick={()=>{window.speechSynthesis?.cancel();setMode("pause");}}>Pause</button>}
+      {mode==="open" && <button className={secondary} onClick={()=>{window.speechSynthesis?.cancel();send({type:"pause"});}}>Pause</button>}
       <ComfortButton quiet/>
     </header>
     {mode==="done" || mode==="pause" || !model ? (
       <div className="mx-auto w-48 max-w-full">
         <MoyoScene place={!model?"porch":mode==="done"?"night":"garden"}>
-          <MoyoStill pose={!model?"smile":"sleepy"} className="h-full w-auto"/>
+          <MoyoStill pose={!model?"wave":"sleepy"} className="h-full w-auto"/>
         </MoyoScene>
       </div>
-    ) : <MoyoStill pose={mode==="next"?"cheer":"smile"} eager className="mx-auto h-24 w-[72px]" />}
+    ) : <MoyoStill pose={mode==="next"?"cheer":mode==="report"?"report":"think"} eager className="mx-auto h-28 w-28" />}
     <h1 tabIndex={-1} ref={heading} className="outline-none text-3xl font-semibold leading-relaxed">
       {!model ? "Pick your picture" : mode==="pause" ? "Take a break" : mode==="report" ? "Practice on this device" :
         mode==="done" ? "Done for today" : mode==="next" ? "Nice thinking!" : q?.prompt}
     </h1>
-    {error && <p role="alert">{error}</p>}
+    {save==="failed" && <p role="alert">I could not check your save. Close other tabs, check storage, then open your picture again.</p>}
     {!model ? <>
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] gap-4">{pictures.map(p=>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">{pictures.map(p=>
         <button className={secondary+" flex-col"} key={p} disabled={busy} onClick={()=>act(p)}><PictureLabel name={p}/></button>)}</div>
-      <p>Practice pictures are shared on this device. Anyone here can open them.</p>
+      <p>Anyone on this device can open these.</p>
     </> : mode==="report" ? <>
       <p>{model.slot} has solved {model.independent} alone and {model.supported} with help on this device.</p>
       <p>Try this together. Put three objects on a table. Ask how many are there. Move them and count again.</p>
@@ -90,19 +90,21 @@ export default function FirstSteps() {
     </> : mode==="done" ? <>
       <p>Rest anytime. Your picture will keep your place.</p>
       <button className={primary} onClick={back}>Back to pictures</button>
-      <button className={secondary} onClick={()=>setMode("report")}>For grown ups</button>
-    </> : mode!=="open" ? <button className={primary} onClick={()=>setMode("open")}>{mode==="pause"?"Resume":"Next"}</button> :
+      <button className={secondary} onClick={()=>send({type:"report"})}>For grown ups</button>
+    </> : mode!=="open" ? <button className={primary} onClick={()=>send({type:"carry-on"})}>{mode==="pause"?"Resume":"Next"}</button> :
     q && <>
       <p>{model.slot} · {model.index%sessionSize+1} of {sessionSize}</p>
       {q.count>0 && <div className="mx-auto grid grid-cols-5 gap-2" role="img" aria-label={q.count+" balls"}>
-        {Array.from({length:q.count},(_,i)=><FootballIcon key={i} size={40}/>)}</div>}
+        {Array.from({length:q.count},(_,i)=><Image key={i} src="/counters/football.webp" alt="" width={44} height={44} unoptimized className="h-11 w-11 object-contain"/>)}</div>}
       <button className={secondary} onClick={()=>hear(q.prompt)}>Hear it</button>
       {silent && <p role="status">No local voice is ready. Ask someone to read with you.</p>}
       {model.needsHelp && <div role="status" className="grid justify-items-center gap-2 rounded-2xl bg-[var(--plum-100)] p-4">
         <p>Let us try together. Find this one.</p><PictureLabel name={q.correct}/></div>}
       <div className="grid grid-cols-2 gap-3">{q.choices.map(c=>
-        <button className={secondary+" flex-col"} key={c} disabled={busy||!!error} onClick={()=>act(model.slot,c)}>
+        <button className={secondary+" flex-col"} key={c} disabled={save!=="idle"} onClick={()=>act(model.slot,c)}>
           <PictureLabel name={c}/></button>)}</div>
     </>}
-  </main>;
+  </main>
+  {!model && <LandFoot time="morning"/>}
+  </div>;
 }

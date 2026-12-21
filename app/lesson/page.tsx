@@ -3,6 +3,7 @@
 import { Suspense, useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { AccessibilitySheet } from "@/components/accessibility-sheet";
+import { CountingTray } from "@/components/lesson/counting-tray";
 import { AnswerList } from "@/components/lesson/answer-list";
 import { FeedbackStrip } from "@/components/lesson/feedback-strip";
 import { LessonHeader } from "@/components/lesson/lesson-header";
@@ -16,6 +17,8 @@ import { playChime } from "@/lib/audio";
 import { ENERGY_KEY, sessionQuestions, todaysEnergy, type EnergyLevel } from "@/lib/energy";
 import { LOCALE_BY_LENS } from "@/lib/content.generated";
 import { getQuestionsForLevel, SKILL_TITLES, TOTAL_QUESTION_COUNT } from "@/lib/lesson-bank";
+import { pictureFor } from "@/lib/counters";
+import { worldOf } from "@/lib/theme-world";
 import { SKILL_NODES } from "@/lib/levels";
 import { arrangeOptions } from "@/lib/option-order";
 import { isLastInRun, isRetakeCopy } from "@/lib/lesson-run";
@@ -99,6 +102,7 @@ function LessonPlayerContent({ levelId }: { levelId: string }) {
   const theme = state.selectedTheme;
   const locale = LOCALE_BY_LENS[state.selectedCurriculum] ?? "en-NG";
   const rendered = useMemo(() => renderQuestion(question, theme, locale), [question, theme, locale]);
+  const picture = pictureFor(question.id);
   const options = useMemo(() => arrangeOptions(rendered.options, question.id, runId), [rendered.options, question.id, runId]);
   const content = getLocalizedQuestionContent(question.id, narrationLanguage, rendered, theme);
   const readText = content.readAloud || content.prompt;
@@ -291,7 +295,7 @@ function LessonPlayerContent({ levelId }: { levelId: string }) {
   );
 
   return (
-    <div className="flex min-h-screen flex-col bg-[var(--paper)] text-[var(--plum-900)]">
+    <div data-land={worldOf(theme)} className="lesson-page flex min-h-dvh flex-col text-[var(--plum-900)]">
       <AccessibilitySheet lessonControls={menu} />
       <LessonHeader done={run.mastered.length} total={session.length} onLeave={leave} paused={paused} onPause={() => pause(!paused)} onMenu={() => setPanelOpen(true)} />
 
@@ -315,7 +319,8 @@ function LessonPlayerContent({ levelId }: { levelId: string }) {
         </div>
       )}
 
-      <main ref={mainRef} data-lesson-place={levelId.startsWith("r")?"library":"lagoon"} className="mx-auto flex w-full max-w-2xl flex-1 flex-col px-4 py-4">
+      <main ref={mainRef} data-lesson-place={levelId.startsWith("r")?"library":"lagoon"} className="mx-auto flex w-full max-w-5xl flex-col px-4 py-4">
+        <div className="lesson-sheet">
         {paused ? (
           <section className="rest-panel">
           <div className="flex flex-col items-center gap-4 text-center">
@@ -348,6 +353,7 @@ function LessonPlayerContent({ levelId }: { levelId: string }) {
               speech={speech}
               onRead={() => toggleSpeech(readText)}
               ruler={readingRuler}
+              picture={picture && <CountingTray key={`${run.index}-${question.id}`} picture={picture} theme={theme} tier={question.tier} />}
               note={
                 <>
                   {isRetakeCopy(run, question.id) && turn.phase !== "right" && !stuck && (
@@ -389,6 +395,7 @@ function LessonPlayerContent({ levelId }: { levelId: string }) {
               </p>
             </QuestionCard>
         )}
+        </div>
       </main>
 
       {saveProblem && !paused && (

@@ -22,7 +22,7 @@ const LANDING = [
   // The playground toys and the night footer.
   ...["playground", "toy-card", "noise-toy", "climb-toy", "jar-toy", "reading-toy", "landing-world", "lands", "riverside", "night-footer"].map((n) => `components/landing/${n}.tsx`),
 ];
-const MASCOT = ["components/moyo-mascot.tsx", "components/ui/svg-icons.tsx"];
+const MASCOT = ["components/dressed-moyo.tsx", "components/landing/moyo-still.tsx", "components/ui/svg-icons.tsx"];
 const CSS_PATH = "app/globals.css";
 
 // ---------- helpers ----------
@@ -220,12 +220,15 @@ test("[P1] M10 hero has a staggered entrance (CSS only, 60ms steps, total under 
 
 test("[P1] M11 mascot has idle life: blink and breathe, paused when off screen", () => {
   const names = keyframes().map((k) => k.name);
-  assert.ok(names.includes("moyo-blink"), "Add @keyframes moyo-blink (scaleY on the eyes, one blink every 5 to 7s).");
+  assert.ok(names.includes("moyo-blink"), "Add @keyframes moyo-blink (one blink every 5 to 7s).");
   assert.ok(names.includes("moyo-breathe"), "Add @keyframes moyo-breathe (scale 1 to 1.02, 4s or longer).");
   matches(css(), /animation-play-state\s*:\s*paused/, "Loops must pause when the hero is off screen or the tab is hidden (animation-play-state: paused).");
-  matches(stripJsComments(read("components/moyo-mascot.tsx")), /moyo-(blink|eyes)/, "MoyoPeeking must tag its eyes with the blink class.");
-  const cheer = stripJsComments(read("components/moyo-mascot.tsx"));
-  matches(cheer.slice(cheer.indexOf("export function MoyoPeeking")), /pose\s*===\s*["']cheer["']/, "MoyoPeeking ignores pose=\"cheer\" today. Render a visible cheer (raised paws or happy eyes).");
+  // The lesson's Moyo is a photograph: her closed eyes lie on top and show for a moment. The hero's Moyo is live 3D.
+  matches(stripJsComments(read("components/dressed-moyo.tsx")), /moyo-eyes[\s\S]{0,80}pose="blink"/, "DressedMoyo must lay the blink picture over the smile.");
+  matches(css(), /\.moyo-eyes\s*\{\s*opacity:\s*0/, "Closed eyes must stay hidden when nothing is animating.");
+  const rig = stripJsComments(read("components/landing/stage/rig.ts"));
+  matches(rig, /const closed = asleep \|\| \(!calm && t % 5\.6 > 5\.46\)/, "The 3D Moyo must blink every 5 to 7s, and never in Calm Motion.");
+  matches(rig, /const breath = calm \? 0/, "The 3D Moyo must breathe, and hold still in Calm Motion.");
 });
 
 test("[P1] M12 hero respects Calm Motion and sound settings, and cleans up timers and speech", () => {
@@ -392,8 +395,8 @@ test("[P0] A2 canvases are hidden from assistive tech and every 3D scene has a d
 test("[P1] A3 mascot speech bubble is announced and the mascot has an accessible role", () => {
   const hero = stripJsComments(read("components/hero-mascot-interactive.tsx"));
   matches(hero, /aria-live="polite"|role="status"/, "The bubble text must be in an aria-live=\"polite\" region.");
-  const m = stripJsComments(read("components/moyo-mascot.tsx"));
-  expectNone(scan([["moyo-mascot.tsx", m]], /<div\b(?![^>]*\brole=)[^>]*\baria-label=/g), "aria-label on a div without a role is ignored. Add role=\"img\".");
+  const m = MASCOT.map((f) => [f, stripJsComments(read(f))]);
+  expectNone(scan(m, /<div\b(?![^>]*\brole=)[^>]*\baria-label=/g), "aria-label on a div without a role is ignored. Add role=\"img\".");
 });
 
 test("[P1] A4 exactly one h1, and one data-demo=\"start\" on the page", () => {

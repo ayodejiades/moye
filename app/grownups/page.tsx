@@ -1,5 +1,7 @@
 "use client";
 
+import { LandFoot } from "@/components/land-foot";
+import { MoyoStill } from "@/components/landing/moyo-still";
 import { AppHeader } from "@/components/app-header";
 import { CopySummaryButton } from "@/components/copy-summary-button";
 import {
@@ -112,9 +114,11 @@ function ExampleReport() {
             </div>
           )}
 
-          <div>
+          <div className="flex flex-wrap items-center gap-4">
+            <MoyoStill pose="report" eager className="h-28 w-28 shrink-0 print:hidden" />
+            <div className="min-w-0 flex-1 basis-56">
             <h1 className="text-3xl font-bold">{child.name} (example)</h1>
-            <p className="text-base text-[var(--fg-muted)]">Example report. These children are made up and are not on this device.</p>
+            </div>
           </div>
 
           <div className="flex flex-col gap-3 text-lg leading-relaxed">
@@ -224,9 +228,10 @@ function RealReport() {
   if (!child) {
     return (
       <section data-demo="weekly-report" className="flex flex-col gap-4">
+        <MoyoStill pose="report" eager className="h-28 w-28 shrink-0" />
         <h1 className="text-3xl font-bold">No learners on this device yet</h1>
         {unreadable && <p role="alert" className="text-lg">This device cannot read its saved profiles right now, so nothing can be shown. Leave private browsing or free some space, then reload.</p>}
-        <p className="text-lg">When a child has done a lesson here, their week appears on this page. Nothing is sent anywhere.</p>
+        <p className="text-lg">A child&apos;s week appears here after a lesson. Nothing is sent anywhere.</p>
         <Link href="/start" className="btn-3d btn-3d-plum self-start text-base">Create a profile</Link>
       </section>
     );
@@ -260,18 +265,21 @@ function RealReport() {
         </div>
       )}
 
-      <div>
+      <div className="flex flex-wrap items-center gap-4">
+        <MoyoStill pose="report" eager className="h-28 w-28 shrink-0 print:hidden" />
+        <div className="min-w-0 flex-1 basis-56">
         <h1 className="text-3xl font-bold break-words">{child.name}</h1>
         <p className="text-base text-[var(--fg-muted)]">
-          The last {WINDOW_DAYS} days, up to {dateWords}. Counted from what this device saved.
+          {WINDOW_DAYS} days to {dateWords}, from this device.
         </p>
+        </div>
       </div>
 
       {unreadable && <p role="alert" className="text-base font-semibold">This device cannot read all of its saved data right now, so this report may be missing days.</p>}
 
       {report.rows.length === 0 ? (
         <div className="flex flex-col gap-3 text-lg">
-          <p>{child.name} has no saved answers in the last {WINDOW_DAYS} days, so there is nothing to report yet.</p>
+          <p>No answers in the last {WINDOW_DAYS} days.</p>
           {report.undated > 0 && <p className="text-base">{report.undated} older answers have no date and are not counted.</p>}
           <Link href="/learn" className="btn-3d btn-3d-plum self-start text-base print:hidden">Start a lesson together</Link>
         </div>
@@ -369,6 +377,7 @@ function Report() {
           <Link href="/offline" className="btn-3d btn-3d-card text-base">Check offline readiness</Link>
         </div>
       </main>
+      <LandFoot time="golden" />
     </div>
   );
 }

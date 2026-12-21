@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useAccessibility } from "@/lib/accessibility-context";
 import { playNote } from "@/lib/audio";
 import { computeHoneyReward, DEFAULT_HONEY_CONFIG, type HoneyRewardResult } from "@/lib/honey";
+import { useLandingWorld } from "./landing-world";
 import { MoyoStill } from "./moyo-still";
 import { ToyCard } from "./toy-card";
 import { useScene } from "./use-scene";
@@ -14,6 +15,7 @@ const loadScene = () => import("@/components/landing/stage/jar").then((m) => m.c
 /** Tap to fill the jar. Uses the real reward rule (lib/honey.ts), daily cap included. */
 export function JarToy() {
   const { soundEnabled } = useAccessibility();
+  const { tell } = useLandingWorld();
   const { boxRef, canvasRef, sceneRef, status } = useScene(loadScene);
   const [taps, setTaps] = useState(0);
   /** null is an empty jar. Full or not is read from the reward, never stored beside it. */
@@ -30,11 +32,12 @@ export function JarToy() {
     const next = computeHoneyReward(total, taps + 1);
     setReward(next);
     setTaps(taps + 1);
+    if (next.hitDailyCap) tell({ type: "jar-full" });
     playNote(next.hitDailyCap ? 9 : Math.floor((next.newDailyTotal / CAP) * 8), soundEnabled);
   };
 
   return (
-    <ToyCard tone={full ? "night" : "honey"} title="Enough is enough." body="The jar fills up, then Moyo goes to bed. Moye never asks for one more go.">
+    <ToyCard id="toy-jar" tone={full ? "night" : "honey"} title="Enough is enough." body="The jar fills up, then Moyo goes to bed.">
       <button
         type="button"
         onClick={tap}

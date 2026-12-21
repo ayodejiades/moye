@@ -11,17 +11,20 @@ export function stillZoneAt(x: number, y: number): Zone {
   return "head";
 }
 
+/** Every picture of her in public/moyo. The hero's hats exist for the first two, and the beanie for sleeping. */
+export type StillPose =
+  | "smile" | "cheer" | "sleepy" | "think" | "wave" | "read" | "blink"
+  | "search" | "guard" | "packed" | "report" | "ball" | "explore" | "orbit" | "lost" | "oops";
+
 /**
  * A photograph of the 3D Moyo, so she looks the same where she cannot move: small corners, and
- * devices without 3D. Feet touch the bottom edge. Made by scripts/moyo-stills.mjs.
+ * devices without 3D. Feet touch the bottom edge. Made by scripts/moyo-stills.mjs and scripts/moyo-acts.mjs.
  * Decorative: whatever she says or does must also be in text beside her.
  */
 export function MoyoStill({ pose, hat = "none", className = "", eager = false }: {
-  pose: "smile" | "cheer" | "sleepy";
-  hat?: Hat;
   className?: string;
   eager?: boolean;
-}) {
+} & ({ pose: "smile" | "cheer" | "sleepy"; hat?: Hat } | { pose: StillPose; hat?: "none" })) {
   return (
     <Image
       src={`/moyo/${hat === "none" ? pose : `${pose}-${hat}`}.webp`}

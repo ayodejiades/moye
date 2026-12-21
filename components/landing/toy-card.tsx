@@ -9,12 +9,15 @@ const TONES = {
 
 /** The frame every landing toy sits in: a heading, one sentence, then the toy itself. */
 export function ToyCard({
+  id,
   tone,
   title,
   body,
   children,
   action,
 }: {
+  /** So the island at the end of the page can lead back here. */
+  id?: string;
   tone: keyof typeof TONES;
   title: string;
   body: string;
@@ -23,7 +26,7 @@ export function ToyCard({
   action?: ReactNode;
 }) {
   return (
-    <div className={`flex h-full flex-col gap-4 overflow-hidden rounded-3xl p-6 transition-colors duration-300 sm:p-8 ${TONES[tone]}`}>
+    <div id={id} className={`flex h-full scroll-mt-20 flex-col gap-4 overflow-hidden rounded-3xl p-6 transition-colors duration-300 sm:p-8 ${TONES[tone]}`}>
       <div className="flex flex-wrap items-end justify-between gap-4">
       <div className="space-y-1">
         <h2 className="text-3xl sm:text-4xl font-bold leading-tight">{title}</h2>

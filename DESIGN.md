@@ -56,6 +56,7 @@ Three tests for any screen:
 | No hyphens in visible text, no em dashes | House style. Rewrite the sentence |
 | The app works with no network and never needs deAPI | SPEC section 9 |
 
+Say it once, in the fewest words that are still true. If the picture or the button already says it, cut the line.
 Copy is plain and says what happens. "The jar fills up, then Moyo goes to bed" is good.
 "Build healthy learning habits" is not, because nobody can picture it.
 
@@ -278,14 +279,24 @@ Use the right Moyo.
 | Component | Where |
 |---|---|
 | 3D, through a scene in `components/landing/stage/` | One big moment on a page |
-| `MoyoStill` in `components/landing/moyo-still.tsx` | Everywhere else. Photographs of the 3D Moyo: `smile`, `cheer`, `sleepy`, each with no hat or one of four. Also the fallback when 3D cannot run |
+| `MoyoStill` in `components/landing/moyo-still.tsx` | Everywhere else. Photographs of the 3D Moyo, also the fallback when 3D cannot run. `StillPose` lists what she can be doing |
 | None | The header. The logo is the word "moye" alone |
-| `MoyoMascot` | Only where the child's own outfit must show and has no photograph |
-| `MoyoPeeking` | Old flat drawing. Replace it with `MoyoStill` whenever you meet it |
+| `ChildMoyo` and `DressedMoyo` | Wherever the child's own outfit must show. The pose is one picture, and each hat, scarf and pair of glasses is another laid on top, photographed in that same pose |
 
-**Never put the flat Moyo and the 3D Moyo on one page.** They look like two animals. If you change how
-she looks, run `node scripts/moyo-stills.mjs` so the photographs, logo and app icons follow. The same
-script makes `meadow.webp` and three flowers, which you can use to build small scenes without any 3D.
+**There is no flat Moyo.** Every picture of her comes from the one 3D model. If you change how she looks, run
+`node scripts/moyo-stills.mjs` and `node scripts/moyo-acts.mjs`. The first also makes `meadow.webp`, three
+flowers and the share image. The second makes the poses, everything she wears and the app icon.
+
+**She does something different on each page, and it says what the page is for.** Waves hello on Start and the learning path,
+reads through the worked example, thinks on a starting question, sleeps when the child is done, looks through a
+magnifying glass on How Moye decides, holds a padlock on Privacy, a chart on Grown ups, a suitcase on Offline and a map on a missing
+page. In a story she wears a sun hat, holds a football or wears a space helmet (`lib/story-art.ts`).
+
+**The app icon is the letter m, not her face.** At 16 pixels a face is a blur. The m is cream with her honey stripe down
+the middle.
+
+**Pictures of things are 3D too**: `public/counters`, `public/shelf`, `public/scenes` and `public/island`, all made by
+`node scripts/place-stills.mjs`. `components/ui/svg-icons.tsx` is only for signs such as a tick, a lock or a speaker.
 
 How the 3D Moyo is built, and why each number is what it is:
 
@@ -302,8 +313,8 @@ How the 3D Moyo is built, and why each number is what it is:
 - Blinking swaps to closed lids (`sleepEyes`). Squashing the glossy eye looks like a glare.
 - Hats sit on `hatSlot`, touch the fur all the way round, and leave the eyes clear. Check a new hat from
   the front, from the side and from behind.
-- There is no acorn cap in 3D. It looked like a bowl. The four prizes are the flower crown, wizard hat,
-  beanie and golden crown.
+- The acorn cap needs rows of overlapping scales, a rim, a stem and two leaves. A plain dome looked like a bowl.
+- The four prizes on the landing page are the flower crown, wizard hat, beanie and golden crown.
 
 Moyo's voice: short, warm, never clever at the child's expense. "Boop! You found my nose."
 
@@ -313,6 +324,12 @@ On the landing page the question "2, 4, 6, what comes next?" grows as patches of
 more pair. A miss shows the missing pair faintly. A right answer makes it bloom. Copy that idea: when you
 add a picture, let it show the thing being taught (`components/landing/flower-patches.tsx`). Keep the
 background free of anything a child might count by mistake.
+
+### State
+
+A screen has one state, written as a union of the things it can be doing (`lib/first-steps-run.ts`,
+`lib/profile-desk.ts`, `lib/lesson-controller.ts`). Do not add a second `useState` that only means something while the
+first has a certain value: that is how "remove" and "restore" once came to be open together.
 
 ## 8. The 3D code, and how to reuse it
 
@@ -395,7 +412,7 @@ hills come closer. The first and last colours must match their neighbours exactl
 
 | What happened | Cause | Rule |
 |---|---|---|
-| Moyo's body vanished, only head and paws showed | A `//` comment at the end of painted fur code swallowed the closing brace, so the shader failed | Closing braces go on their own line in shader text. Shader failure now switches to the drawing |
+| Moyo's body vanished, only head and paws showed | A `//` comment at the end of painted fur code swallowed the closing brace, so the shader failed | Closing braces go on their own line in shader text. Shader failure now switches to her photograph |
 | Islands and cups looked hollow | `turned()` points were listed top to bottom | List points bottom to top |
 | Head floated | Cream chin touching cream belly, narrow shoulders | Section 7 |
 | Hat hovered from the side | The head is narrower front to back than side to side | Check three angles |
@@ -413,7 +430,7 @@ hills come closer. The first and last colours must match their neighbours exactl
 - Widths 320, 375, 768, 1280 and 2200. No sideways scroll.
 - Calm Motion from Comfort settings, and the system's reduced motion setting. Nothing moves, nothing is
   missing.
-- No WebGL, data saver on, graphics lost while the page is open. The drawing appears and all buttons work.
+- No WebGL, data saver on, graphics lost while the page is open. Her photograph appears and all buttons work.
 - Keyboard only. Tab reaches everything, the ring is visible, Enter and Space do what a tap does.
 - Extra large text and OpenDyslexic together. Nothing is cut off.
 - Tapping very fast, tapping twice, tapping during an animation.
@@ -464,7 +481,7 @@ impossible.
 
 Layout:
 
-1. One question per screen. `MeadowMoyo` on top (Moyo in a window of the landing page's meadow,
+1. One question per screen. `MoyoScene` on top (Moyo in a window onto the story the child chose,
    cheering after a choice), the question as the `h1`, the answers below. Nothing sits behind a field.
 2. Remove the two tab switcher. Put one text link at the bottom: "I have a profile here" or "New here".
    Today the same switch appears twice.
@@ -487,12 +504,11 @@ together on the first screen. Do that.
 
 Goal: one obvious thing to do, which is start the next level.
 
-1. Make the path the hero. Replace the bordered list with a winding trail of stepping stones down a
-   meadow coloured band: large round stones 88px wide, alternating left and right, joined by a dotted
-   SVG path. `rounded-full` is banned, so draw the stones as SVG circles.
-2. The current level is a big stone with Moyo (the child's outfit on) sitting on it and one plum
-   button, "Start". Finished stones show a tick and can be tapped to play again. Later stones are
-   paler, with a lock icon and the word "Later".
+1. The path is the hero: small 3D islands in the child's own world, alternating left and right. Each one carries
+   what its level is about (an abacus, coins, a bundle of ten). Steps run between the rows, never behind a word.
+2. Moyo stands on the island to do next, beside the one plum button, "Start". Finished islands get a tick and can be
+   played again, and the steps behind them turn plum. Later ones fade, with a lock and the word "Later".
+   Islands and objects: `node scripts/place-stills.mjs trail`.
 3. Remove: the percentage and bar (the trail shows it), the "Quick Stats" card (a repeat), the "No rush,
    no timers" card (the app should act it out), and the "Visit Hive" button on the outfit card. Make the
    outfit card itself the link to the hive.
@@ -562,11 +578,8 @@ Goal: an ending, so a child can stop. This page gets a 3D moment.
 Goal: dressing up, the most fun page after the landing page. This page gets a 3D moment.
 
 1. Moyo takes the top half in 3D on the meadow. Tapping an item you own puts it on and Moyo cheers.
-2. Four shop hats exist in 3D today. Map them: `hat-flower-wreath` to `flowers`, `hat-star-wizard` to
-   `wizard`, `hat-cozy-beanie` to `beanie`, `hat-honey-crown` to `crown`. Everything else (the acorn cap,
-   explorer hat, glasses, scarves, companions) has no 3D version. **Do not show a 3D Moyo missing what
-   the child is wearing.** Use 3D only when everything she wears can be shown, else the existing
-   `MoyoMascot`. Write that as one function, `canShowIn3D(outfit)`, with a test.
+2. Everything in the shop exists in 3D, both live on the turntable and as pictures. **Never show Moyo missing what the
+   child is wearing.** `tests/moyo.test.mjs` fails if any item lacks a picture in any pose.
 3. The shop is a grid of square picture tiles, two across on phones and four on wide screens. The tile
    is the button. Picture at 64px, name, price with the honey icon. Tap to buy and wear.
    Remove the Unlock, Equip and Wearing buttons. A worn item has a thick plum outline, a tick and
@@ -582,7 +595,7 @@ Goal: dressing up, the most fun page after the landing page. This page gets a 3D
 
 ### 11.7 `/grownups` (315 lines)
 
-For tired adults. No 3D, no toys, no mascot above 80px.
+For tired adults. No live 3D, no toys, no mascot above 112px.
 
 1. First screen answers one question: how is this child doing this week? The name as `h1`, then the
    plain sentences from the existing summary in 18px text, then "Copy summary" as the one plum button.
@@ -614,7 +627,7 @@ still match the code (`tests/privacy.test.mjs`). Do not reword promises.
 
 ### 11.10 Error, loading and offline
 
-`app/error.tsx` and any empty states: `MoyoStill pose="smile"`, one sentence on what
+`app/error.tsx` and any empty states: `MoyoStill pose="oops"` or `pose="lost"`, one sentence on what
 happened, one button. Never blame the child.
 
 ## 12. How to check your work
@@ -628,7 +641,7 @@ Never call a page done from reading code. Look at it.
    `pnpm test:a11y`, `pnpm test:keyboard`, `pnpm test:site`, `pnpm test:demo-path`.
 5. Take screenshots at 375 and 1280 and open them. Ask the three questions in section 1.
    For 3D, start Chromium with `--use-gl=angle --use-angle=metal --enable-gpu` on a Mac. Without those
-   flags the test browser has no graphics chip and correctly shows the drawn Moyo, so you would not be
+   flags the test browser has no graphics chip and correctly shows her photograph, so you would not be
    testing 3D at all.
 6. Go through section 10.
 

@@ -10,10 +10,12 @@ export function MoyoScene({ place, quiet = false, children }: {
   quiet?: boolean;
   children?: ReactNode;
 }) {
-  const alternate=["pitch","ridge","sky","library","lagoon"].includes(place);
+  // With nobody standing in it, the scene has no shadow waiting. Only the learning path uses it that way.
+  const empty = !children && (place === "lagoon" || place === "library");
+  const alternate=["pitch","ridge","sky"].includes(place);
   return (
     <div aria-hidden="true" className="moyo-room pointer-events-none relative aspect-video w-full overflow-hidden rounded-2xl bg-[var(--plum-100)]">
-      {!quiet && <Image unoptimized src={`/scenes/${place}.webp`} alt="" width={640} height={360}
+      {!quiet && <Image unoptimized src={`/scenes/${place}${empty ? "-empty" : ""}.webp`} alt="" width={640} height={360}
         className="place-still absolute inset-0 h-full w-full object-cover" />}
       {!quiet && alternate && <Image unoptimized src={`/scenes/${place}-turn.webp`} alt="" width={640} height={360}
         className="place-angle absolute inset-0 h-full w-full object-cover" />}

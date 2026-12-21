@@ -32,8 +32,7 @@ const DRIFTS: Partial<Record<Time, { src: string; width: number; height: number;
  * Offline, a world that was never opened has no pictures saved. The meadow always does, and its soft edges sit on
  * any page colour, so it stands in. If even that is missing, the band stays plain, never a broken picture.
  */
-function Picture({ name, width, height }: { name: string; width: number; height: number }) {
-  const { world } = useLandingWorld();
+function Picture({ world, name, width, height }: { world: World; name: string; width: number; height: number }) {
   const [source, setSource] = useState<World | null>(world);
   if (!source) return <div style={{ aspectRatio: `${width} / ${height}` }} />;
   return (
@@ -49,8 +48,16 @@ function Picture({ name, width, height }: { name: string; width: number; height:
   );
 }
 
-export function Scene({ time, over }: { time: Time; over?: (shape: "wide" | "tall") => ReactNode }) {
-  const { world } = useLandingWorld();
+export function Scene({ time, over, world: fixed, above: sky }: {
+  time: Time;
+  over?: (shape: "wide" | "tall") => ReactNode;
+  /** Pages after the landing page name their own world. */
+  world?: World;
+  /** The colour behind the top of the picture, when it is not the one the day gives it. */
+  above?: string;
+}) {
+  const page = useLandingWorld();
+  const world = fixed ?? page.world;
   const ref = useRef<HTMLDivElement>(null);
   const [inView, setInView] = useState(false);
   const [above, below] = EDGES[time];
@@ -65,15 +72,16 @@ export function Scene({ time, over }: { time: Time; over?: (shape: "wide" | "tal
   }, []);
 
   return (
-    <div ref={ref} data-scene={time} data-inview={inView} aria-hidden="true" style={{ backgroundColor: below }} className="pointer-events-none relative w-full select-none overflow-hidden print:hidden forced-colors:hidden">
-      <div style={{ backgroundColor: above }} className="absolute inset-x-0 top-0 h-1/2" />
+    <div ref={ref} data-scene={time} data-inview={inView} aria-hidden="true" style={sky ? undefined : { backgroundColor: below }} className="pointer-events-none relative w-full select-none overflow-hidden print:hidden forced-colors:hidden">
+      <div style={{ backgroundColor: sky ?? above }} className="absolute inset-x-0 top-0 h-1/2" />
+      {sky && <div style={{ backgroundColor: below }} className="absolute inset-x-0 bottom-0 h-1/3" />}
       <div className="relative sm:hidden">
-        <Picture key={world} name={`${time}-tall`} width={900} height={780} />
+        <Picture key={world} world={world} name={`${time}-tall`} width={900} height={780} />
         {over?.("tall")}
       </div>
       {/* Never narrower than 60rem, so a tablet sees the middle of the scene and not a thin strip of it. */}
       <div className="relative left-1/2 hidden w-full min-w-[60rem] -translate-x-1/2 sm:block">
-        <Picture key={world} name={`${time}-wide`} width={2400} height={800} />
+        <Picture key={world} world={world} name={`${time}-wide`} width={2400} height={800} />
         {over?.("wide")}
       </div>
       {drift && <Image src={drift.src} alt="" width={drift.width} height={drift.height} unoptimized className={`forest-hover absolute h-auto ${drift.at}`} />}

@@ -6,6 +6,7 @@ import { Reveal } from "@/components/reveal";
 import { Playground } from "@/components/landing/playground";
 import { LandingWorld } from "@/components/landing/landing-world";
 import { NightFooter } from "@/components/landing/night-footer";
+import { FrameworkFlag } from "@/components/ui/framework-flag";
 
 /** Stagger index for the hero entrance. Read by .hero-enter in app/globals.css. */
 const step = (i: number) => ({ "--i": i }) as CSSProperties;
@@ -15,39 +16,6 @@ const FRAMEWORKS = [
   { name: "England (NC)", flag: "uk" },
   { name: "US (Common Core)", flag: "us" },
 ] as const;
-
-function FrameworkFlag({ flag }: { flag: (typeof FRAMEWORKS)[number]["flag"] }) {
-  if (flag === "ng") {
-    return (
-      <svg width="18" height="13" viewBox="0 0 18 13" fill="none" className="inline-block shrink-0" aria-hidden="true">
-        <rect width="6" height="13" fill="#008751" />
-        <rect x="6" width="6" height="13" fill="#FFFFFF" />
-        <rect x="12" width="6" height="13" fill="#008751" />
-      </svg>
-    );
-  }
-  if (flag === "uk") {
-    return (
-      <svg width="18" height="13" viewBox="0 0 18 13" fill="none" className="inline-block shrink-0" aria-hidden="true">
-        <rect width="18" height="13" fill="#012169" />
-        <path d="M0 0L18 13M18 0L0 13" stroke="#C8102E" strokeWidth="1.2" />
-        <path d="M9 0V13M0 6.5H18" stroke="#C8102E" strokeWidth="2.5" />
-      </svg>
-    );
-  }
-  if (flag === "us") {
-    return (
-      <svg width="18" height="13" viewBox="0 0 18 13" fill="none" className="inline-block shrink-0" aria-hidden="true">
-        <rect width="18" height="13" fill="#B22234" />
-        <rect y="2" width="18" height="1.8" fill="#FFF" />
-        <rect y="5.5" width="18" height="1.8" fill="#FFF" />
-        <rect y="9" width="18" height="1.8" fill="#FFF" />
-        <rect width="8" height="7" fill="#3C3B6E" />
-      </svg>
-    );
-  }
-  return null;
-}
 
 export default function LandingPage() {
   return (

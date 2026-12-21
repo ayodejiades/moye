@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -6,39 +7,60 @@ import { Box3, Scene, Vector3 } from "three";
 import { ChildMoyo } from "../components/child-moyo.tsx";
 import { FittingRoom } from "../components/hive/fitting-room.tsx";
 import { AccessibilityProvider } from "../lib/accessibility-context.tsx";
-import { MoyoMascot } from "../components/moyo-mascot.tsx";
+import { DRESSED_POSES, DressedMoyo, wornPictures } from "../components/dressed-moyo.tsx";
 import { stillZoneAt } from "../components/landing/moyo-still.tsx";
 import { Kit } from "../components/landing/stage/kit.ts";
 import { createRig } from "../components/landing/stage/rig.ts";
 import { HIVE_COSMETICS } from "../lib/honey.ts";
+import { STORY_POSE, STORY_THING } from "../lib/story-art.ts";
 
 const render = (component, props) => renderToStaticMarkup(createElement(component, props));
 
-test("Moyo stays beside the question, thinks on a retry, cheers on success and rests on pause", () => {
+test("Moyo reads the example, waits beside the question, thinks on a retry, cheers on success and rests on pause", () => {
   for (const [lesson, pose] of Object.entries({
-    example: "smile", asking: "body-double", almost: "think", right: "cheer", paused: "sleepy",
+    example: "read", asking: "smile", almost: "think", right: "cheer", paused: "sleepy",
   })) {
     const markup = render(ChildMoyo, { lesson });
     assert.ok(markup.includes(`data-pose="${pose}"`), lesson);
-    assert.match(markup, /^<span aria-hidden="true"/);
+    // React puts picture preloads first.
+    assert.match(markup, /^(?:<link rel="preload" as="image"[^>]*>)*<span aria-hidden="true"/);
     assert.equal(markup.includes("moyo-eyes"), lesson === "asking");
     assert.equal(markup.includes("moyo-head"), lesson === "asking");
-    assert.doesNotMatch(markup, /<img|<canvas/);
+    assert.doesNotMatch(markup, /<canvas|<svg/);
   }
 });
 
-test("every wearable is available in the drawing, including full outfits on every pose", () => {
+const bare = { equippedHat: null, equippedGlasses: null, equippedScarf: null, equippedPet: null };
+
+test("everything in the hive has a 3D picture, in every pose she can be seen in", () => {
+  const slot = { hat: "equippedHat", glasses: "equippedGlasses", scarf: "equippedScarf" };
+  for (const pose of DRESSED_POSES) assert.ok(existsSync(`public/moyo/${pose}.webp`), pose);
   for (const { id, category } of HIVE_COSMETICS) {
-    if (category === "decor") continue;
-    const markup = render(MoyoMascot, { [category]: id });
-    assert.ok(markup.includes(`data-cosmetic="${id}"`), id);
+    assert.ok(existsSync(`public/shelf/${id}.webp`), id);
+    if (!(category in slot)) continue;
+    for (const pose of DRESSED_POSES) {
+      const [picture] = wornPictures({ ...bare, [slot[category]]: id }, pose);
+      assert.ok(existsSync(`public${picture.src}`), picture.src);
+    }
   }
-  const outfit = { hat: "hat-acorn", glasses: "glasses-reading", scarf: "scarf-teal", pet: "pet-bee" };
-  for (const pose of ["idle", "smile", "body-double", "think", "cheer", "sleepy"]) {
-    const markup = render(MoyoMascot, { ...outfit, pose });
-    for (const item of Object.values(outfit)) assert.ok(markup.includes(item), `${pose}: ${item}`);
+});
+
+test("a full outfit shows all four pieces on every pose, the hat last so it lies on top", () => {
+  const look = { equippedHat: "hat-acorn", equippedGlasses: "glasses-reading", equippedScarf: "scarf-teal", equippedPet: "pet-bee" };
+  for (const pose of DRESSED_POSES) {
+    const markup = render(DressedMoyo, { look, pose });
+    for (const item of Object.values(look)) assert.ok(markup.includes(`data-cosmetic="${item}"`), `${pose}: ${item}`);
+    assert.ok(markup.indexOf("scarf-teal") < markup.indexOf("glasses-reading") && markup.indexOf("glasses-reading") < markup.indexOf("hat-acorn"));
     assert.doesNotMatch(markup, / id="/, "multiple copies on the path must not duplicate IDs");
   }
+});
+
+test("every Moyo picture a page asks for exists", () => {
+  const files = ["app", "components", "lib"].flatMap((d) => readdirSync(d, { recursive: true }).map((f) => `${d}/${f}`)).filter((f) => /\.tsx?$/.test(f));
+  const asked = files.flatMap((f) => [...readFileSync(f, "utf8").matchAll(/<MoyoStill[^>]*?pose="([a-z]+)"/g)].map((m) => m[1]));
+  assert.ok(new Set(asked).size >= 9, "pages should not all show the same Moyo");
+  for (const pose of [...asked, ...Object.values(STORY_POSE)]) assert.ok(existsSync(`public/moyo/${pose}.webp`), pose);
+  for (const thing of Object.values(STORY_THING)) assert.ok(existsSync(`public/counters/${thing}.webp`), thing);
 });
 
 test("the still recognises Moyo's nose, ears, head, tummy and both paws without WebGL", () => {

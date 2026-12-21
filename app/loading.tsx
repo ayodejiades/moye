@@ -9,7 +9,7 @@ export default function Loading() {
       aria-live="polite"
       className="min-h-screen flex flex-col items-center justify-center gap-4 bg-[var(--paper)] text-[var(--plum-900)] px-6 py-12 text-center"
     >
-      <MoyoStill pose="smile" eager className="h-32 w-24" />
+      <MoyoStill pose="think" eager className="h-32 w-32" />
       <p className="text-base font-bold">Loading</p>
     </main>
   );

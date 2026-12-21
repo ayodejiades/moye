@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { LandFoot } from "@/components/land-foot";
 import { AppHeader } from "@/components/app-header";
 import { MoyoStill } from "@/components/landing/moyo-still";
 import { MoyoScene } from "@/components/moyo-scene";
@@ -21,7 +22,7 @@ export function NeedsLearner({ children }: { children: ReactNode }) {
       <main data-demo="needs-learner" className="mx-auto flex w-full max-w-sm flex-col items-center gap-4 px-4 py-8 text-center">
         <div className="w-full">
           <MoyoScene place="meadow">
-            <MoyoStill pose="smile" eager className="h-full w-auto" />
+            <MoyoStill pose="wave" eager className="h-full w-auto" />
           </MoyoScene>
         </div>
         <h1 className="text-3xl font-bold">Ready when you are</h1>
@@ -33,6 +34,7 @@ export function NeedsLearner({ children }: { children: ReactNode }) {
           {state.profiles.length ? "Choose a profile" : "Choose a name and a story"}
         </Link>
       </main>
+      <LandFoot time="morning" />
     </div>
   );
 }

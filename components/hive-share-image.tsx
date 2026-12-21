@@ -1,23 +1,16 @@
 "use client";
 
-import { useState, type ReactElement } from "react";
-import { renderToStaticMarkup } from "react-dom/server";
+import { useState } from "react";
 import { useMoyeStore } from "@/lib/moye-store";
-import { canShowIn3D, hatIn3D } from "@/lib/outfit";
-import { MoyoMascot } from "@/components/moyo-mascot";
-import {
-  HoneyDropIcon,
-  HoneycombLampIcon,
-  HologramGlobeIcon,
-  CushionNookIcon,
-  BookshelfIcon,
-} from "@/components/ui/svg-icons";
+import type { Outfit } from "@/lib/outfit";
+import { petFlies, wornPictures } from "@/components/dressed-moyo";
+import { HoneyDropIcon } from "@/components/ui/svg-icons";
 
 /**
  * Save the hive as a picture (features.md B7).
  *
- * The picture is made from the SAME components the hive page shows (the real Moyo with
- * whatever is equipped, and the real decor icons), so what you save is what you see. It is
+ * The picture is put together from the same photographs of the 3D Moyo the app shows, in whatever
+ * she is wearing, so what you save is what you see. It is
  * drawn on this device and handed to the browser as a download. Nothing is uploaded.
  */
 export function HiveShareImage() {
@@ -62,49 +55,9 @@ export function HiveShareImage() {
   );
 }
 
-type HiveState = {
-  honeyBalance: number;
-  equippedHat: string | null;
-  equippedGlasses: string | null;
-  equippedScarf: string | null;
-  equippedPet: string | null;
-  equippedDecor: string | null;
-};
+type HiveState = Outfit & { honeyBalance: number; equippedDecor: string | null };
 
 const SIZE = 640; // logical pixels, drawn at 2x for a sharp picture
-
-/** Turns a React icon into the markup of its <svg>, placed at x, y with a fixed size. */
-function svgAt(node: ReactElement, x: number, y: number, w: number, h: number): string {
-  const html = renderToStaticMarkup(node);
-  const match = html.match(/<svg[\s\S]*<\/svg>/);
-  if (!match) return "";
-  let svg = match[0];
-  // Replace the opening tag's own size so the picture decides the size, and add the namespace.
-  svg = svg.replace(/^<svg([^>]*)>/, (_m, attrs: string) => {
-    const clean = attrs.replace(/\s(width|height|class|style)="[^"]*"/g, "");
-    return `<svg xmlns="http://www.w3.org/2000/svg"${clean} x="${x}" y="${y}" width="${w}" height="${h}" overflow="visible">`;
-  });
-  // A picture has no page around it: resolve colours that would have come from the page.
-  const text = getComputedStyle(document.documentElement);
-  svg = svg.replace(/var\((--[\w-]+)\)/g, (_m, name: string) => text.getPropertyValue(name).trim() || "#2A1B4D");
-  svg = svg.replace(/currentColor/g, "#2A1B4D");
-  return svg;
-}
-
-function decorMarkup(decor: string | null): string {
-  switch (decor) {
-    case "decor-honeycomb-lamp":
-      return svgAt(<HoneycombLampIcon size={96} />, 70, 330, 96, 96);
-    case "decor-cushion-pile":
-      return svgAt(<CushionNookIcon size={96} />, 70, 330, 96, 96);
-    case "decor-hologram-globe":
-      return svgAt(<HologramGlobeIcon size={110} />, 460, 90, 110, 110);
-    case "decor-bookshelf":
-      return svgAt(<BookshelfIcon size={96} />, 474, 330, 96, 96);
-    default:
-      return "";
-  }
-}
 
 function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
@@ -115,34 +68,15 @@ function loadImage(src: string): Promise<HTMLImageElement> {
   });
 }
 
-/**
- * Draws the hive card: Moyo as shown on the hive page (the 3D photograph when one exists
- * for the outfit, else the drawing), the room decor and the honey.
- */
+/** Draws the hive card: Moyo cheering in her outfit, her friend, the room piece and the honey. */
 export async function renderHiveImage(state: HiveState): Promise<Blob> {
-  const hat = hatIn3D(state.equippedHat);
-  const photo = canShowIn3D(state)
-    ? await loadImage(`/moyo/${hat === "none" ? "cheer" : `cheer-${hat}`}.webp`)
-    : null;
-  const moyo = photo
-    ? ""
-    : svgAt(
-        <MoyoMascot
-          pose="cheer"
-          size={300}
-          hat={state.equippedHat}
-          glasses={state.equippedGlasses}
-          scarf={state.equippedScarf}
-          pet={state.equippedPet}
-        />,
-        170,
-        110,
-        300,
-        300,
-      );
-
-  const scene = `<svg xmlns="http://www.w3.org/2000/svg" width="${SIZE}" height="${SIZE}" viewBox="0 0 ${SIZE} ${SIZE}">${decorMarkup(state.equippedDecor)}${moyo}</svg>`;
-  const img = await loadImage(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(scene)}`);
+  const pet = state.equippedPet;
+  const [decor, friend, ...moyo] = await Promise.all([
+    state.equippedDecor ? loadImage(`/shelf/${state.equippedDecor}.webp`) : null,
+    pet ? loadImage(`/shelf/${pet}.webp`) : null,
+    loadImage("/moyo/cheer.webp"),
+    ...wornPictures(state, "cheer").map(({ src }) => loadImage(src)),
+  ]);
 
   // Fonts used for the words must be ready, or the canvas silently draws a fallback.
   if (document.fonts?.ready) await document.fonts.ready;
@@ -166,8 +100,9 @@ export async function renderHiveImage(state: HiveState): Promise<Blob> {
   roundRect(ctx, 24, 24, SIZE - 48, SIZE - 48, 32);
   ctx.stroke();
 
-  ctx.drawImage(img, 0, 0, SIZE, SIZE);
-  if (photo) ctx.drawImage(photo, 207, 110, 225, 300);
+  if (decor) fit(ctx, decor, 60, 290, 130, 130);
+  for (const layer of moyo) if (layer) ctx.drawImage(layer, 193, 74, 255, 340);
+  if (friend) fit(ctx, friend, 446, pet && petFlies(pet) ? 190 : 320, 92, 92);
 
   ctx.textAlign = "center";
   ctx.textBaseline = "alphabetic";
@@ -187,6 +122,12 @@ export async function renderHiveImage(state: HiveState): Promise<Blob> {
   return new Promise((resolve, reject) =>
     canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("the picture could not be saved"))), "image/png"),
   );
+}
+
+/** Whole picture inside the box, standing on its bottom edge. */
+function fit(ctx: CanvasRenderingContext2D, img: HTMLImageElement, x: number, y: number, w: number, h: number) {
+  const k = Math.min(w / img.naturalWidth, h / img.naturalHeight);
+  ctx.drawImage(img, x + (w - img.naturalWidth * k) / 2, y + h - img.naturalHeight * k, img.naturalWidth * k, img.naturalHeight * k);
 }
 
 function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {

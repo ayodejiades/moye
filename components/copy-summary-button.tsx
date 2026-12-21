@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { buildParentSummary, type SummaryInput } from "@/lib/parent-summary";
 import { CheckIcon } from "@/components/ui/svg-icons";
 
@@ -11,8 +11,16 @@ import { CheckIcon } from "@/components/ui/svg-icons";
  * The grown up decides where it goes.
  */
 export function CopySummaryButton({ summary }: { summary: SummaryInput }) {
-  const [copied, setCopied] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [last, setLast] = useState<"none" | "copied" | "failed">("none");
+  /** Counts presses, so a second copy gets its own full time on screen. */
+  const [press, setPress] = useState(0);
+  const copied = last === "copied";
+
+  useEffect(() => {
+    if (last === "none") return;
+    const id = window.setTimeout(() => setLast("none"), last === "copied" ? 2500 : 4000);
+    return () => window.clearTimeout(id);
+  }, [last, press]);
 
   async function copy() {
     const text = buildParentSummary(summary);
@@ -28,16 +36,15 @@ export function CopySummaryButton({ summary }: { summary: SummaryInput }) {
         area.style.opacity = "0";
         document.body.appendChild(area);
         area.select();
-        document.execCommand("copy");
+        const worked = document.execCommand("copy");
         document.body.removeChild(area);
+        if (!worked) throw new Error("copy refused");
       }
-      setCopied(true);
-      setFailed(false);
-      window.setTimeout(() => setCopied(false), 2500);
+      setLast("copied");
     } catch {
-      setFailed(true);
-      window.setTimeout(() => setFailed(false), 4000);
+      setLast("failed");
     }
+    setPress((n) => n + 1);
   }
 
   return (
@@ -51,7 +58,7 @@ export function CopySummaryButton({ summary }: { summary: SummaryInput }) {
         {copied ? <CheckIcon size={16} /> : null}
         <span>{copied ? "Copied" : "Copy summary"}</span>
       </button>
-      {failed && (
+      {last === "failed" && (
         <p className="text-base text-[var(--fg-muted)]">
           Copy did not work in this browser. Select the words above and copy them.
         </p>

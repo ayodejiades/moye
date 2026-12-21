@@ -14,6 +14,7 @@ export function QuestionCard({
   onRead,
   ruler,
   note,
+  picture,
   children,
 }: {
   prompt: string;
@@ -23,6 +24,8 @@ export function QuestionCard({
   ruler: boolean;
   /** Lines under the question: review round, language. */
   note?: ReactNode;
+  /** What the question describes, to count. */
+  picture?: ReactNode;
   children?: ReactNode;
 }) {
   const boxRef = useRef<HTMLDivElement>(null);
@@ -48,7 +51,8 @@ export function QuestionCard({
   };
 
   return (
-    <div data-demo="question" className="question-card flex flex-col gap-4">
+    <div data-demo="question" className="question-card grid content-start gap-4 lg:grid-cols-2 lg:gap-x-10">
+      <div className="flex min-w-0 flex-col gap-4">
       <div
         ref={boxRef}
         onMouseMove={(e) => follow(e.clientY)}
@@ -56,26 +60,29 @@ export function QuestionCard({
         className="relative flex flex-wrap items-center gap-3"
       >
         {ruler && <div className="reading-ruler-guide" style={{ top: `${rulerTop}px`, height: "44px" }} aria-hidden="true" />}
-        <ChildMoyo lesson={phase} />
-        <h1 ref={textRef} tabIndex={-1} className="outline-none relative z-[1] min-w-0 flex-1 basis-56 text-2xl sm:text-3xl font-bold leading-relaxed">
+        <span className="question-window flex shrink-0">
+          <ChildMoyo lesson={phase} />
+        </span>
+        <h1 ref={textRef} tabIndex={-1} className="relative z-[1] order-last w-full font-bold outline-none">
           {highlighted(prompt, speech)}
         </h1>
+        <button
+          type="button"
+          data-demo="read-aloud"
+          onClick={onRead}
+          aria-label={speaking ? "Stop reading aloud" : "Read question aloud"}
+          aria-pressed={speaking}
+          className="btn-3d btn-3d-card btn-3d-header ml-auto gap-2"
+        >
+          <SpeakerIcon size={18} />
+          <span>{speaking ? "Stop" : "Hear it"}</span>
+        </button>
       </div>
 
-      <button
-        type="button"
-        data-demo="read-aloud"
-        onClick={onRead}
-        aria-label={speaking ? "Stop reading aloud" : "Read question aloud"}
-        aria-pressed={speaking}
-        className="btn-3d btn-3d-card btn-3d-header gap-2 self-start"
-      >
-        <SpeakerIcon size={18} />
-        <span>{speaking ? "Stop" : "Hear it"}</span>
-      </button>
-
       {note}
-      {children}
+      {picture}
+      </div>
+      <div className="flex min-w-0 flex-col gap-4 lg:justify-center">{children}</div>
     </div>
   );
 }

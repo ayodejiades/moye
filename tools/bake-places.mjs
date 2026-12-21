@@ -5,7 +5,7 @@
 import { createRequire } from "node:module";
 import { mkdirSync, statSync } from "node:fs";
 import { Matrix4, Vector3 } from "three";
-import { buildPlace, cameraFor, worlds } from "../components/places/worlds.ts";
+import { buildPlace, cameraFor } from "../components/places/worlds.ts";
 const require=createRequire(import.meta.url);
 const sharp=require(require.resolve("sharp",{paths:[require.resolve("next")]}));
 const output="public/scenes";
@@ -79,7 +79,6 @@ async function render(id,angle=0,suffix=""){
   console.log(file,index.length/3,statSync(file).size);
   geo.dispose();mesh.material.dispose();
 }
-for(const world of worlds){
-  await render(world);
-  if(["pitch","sky","ridge","library","lagoon"].includes(world))await render(world,.19,"-turn");
-}
+// Only the hive is still drawn here, because its live fitting room uses this same room. Every other place is a
+// picture from scripts/place-stills.mjs.
+await render("hive");

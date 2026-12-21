@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useAccessibility } from "@/lib/accessibility-context";
 import { TOY_SENTENCE } from "@/lib/moyo-lines";
 import { speak, stop } from "@/lib/speak";
+import { useLandingWorld } from "./landing-world";
 import { ToyCard } from "./toy-card";
 
 const WORDS = TOY_SENTENCE.split(" ");
@@ -11,6 +12,7 @@ const WORDS = TOY_SENTENCE.split(" ");
 /** One switch, this card only. Each setting has its own control in Comfort settings. */
 export function ReadingToy({ onHear }: { onHear?: (word: string) => void }) {
   const { speechSpeed } = useAccessibility();
+  const { tell } = useLandingWorld();
   const [style, setStyle] = useState<"standard" | "easier">("standard");
   const [spoken, setSpoken] = useState<number | null>(null);
   const easier = style === "easier";
@@ -21,14 +23,16 @@ export function ReadingToy({ onHear }: { onHear?: (word: string) => void }) {
   const hear = (i: number) => {
     setSpoken(i);
     onHear?.(WORDS[i]);
+    tell({ type: "heard", word: WORDS[i] });
     void speak(WORDS[i], { rate: speechSpeed });
   };
 
   return (
     <ToyCard
+      id="toy-reading"
       tone="teal"
       title="Words that sit still."
-      body="Made with dyslexia in mind. Tap a word to hear it."
+      body="Tap a word to hear it."
       action={
         <button
           type="button"

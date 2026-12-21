@@ -21,7 +21,7 @@ export function MasterySection() {
   return (
     <ProofSection
       title="Try one step"
-      body="Set how sure Moye is that a child knows a skill, then answer."
+      body="Set how sure Moye is, then answer."
       source="lib/mastery.ts"
     >
       <div className="flex flex-col gap-4 rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-4">

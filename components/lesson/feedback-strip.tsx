@@ -27,13 +27,13 @@ export function FeedbackStrip({
   const button = "btn-3d btn-3d-teal w-full sm:w-40 text-base";
   return (
     <div
-      className={`panel-in mx-auto my-4 w-full max-w-2xl rounded-2xl border px-4 py-4 ${
+      className={`panel-in mx-auto mb-4 w-[calc(100%-2rem)] max-w-[62rem] rounded-2xl border-2 px-4 py-4 ${
         right
-          ? "border-[var(--teal-500)] bg-[color-mix(in_srgb,var(--teal-500)_14%,var(--paper))]"
+          ? "border-[var(--teal-500)] bg-[color-mix(in_srgb,var(--teal-500)_14%,white)]"
           : "border-[var(--plum-500)] bg-[var(--plum-100)]"
       }`}
     >
-      <div className="mx-auto flex max-w-2xl flex-col items-center gap-3 sm:flex-row sm:gap-6">
+      <div className="flex flex-col items-center gap-3 sm:flex-row sm:gap-6">
         <div role="status" className="flex w-full min-w-0 flex-1 items-start gap-3">
           <span className={`mt-1 shrink-0 ${right ? "text-[var(--teal-700)]" : "text-[var(--plum-700)]"}`}>
             {right ? <CheckIcon size={28} /> : <RetryIcon size={28} />}

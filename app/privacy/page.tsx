@@ -4,6 +4,7 @@
 // analytics, cookies, remote storage and outbound requests. If someone adds tracking,
 // that test fails and this page stops being true.
 import { googleIsOn } from "@/lib/adult-google";
+import { LandFoot } from "@/components/land-foot";
 import { AppHeader } from "@/components/app-header";
 import { MoyoStill } from "@/components/landing/moyo-still";
 
@@ -19,7 +20,7 @@ export default function PrivacyPage() {
 
       <main className="flex-1 max-w-3xl mx-auto px-4 sm:px-6 py-6 flex w-full min-w-0 flex-col gap-6 [overflow-wrap:anywhere]">
         <div className="flex flex-wrap items-center gap-4">
-          <MoyoStill pose="smile" eager className="h-20 w-16 shrink-0" />
+          <MoyoStill pose="guard" eager className="h-28 w-28 shrink-0" />
           <div className="min-w-0 flex-1 basis-56">
             <h1 className="text-3xl font-bold tracking-tight">What Moye keeps</h1>
             <p className="text-base text-[var(--fg-muted)] mt-1 text-pretty">
@@ -127,6 +128,7 @@ export default function PrivacyPage() {
           this page run again.
         </p>
       </main>
+      <LandFoot time="sunset" />
     </div>
   );
 }
