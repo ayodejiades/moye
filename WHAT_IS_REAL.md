@@ -28,7 +28,7 @@
 | **Installable App and Offline Cache** | Built | **LIVE_IN_BROWSER** | Web app manifest with 192, 512 and maskable icons. On the Vercel site a cache first worker at `public/sw.js` precaches the main screens. The static export (`tools/build-pages.mjs`) uses the pack based worker in `tools/pages-cache.js` described under Offline readiness. |
 | **Self Hosted Fonts** | Built | **LIVE_IN_BROWSER** | Lexend and OpenDyslexic are served from this app, so there are zero requests to any third party and dyslexia spacing works offline. The OpenDyslexic files live in `public/fonts/`. |
 | **Offline DEMO_MODE and Local Fixtures** | Built | **LIVE_FALLBACK** | Operates with Wi Fi disconnected using local in memory fixtures and deterministic logic. Verified by `DEMO_MODE=1` health tests. |
-| **How Moye Decides Page** | Built | **PROVEN_LOCAL_EXECUTION** | `/proof` runs the same `lib/mastery.ts`, `lib/honey.ts` and `lib/streak.ts` functions the app uses, on committed cases from `lib/decision-samples.ts`, and shows the input, the working and the result in plain language. |
+| **How Moye Decides Page** | Built | **PROVEN_LOCAL_EXECUTION** | `/proof` runs the same `lib/mastery.ts`, `lib/honey.ts` and `lib/streak.ts` functions the app uses, on cases built into the page, and shows the input, the working and the result in plain language. |
 | **Multilingual Voice Audio** | Built | **LIVE_IN_BROWSER** | English is played from recordings in `public/voice`: 277 of 277 lines the app can speak (100 percent), 5.2 MB. They were made ahead of time on a Mac with Ming 3.0 TTS 0.5B (inclusionAI, MIT licence) from a written description of a voice, so no real person is cloned; `scripts/record-voice.mjs` makes them again. Each was checked by transcribing it (Whisper small); no person has listened to all of them. A level's recordings are saved when it opens. A line with no recording, and Nigerian Pidgin, Yoruba, Hausa and Igbo, use the voices this device already has. Lives in `lib/speak.ts` and `lib/multilingual-voice.ts`. |
 
 ## Partial or Roadmap Features
@@ -73,7 +73,7 @@ contradict the no time pressure rule in SPEC.md section 2.
 ## Next product cycle (on main since 20 December 2026)
 
 Built and checked on a desktop Mac: the local learning code from `MOYE.patch`, the lesson controller and idempotent answer commit, storage failure handling (M02), the grown ups report from real answers (M06), the pack based offline worker with a readiness page (M07), a layout and axe sweep (M05), and the content generator fix (M01).
-Evidence: `evidence/CLAIM_MAP.md`, `evidence/DEMO_RUNS.md`, `tests/` (329 non database tests), and `docs/plans/moye/IMPLEMENTATION_STATUS.md` (local only).
+Evidence: `evidence/CLAIM_MAP.md`, `evidence/DEMO_RUNS.md`, `tests/` (325 non database tests), and `docs/plans/moye/IMPLEMENTATION_STATUS.md` (local only).
 
 Not built, or built but not verified:
 - Any real device: no phone, no iOS, no slow network, no screen reader, no 400 percent zoom.

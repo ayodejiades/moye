@@ -3,14 +3,14 @@ import assert from "node:assert/strict";
 import {readFileSync,readdirSync,statSync} from "node:fs";
 import {createRequire} from "node:module";
 import {Vector3} from "three";
-import {buildPlace,cameraFor,isStrip,worlds} from "../components/places/worlds.ts";
+import {buildPlace,cameraFor,worlds} from "../components/places/worlds.ts";
 import {dress,disposeDress} from "../components/hive/fitting-stage.ts";
 import {frameGate,pixelBudget,sceneQuality,adaptiveBudget} from "../lib/scene-budget.ts";
 const require=createRequire(import.meta.url);
 const sharp=require(require.resolve("sharp",{paths:[require.resolve("next")]}));
 
-test("all sixteen settings are indexed 3D geometry with depth and valid cameras",()=>{
-  assert.equal(new Set(worlds).size,16);
+test("all ten settings are indexed 3D geometry with depth and valid cameras",()=>{
+  assert.equal(new Set(worlds).size,10);
   for(const id of worlds){
     const {mesh}=buildPlace(id);
     const g=mesh.geometry;
@@ -27,12 +27,12 @@ test("all sixteen settings are indexed 3D geometry with depth and valid cameras"
     g.dispose();mesh.material.dispose();
   }
 });
-test("one local still per room and five optional angles fit the shared art budget, and no unused strip ships",async()=>{
+test("one local still per room and five optional angles fit the shared art budget",async()=>{
   const names=readdirSync("public/scenes").filter(n=>!n.startsWith("."));
   assert.equal(names.length,15);
   let bytes=0;
   const files=new Set();
-  for(const id of worlds.filter(id=>!isStrip(id))){
+  for(const id of worlds){
     const alt=["pitch","sky","ridge","library","lagoon"].includes(id);
     for(const suffix of alt?["","-turn"]:[""]){
       const p="public/scenes/"+id+suffix+".webp";

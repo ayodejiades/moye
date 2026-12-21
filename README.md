@@ -287,6 +287,9 @@ There is no model API key, because the app makes no model calls.
 | `pnpm test:keyboard` | completes a lesson with no mouse at all |
 | `pnpm test:a11y` | axe-core over 10 pages at 1280 and 375; fails on any serious or critical finding |
 | `pnpm test:landing:e2e` | browser probe at 1280, 768 and 375, with and without reduced motion |
+| `pnpm test:site` | sweeps every screen for overlaps, contrast, small text and sideways scroll |
+| `pnpm test:offline` | checks the offline worker in `out/`, after `node tools/build-pages.mjs` |
+| `pnpm test:smoke` | idle drawing and response time of the 3D scenes, on the same build |
 | `pnpm claim:verify` | re-derives 40 claims from the shipped code and writes `evidence/claim-ledger.md` |
 | `pnpm content:sync` | regenerate `content/` from the typed banks, then `pnpm content:build` |
 | `pnpm lint` | eslint |

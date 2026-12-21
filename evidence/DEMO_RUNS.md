@@ -17,7 +17,7 @@ Slowest steps after the fix: step 11 (the placement result, about 1.3 s), then s
 1. **Steps 20 and 21 could not pass.** The path buys a 15 honey hat after one lesson. A new learner now starts with 0 honey
    and the demo earns about 3, so the hat was never affordable. The earlier version of the path only worked because it used a
    sample profile that already had honey. I did not seed honey to make it pass. I changed the two steps to show the cost
-   ("N more honey") and that a tap only previews. The original is kept in `docs/demo-path.before-m08.json`.
+   ("N more honey") and that a tap only previews. The original is in git at `8ab141d`.
    Consequence: the recorded video from the competition shows a purchase this path no longer makes.
 2. **Offline, background prefetches fail.** Next prefetches pages that links point to. Offline the worker leaves those
    requests alone and they fail, which logs two console errors. Nothing on screen changes. They would show in developer tools.

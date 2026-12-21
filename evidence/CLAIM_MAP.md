@@ -25,11 +25,11 @@ Status words: **checked** means a test or script in this repo exercises it and p
 | The grown ups report counts only this device's saved answers from the last 7 days | `/grownups` | `lib/grownups-report.ts` | `tests/grownups-report.test.mjs`; browser check with seeded answers | 22, 1:04 |
 | The report shows no percentage with fewer than 5 first answers, and no ranking | `/grownups` | `lib/grownups-report.ts` (`MIN_FOR_PERCENT`) | `tests/grownups-report.test.mjs` | 22, 1:04 |
 | The example report is separate and labelled | `/grownups` | `app/grownups/page.tsx` | by hand | not in the demo |
-| Lessons open with no connection after install | all lesson routes | `tools/pages-cache.js` | `tests/offline-worker.test.mjs`; `docs/plans/moye/verify-cache.mjs`; the demo run in `DEMO_RUNS.md` | whole demo, run offline |
+| Lessons open with no connection after install | all lesson routes | `tools/pages-cache.js` | `tests/offline-worker.test.mjs`; `tools/verify-cache.mjs`; the demo run in `DEMO_RUNS.md` | whole demo, run offline |
 | A failed update keeps the running release; open tabs keep their files | none | `tools/pages-cache.js` | `tests/offline-worker.test.mjs` | not in the demo |
 | The device can say what is really saved, and repair it | `/offline` | `tools/pages-cache.js`, `lib/offline-status.ts` | `tests/offline-worker.test.mjs`; browser run: delete two cached files, repair, save voices, go offline | not in the demo |
 | Dyslexia font, spacing, contrast and motion options | any lesson, Comfort button | `lib/accessibility-context.tsx` | `tests/a11y.e2e.mjs` (needs a running server); axe sweep with 0 violations at 360 and 1280 px | 18, 0:51 |
-| The 3D scenes and fitting room never block learning, and idle draws are zero | `/hive` | `lib/scene-budget.ts`, `components/hive/fitting-stage.ts` | `tests/places.test.mjs`; `smoke.mjs --performance`: 0 idle draws, p95 about 34 ms on a desktop Mac | 20, 0:57 |
+| The 3D scenes and fitting room never block learning, and idle draws are zero | `/hive` | `lib/scene-budget.ts`, `components/hive/fitting-stage.ts` | `tests/places.test.mjs`; `tools/smoke.mjs --performance`: 0 idle draws, p95 about 34 ms on a desktop Mac | 20, 0:57 |
 | The right answer is not always in the same place | `/lesson/s1` | `lib/option-order.ts` | `tests/answer-order.test.mjs` | not in the demo |
 
 ## Not claimed

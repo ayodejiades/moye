@@ -53,7 +53,6 @@
 !/pnpm-workspace.yaml
 !/postcss.config.mjs
 !/README.md
-!/tailwind.config.ts
 !/tsconfig.json
 !/vercel.json
 !/WHAT_IS_REAL.md

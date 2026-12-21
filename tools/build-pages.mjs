@@ -13,7 +13,7 @@ if (existsSync(output)) throw Error("Keep the existing out folder. Rename it bef
 const stage = mkdtempSync(join(tmpdir(), "moye-static-"));
 try {
   for (const entry of ["app", "components", "lib", "public", "evidence", "package.json", "tsconfig.json",
-    "postcss.config.mjs", "tailwind.config.ts", "node_modules"]) {
+    "postcss.config.mjs", "node_modules"]) {
     cpSync(entry, join(stage, entry), {
       recursive: true, verbatimSymlinks: true, mode: constants.COPYFILE_FICLONE,
       filter: source => !["app/api","node_modules/.cache","node_modules/.pnpm-store"].includes(source.replaceAll("\\", "/"))
