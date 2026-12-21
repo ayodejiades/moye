@@ -22,7 +22,7 @@ export function SparkSection() {
       body="A missed day never gets a telling off. This rule is written and tested, and the app does not use it yet."
       source="lib/streak.ts"
     >
-      <div className="flex flex-col gap-4 rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-5">
+      <div className="flex flex-col gap-4 rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-4">
         <div className="flex flex-wrap gap-3">
           {SCENARIOS.map((s) => (
             <button key={s.id} type="button" aria-pressed={chosen === s.id} onClick={() => setChosen(s.id)} className={`btn-3d btn-3d-card text-base ${chosen === s.id ? "selected" : ""}`}>

@@ -95,7 +95,7 @@ function ExampleReport() {
 
   return (
     <>
-        <section data-demo="weekly-report" className="flex flex-col gap-5">
+        <section data-demo="weekly-report" className="flex flex-col gap-4">
           {SAMPLE_CHILDREN.length > 1 && (
             <div className="flex flex-wrap gap-2 print:hidden">
               {SAMPLE_CHILDREN.map((c) => (
@@ -248,7 +248,7 @@ function RealReport() {
   const dateWords = new Date(now).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
 
   return (
-    <section data-demo="weekly-report" className="flex flex-col gap-5">
+    <section data-demo="weekly-report" className="flex flex-col gap-4">
       {learners.length > 1 && (
         <div className="flex flex-wrap gap-2 print:hidden">
           {learners.map((p, i) => (
@@ -351,7 +351,7 @@ function Report() {
   return (
     <div className="min-h-screen flex flex-col bg-[var(--paper)] text-[var(--plum-900)]">
       <AppHeader home="/" />
-      <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-10 px-4 sm:px-6 py-8">
+      <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-4 sm:px-6 py-6">
         {example ? (
           <>
             <p role="status" className="rounded-2xl border border-[var(--plum-700)] bg-white p-4 text-base font-semibold">

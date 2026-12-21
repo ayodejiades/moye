@@ -33,7 +33,7 @@ export function WorkedExamplePanel({
         </h1>
       </div>
 
-      <div className="flex flex-col gap-4 rounded-3xl bg-[var(--plum-100)] p-6">
+      <div className="flex flex-col gap-4 rounded-3xl bg-[var(--plum-100)] p-4 sm:p-6">
         <p className="text-2xl font-bold leading-relaxed text-pretty">{example.prompt}</p>
         <ol className="flex flex-col gap-2">
           {example.steps.map((step, i) => (

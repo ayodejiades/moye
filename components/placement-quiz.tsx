@@ -64,7 +64,7 @@ export function PlacementQuiz({
   const solved = rendered.options.some((o) => o.id === pickedId && o.isCorrect);
 
   return (
-    <section aria-labelledby="placement-heading" data-demo="placement-quiz" className="flex w-full flex-col items-center gap-6">
+    <section aria-labelledby="placement-heading" data-demo="placement-quiz" className="flex w-full flex-col items-center gap-4">
       {/* She cheers the theme the child just picked, then every right answer. */}
       <MeadowMoyo pose={solved || (index === 0 && run.at === "asking") ? "cheer" : "smile"} />
       <div className="text-center">
@@ -136,7 +136,7 @@ export function PlacementQuiz({
 /** Warm summary shown once placement is done. */
 export function PlacementSummary({ result, onContinue }: { result: PlacementResult; onContinue: () => void }) {
   return (
-    <section aria-labelledby="placement-result-heading" data-demo="placement-result" className="flex w-full flex-col items-center gap-6 text-center">
+    <section aria-labelledby="placement-result-heading" data-demo="placement-result" className="flex w-full flex-col items-center gap-4 text-center">
       <MeadowMoyo pose="cheer" />
       <h1 id="placement-result-heading" tabIndex={-1} className="text-2xl font-bold outline-none">
         {placementHeadline(result.startingLevelTitle)}

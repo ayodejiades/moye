@@ -18,7 +18,7 @@ export function HoneySection() {
       body={`Lessons add up to ${FULL} honey a day. Saved honey has no limit and is never taken away for stopping.`}
       source="lib/honey.ts"
     >
-      <div className="flex flex-col gap-4 rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-5">
+      <div className="flex flex-col gap-4 rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-4">
         <p role="status" className="text-2xl font-bold">
           {jar.amount} of {FULL} today. {full ? "Done for today." : `Last drop: ${jar.last}.`}
         </p>

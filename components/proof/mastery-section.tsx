@@ -24,7 +24,7 @@ export function MasterySection() {
       body="Set how sure Moye is that a child knows a skill, then answer."
       source="lib/mastery.ts"
     >
-      <div className="flex flex-col gap-5 rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-5">
+      <div className="flex flex-col gap-4 rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-4">
         <label htmlFor="proof-prior" className="flex flex-col gap-2 text-base font-bold">
           Before the answer: {prior.toFixed(2)}
           <input

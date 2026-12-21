@@ -55,7 +55,7 @@ export function NoiseToy() {
       title="Tap the noise away."
       body="Under all that hurry there is just one question."
     >
-      <div ref={area} className={`relative min-h-[480px] sm:min-h-[500px] flex-1 overflow-hidden rounded-2xl transition-colors duration-300 ${quiet ? "bg-[#DDF1F3]" : "bg-white"}`}>
+      <div ref={area} className={`relative min-h-[430px] flex-1 overflow-hidden rounded-2xl transition-colors duration-300 ${quiet ? "bg-[#DDF1F3]" : "bg-white"}`}>
         {quiet && (
           <div aria-hidden="true" className="pop-in absolute inset-0">
             <Image src="/moyo/meadow.webp" alt="" width={1400} height={640} unoptimized className="absolute bottom-0 left-0 h-60 w-full object-cover object-bottom sm:h-64" />

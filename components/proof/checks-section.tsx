@@ -29,7 +29,7 @@ export function ChecksSection() {
     <ProofSection title="Checked in your browser" body="These run now, on this device." source="lib/proof-checks.ts">
       <ul className="flex flex-col gap-2">
         {run?.checks.map((check) => (
-          <li key={check.id} className="flex items-start gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 text-base">
+          <li key={check.id} className="flex items-start gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3 text-base">
             <span className={`mt-1 shrink-0 ${check.passed ? "text-[var(--teal-700)]" : "text-[var(--plum-700)]"}`}>
               {check.passed ? <CheckIcon size={20} /> : <RetryIcon size={20} />}
             </span>

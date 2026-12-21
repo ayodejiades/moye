@@ -128,7 +128,7 @@ function Hive() {
         <HoneyCount amount={state.honeyBalance} />
       </AppHeader>
 
-      <main className={`hive-page mx-auto grid w-full max-w-5xl gap-x-10 gap-y-4 px-4 py-6 sm:px-6 lg:grid-cols-2 ${offer ? "hive-with-bar" : ""}`}>
+      <main className={`hive-page mx-auto grid w-full max-w-5xl gap-x-10 gap-y-4 px-4 py-4 sm:px-6 lg:grid-cols-2 ${offer ? "hive-with-bar" : ""}`}>
         <h1 className="text-3xl font-bold lg:col-span-2">Moyo&apos;s hive</h1>
 
         <section aria-label="Moyo" className="hive-stage flex min-w-0 flex-col gap-3 self-start">
@@ -175,7 +175,7 @@ function Hive() {
               </button>
             ))}
           </div>
-          <p role="status" className="min-h-6 text-base font-semibold">
+          <p role="status" className="-my-2 min-h-6 text-base font-semibold">
             {notice}
           </p>
 
@@ -223,13 +223,13 @@ function Hive() {
         </section>
 
         {/* Drawn on this device, never uploaded (features.md B7). Shows what Moyo owns and wears, never a preview. */}
-        <section aria-labelledby="picture-heading" className="flex flex-col items-center gap-2 rounded-3xl bg-[var(--plum-100)] p-6 text-center lg:col-span-2">
+        <section aria-labelledby="picture-heading" className="flex flex-col items-center gap-2 rounded-3xl bg-[var(--plum-100)] p-4 text-center lg:col-span-2">
           <h2 id="picture-heading" className="text-xl font-bold">
             Keep a picture
           </h2>
           <p className="text-base text-[var(--fg-muted)]">Moyo in her own outfit, saved to this device only.</p>
           <HiveShareImage />
-          <button type="button" aria-pressed={flat} onClick={() => setFlat(!flat)} className="min-h-14 text-base font-semibold text-[var(--plum-700)] hover:underline">
+          <button type="button" aria-pressed={flat} onClick={() => setFlat(!flat)} className="min-h-11 text-base font-semibold text-[var(--plum-700)] hover:underline">
             {flat ? "Try the 3D view again" : "Use picture view"}
           </button>
         </section>

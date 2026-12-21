@@ -73,7 +73,7 @@ export function ClimbToy() {
     >
       <div className="grid items-center gap-6 lg:grid-cols-5 lg:gap-10">
         <div className="-mx-4 sm:mx-0 lg:col-span-3">
-          <div ref={boxRef} aria-hidden="true" data-inview="false" className="relative aspect-[4/3]">
+          <div ref={boxRef} aria-hidden="true" data-inview="false" className="relative aspect-[4/3] sm:aspect-[8/5]">
             <canvas ref={canvasRef} className={`absolute inset-0 h-full w-full ${status === "live" ? "" : "invisible"}`} />
             {status !== "live" && <ClimbDrawing tier={tier} happy={last.kind === "right"} />}
           </div>

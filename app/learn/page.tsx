@@ -34,8 +34,8 @@ function LearnPath() {
         <HoneyCount amount={state.honeyBalance} link />
       </AppHeader>
 
-      <div className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-8 flex flex-col lg:flex-row lg:items-start gap-8 lg:gap-12">
-        <main className="flex-1 max-w-lg mx-auto lg:mx-0 w-full flex flex-col gap-6">
+      <div className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-6 flex flex-col lg:flex-row lg:items-start gap-6 lg:gap-10">
+        <main className="flex-1 max-w-lg mx-auto lg:mx-0 w-full flex flex-col gap-4">
           <h1 className="break-words text-center text-3xl font-bold">{state.activeProfileName}&apos;s path</h1>
 
           <div role="group" aria-label="Choose a subject" className="grid grid-cols-2 gap-3">
@@ -70,7 +70,7 @@ function LearnPath() {
             <summary className="min-h-11 cursor-pointer text-center text-base font-semibold text-[var(--plum-700)] leading-[44px]">
               More for today
             </summary>
-            <div className="mt-4 flex flex-col gap-4">
+            <div className="mt-2 flex flex-col gap-4">
               {/* Ungraded, optional, never a score (features.md B2) */}
               <FocusAndFeelings />
               {/* A button the visitor chooses, never a popup. */}

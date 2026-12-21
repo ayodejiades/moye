@@ -54,7 +54,7 @@ export function HiveShareImage() {
         <HoneyDropIcon size={16} />
         <span>{status === "saving" ? "Making picture" : "Save picture"}</span>
       </button>
-      <p aria-live="polite" className="text-base text-[var(--fg-muted)] min-h-6">
+      <p aria-live="polite" className="text-base -my-1 min-h-6 text-[var(--fg-muted)]">
         {status === "saved" && "Picture saved to this device."}
         {status === "failed" && "This browser would not save the picture. Everything else on this page still works."}
       </p>

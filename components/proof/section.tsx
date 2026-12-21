@@ -15,7 +15,7 @@ export function ProofSection({
   children: ReactNode;
 }) {
   return (
-    <section className="flex flex-col gap-4">
+    <section className="flex flex-col gap-3">
       <div className="flex flex-col gap-1">
         <h2 data-demo={demo} className="text-2xl font-bold">
           {title}

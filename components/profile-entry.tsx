@@ -126,7 +126,7 @@ function StartJourney({ entry }: { entry?: "signin"|"signup" }) {
 
   if (!mounted) return <p role="status">Opening your profiles…</p>;
   return (
-    <div className="flex min-h-screen flex-col items-center bg-[var(--paper)] px-4 pb-16 text-[var(--plum-900)]">
+    <div className="flex min-h-screen flex-col items-center bg-[var(--paper)] px-4 pb-8 text-[var(--plum-900)]">
       <header className="flex h-16 w-full max-w-lg items-center justify-between">
         {start.at === "theme" || start.at === "quiz" || start.at === "result" ? (
           <button type="button" onClick={() => send({ type: "back" })} className={textLink}>
@@ -270,7 +270,7 @@ function StartJourney({ entry }: { entry?: "signin"|"signup" }) {
               <p className="text-center text-lg">No profiles are saved on this device yet.</p>
             )}
 
-            <p role="status" className="min-h-6 text-center text-base">{notice}</p>
+            <p role="status" className="-my-2 min-h-6 text-center text-base">{notice}</p>
             <button type="button" aria-expanded={caring} onClick={() => { setCaring(!caring); setRemoving(null); setPlan(null); setRestoreError(""); }} className={textLink}>
               {caring ? "Done looking after profiles" : "Look after profiles, for grown ups"}
             </button>
@@ -305,7 +305,7 @@ function StartJourney({ entry }: { entry?: "signin"|"signup" }) {
                 This device is not keeping profiles right now. Storage is blocked or its saved data cannot be read. Leave private browsing or free some space. Nothing changes here until then.
               </p>
             )}
-            <div data-demo="profiles-note" className="w-full rounded-3xl bg-[var(--plum-100)] p-6 text-base">
+            <div data-demo="profiles-note" className="w-full rounded-3xl bg-[var(--plum-100)] p-4 text-base">
               <p className="font-bold">Profiles stay in this browser</p>
               <p className="mt-2">
                 Moye needs no account or password to learn. Anyone using this device can open these profiles, and they do

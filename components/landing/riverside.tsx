@@ -12,7 +12,7 @@ export function Riverside({ className }: { className: string }) {
   const [shine, setShine] = useState(0);
   return (
     <>
-      <div className="bg-[var(--land-golden)] transition-colors duration-300">
+      <div className="bg-[var(--land-golden)] flow-root transition-colors duration-300">
         <div className={className}>
           <Reveal className="min-w-0">
             <ReadingToy onHear={(word) => STONE_WORDS.includes(word) && setShine((n) => n + 1)} />

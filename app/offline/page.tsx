@@ -66,7 +66,7 @@ export default function OfflinePage() {
   return (
     <div className="flex min-h-screen flex-col bg-[var(--paper)] text-[var(--plum-900)]">
       <AppHeader home="/" />
-      <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-4 py-8 sm:px-6">
+      <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-4 px-4 py-6 sm:px-6">
         {missing && (
           <section role="status" className="rounded-2xl border border-[var(--plum-700)] bg-white p-4 text-base">
             <p className="font-semibold">That page is not saved on this device.</p>

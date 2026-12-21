@@ -29,7 +29,7 @@ export function AdultAccess({begin,initial}: {begin?:Begin;initial:Intent}) {
     catch {lock.current=false;setStatus("failed");}
   };
   return (
-    <details className="w-full rounded-2xl border border-[var(--border)] bg-white p-4">
+    <details className="w-full rounded-2xl border border-[var(--border)] bg-white px-4 py-1">
       <summary className="min-h-14 cursor-pointer py-3 text-xl font-semibold">Google account, for grown ups</summary>
       <div className="grid gap-3">
         <h2 className="text-2xl font-bold">{joining?"Create an adult account":"Open an adult account"}</h2>

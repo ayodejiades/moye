@@ -6,8 +6,9 @@ import { JarToy } from "./jar-toy";
 import { Scene } from "./lands";
 import { Riverside } from "./riverside";
 
-const ROW = "mx-auto grid max-w-6xl gap-6 px-4 py-4 sm:px-6 sm:py-6";
-const LAND = "transition-colors duration-300";
+// The cards sit up into the faded foot of the picture above them, so the two edges do not add up to a gap.
+const ROW = "relative mx-auto -mt-4 grid max-w-6xl gap-4 px-4 sm:-mt-6 sm:gap-6 sm:px-6";
+const LAND = "flow-root transition-colors duration-300";
 
 /**
  * Four things Moye does. Each is one idea with one gesture, and runs the app's own rules.
@@ -44,7 +45,7 @@ export function Playground() {
       <Riverside className={ROW} />
 
       <div className={`bg-[var(--land-sunset)] ${LAND}`}>
-        <Reveal className="mx-auto max-w-6xl px-4 py-2 sm:px-6">
+        <Reveal className="mx-auto max-w-6xl px-4 sm:px-6">
           <p className="text-center text-lg text-[var(--plum-900)]">
             See what a weekly report could look like.{" "}
             <Link href="/grownups?example=1" className="inline-flex min-h-11 items-center font-semibold text-[var(--plum-700)] underline underline-offset-4">

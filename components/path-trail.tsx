@@ -20,9 +20,9 @@ export function PathTrail({
   focusId: string | null;
 }) {
   return (
-    <section aria-label={title} className="rounded-3xl overflow-hidden bg-[var(--trail)] pb-6">
+    <section aria-label={title} className="rounded-3xl overflow-hidden bg-[var(--trail)] pb-4">
       <MoyoScene place={place} />
-      <h2 className="px-2 py-6 text-center text-2xl font-bold">{title}</h2>
+      <h2 className="px-2 py-4 text-center text-2xl font-bold">{title}</h2>
       <ol className="flex flex-col px-2">
         {levels.map((level, i) => (
           <Stone

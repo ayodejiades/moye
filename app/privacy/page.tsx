@@ -17,7 +17,7 @@ export default function PrivacyPage() {
     <div className="min-h-screen flex flex-col bg-[var(--paper)] text-[var(--plum-900)]">
       <AppHeader home="/" homeDemo="privacy-home" />
 
-      <main className="flex-1 max-w-3xl mx-auto px-4 sm:px-6 py-10 flex w-full min-w-0 flex-col gap-8 [overflow-wrap:anywhere]">
+      <main className="flex-1 max-w-3xl mx-auto px-4 sm:px-6 py-6 flex w-full min-w-0 flex-col gap-6 [overflow-wrap:anywhere]">
         <div className="flex flex-wrap items-center gap-4">
           <MoyoStill pose="smile" eager className="h-20 w-16 shrink-0" />
           <div className="min-w-0 flex-1 basis-56">
@@ -28,7 +28,7 @@ export default function PrivacyPage() {
           </div>
         </div>
 
-        <section aria-labelledby="kept-heading" className="flex flex-col gap-3">
+        <section aria-labelledby="kept-heading" className="flex flex-col gap-2">
           <h2 id="kept-heading" className="text-xl font-bold">
             What Moye stores
           </h2>
@@ -65,7 +65,7 @@ export default function PrivacyPage() {
           </ul>
         </section>
 
-        <section aria-labelledby="never-heading" className="flex flex-col gap-3">
+        <section aria-labelledby="never-heading" className="flex flex-col gap-2">
           <h2 id="never-heading" className="text-xl font-bold">
             What Moye never does
           </h2>
@@ -90,7 +90,7 @@ export default function PrivacyPage() {
         </section>
 
         {googleIsOn && (
-          <section aria-labelledby="google-heading" className="flex flex-col gap-3">
+          <section aria-labelledby="google-heading" className="flex flex-col gap-2">
             <h2 id="google-heading" className="text-xl font-bold">If a grown up signs in with Google</h2>
             <p className="text-base text-[var(--fg-muted)] text-pretty">
               Google and Supabase, the account service, receive the adult&apos;s name, email address and account id. No
@@ -99,7 +99,7 @@ export default function PrivacyPage() {
           </section>
         )}
 
-        <section aria-labelledby="child-heading" className="flex flex-col gap-3">
+        <section aria-labelledby="child-heading" className="flex flex-col gap-2">
           <h2 id="child-heading" className="text-xl font-bold">
             For grown ups
           </h2>
@@ -111,7 +111,7 @@ export default function PrivacyPage() {
           </p>
         </section>
 
-        <section aria-labelledby="remove-heading" className="flex flex-col gap-3">
+        <section aria-labelledby="remove-heading" className="flex flex-col gap-2">
           <h2 id="remove-heading" className="text-xl font-bold">
             Removing everything
           </h2>

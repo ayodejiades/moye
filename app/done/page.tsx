@@ -17,12 +17,12 @@ function DoneContent() {
   const levelId = useSearchParams().get("level") || "s1";
   const level = SKILL_NODES.find((n) => n.id === levelId) ?? SKILL_NODES[0];
   return (
-    <div className="flex min-h-screen flex-col items-center bg-[var(--paper)] px-4 pb-16 text-[var(--plum-900)]">
+    <div className="flex min-h-screen flex-col items-center bg-[var(--paper)] px-4 pb-8 text-[var(--plum-900)]">
       <div className="flex h-16 w-full max-w-lg items-center justify-end">
         <ComfortButton quiet />
       </div>
 
-      <main data-demo="done-for-today" className="flex w-full max-w-lg flex-col items-center gap-6 text-center">
+      <main data-demo="done-for-today" className="flex w-full max-w-lg flex-col items-center gap-4 text-center">
         <div className="w-full max-w-xs">
           <MoyoScene place="night">
             <ChildMoyo pose="sleepy" size={120} />

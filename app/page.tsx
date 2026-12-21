@@ -112,7 +112,7 @@ export default function LandingPage() {
         {/* Curriculum strip */}
         <Reveal>
           <div
-            className="bg-[var(--land-strip)] py-4 px-6 transition-colors duration-300"
+            className="bg-[var(--land-strip)] py-2 px-6 transition-colors duration-300"
             role="group"
             aria-label="Available course examples"
           >

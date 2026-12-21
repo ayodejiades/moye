@@ -315,7 +315,7 @@ function LessonPlayerContent({ levelId }: { levelId: string }) {
         </div>
       )}
 
-      <main ref={mainRef} data-lesson-place={levelId.startsWith("r")?"library":"lagoon"} className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center px-4 py-6">
+      <main ref={mainRef} data-lesson-place={levelId.startsWith("r")?"library":"lagoon"} className="mx-auto flex w-full max-w-2xl flex-1 flex-col px-4 py-4">
         {paused ? (
           <section className="rest-panel">
           <div className="flex flex-col items-center gap-4 text-center">
@@ -409,7 +409,7 @@ function LockedLesson({ access }: { access: Exclude<LessonAccess, { kind: "open"
         ? "No questions are ready for this lesson yet."
         : "This lesson is not in Moye.";
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-center justify-center gap-4 px-4 py-10 text-center">
+    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-center justify-center gap-4 px-4 py-6 text-center">
       <h1 className="text-2xl font-bold text-[var(--plum-900)]">{text}</h1>
       <a href="/learn" className="btn-3d btn-3d-plum w-full max-w-xs text-base">
         Back to the learning map

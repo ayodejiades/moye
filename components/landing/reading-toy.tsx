@@ -40,7 +40,7 @@ export function ReadingToy({ onHear }: { onHear?: (word: string) => void }) {
         </button>
       }
     >
-      <div className={`flex min-h-56 flex-1 flex-wrap content-center items-center gap-x-1 rounded-2xl p-4 sm:p-8 transition-colors duration-200 ${easier ? "font-opendyslexic bg-[#FAF1D8]" : "bg-white"}`}>
+      <div className={`flex min-h-40 flex-1 flex-wrap content-center items-center gap-x-1 rounded-2xl p-4 sm:px-8 sm:py-6 transition-colors duration-200 ${easier ? "font-opendyslexic bg-[#FAF1D8]" : "bg-white"}`}>
         {WORDS.map((w, i) => (
           <button
             key={w}
