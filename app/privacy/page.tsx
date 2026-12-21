@@ -24,7 +24,7 @@ export default function PrivacyPage() {
           <div className="min-w-0 flex-1 basis-56">
             <h1 className="text-3xl font-bold tracking-tight">What Moye keeps</h1>
             <p className="text-base text-[var(--fg-muted)] mt-1 text-pretty">
-              Your learning record stays in this browser. {googleIsOn ? "Google sign in is optional, for grown ups only." : "The Google buttons are previews and send nothing."}
+              Learning stays in this browser. {googleIsOn ? "Google sign in is optional, for grown ups only." : "The Google buttons are previews and send nothing."}
             </p>
           </div>
         </div>
@@ -33,29 +33,25 @@ export default function PrivacyPage() {
           <h2 id="kept-heading" className="text-xl font-bold">
             What Moye stores
           </h2>
-          <p className="text-base text-[var(--fg-muted)] text-pretty">
-            Your information is saved in this browser on this device. Clearing your browser data removes
-            all of them.
-          </p>
           <ul className="flex flex-col gap-2">
             {[
               {
                 what: "First Steps practice",
-                detail: "Four picture slots, progress and up to 256 recent answers per picture stay in a local browser database called moye-first-steps. Anyone using this browser can open them.",
+                detail: "Four pictures, their progress and up to 256 recent answers each. In a browser database called moye-first-steps.",
               },
               {
                 what: "Learning progress",
                 detail:
-                  "Names and country typed at the start, which questions were answered, what was learned, honey earned and levels finished. Stored as moye_global_state.",
+                  "Names, course, answers, honey and finished levels. Stored as moye_global_state.",
               },
               {
                 what: "Comfort settings",
                 detail:
-                  "Dyslexia spacing, text size, reading tint, Calm Motion, sound and voice speed. Stored as moye_a11y_settings.",
+                  "Spacing, text size, tint, motion, sound and voice. Stored as moye_a11y_settings.",
               },
               {
                 what: "Your last energy check in",
-                detail: "Whether you felt full of energy, okay or tired last time. Stored as moye_energy_checkin.",
+                detail: "Your last answer. Stored as moye_energy_checkin.",
               },
             ].map((item) => (
               <li key={item.what} className="p-4 rounded-2xl bg-[var(--surface)] border border-[var(--border)]">
@@ -68,16 +64,15 @@ export default function PrivacyPage() {
 
         <section aria-labelledby="never-heading" className="flex flex-col gap-2">
           <h2 id="never-heading" className="text-xl font-bold">
-            What Moye never does
+            What Moye leaves out
           </h2>
           <ul className="flex flex-col gap-2">
             {[
-              "No learner needs an account, a sign up, an email address or a password.",
-              "No ads and no advertising trackers.",
-              "No analytics service and no usage tracking.",
+              "No account, email address or password for learners.",
+              "No ads or ad trackers.",
+              "No analytics or usage tracking.",
               "No cookies set by Moye.",
-              "Your browser downloads Moye from its host. Your device may use a network voice when you choose to listen.",
-              "Moye does not sell learning records. Anyone using this browser can open the local profiles.",
+              "No selling of learning records.",
             ].map((line) => (
               <li key={line} className="flex items-start gap-2 text-base text-[var(--plum-900)]">
                 <span
@@ -105,28 +100,22 @@ export default function PrivacyPage() {
             For grown ups
           </h2>
           <p className="text-base text-[var(--fg-muted)] text-pretty">
-            Moye is designed for children. It does not ask for a name to build a profile of them,
-            it does not use advertising or behavioural profiling, and it does not talk to any
-            outside service. The optional Postgres connection in the repository is for developers
-            running their own copy, and Moye does not need it.
+            Anyone using this browser can open its profiles. Your browser downloads Moye from its host, and your device
+            may use a network voice when you choose to listen. Developers running their own copy can add a Postgres
+            database. Moye does not need it.
           </p>
         </section>
 
         <section aria-labelledby="remove-heading" className="flex flex-col gap-2">
           <h2 id="remove-heading" className="text-xl font-bold">
-            Removing everything
+            Remove everything
           </h2>
           <p className="text-base text-[var(--fg-muted)] text-pretty">
-            Clearing this browser&apos;s site data for Moye removes all saved items above, immediately
-            and permanently. There is nothing held anywhere else, so there is nothing else to ask
-            anyone to delete.
+            Clear this browser&apos;s site data for Moye. Everything above goes at once, for good. No other copy exists
+            unless you saved one.
           </p>
         </section>
 
-        <p className="text-base text-[var(--fg-muted)]">
-          Last reviewed with the code in this repository. If that code changes, the checks behind
-          this page run again.
-        </p>
       </main>
       <LandFoot time="sunset" />
     </div>

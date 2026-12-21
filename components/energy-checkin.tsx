@@ -40,10 +40,10 @@ export function EnergyCheckIn({ onStart }: { onStart: (energy: EnergyLevel) => v
         <ChildMoyo pose={!chosen ? "think" : chosen === "tired" ? "sleepy" : "cheer"} size={88} />
         <div>
           <h2 id="energy-heading" className="text-lg font-bold text-[var(--plum-900)]">
-            How is your energy right now?
+            How is your energy?
           </h2>
           <p className="text-base text-[var(--fg-muted)] mt-1">
-            Your answer stays on this device.
+            Stays on this device.
           </p>
         </div>
       </div>

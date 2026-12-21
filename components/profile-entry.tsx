@@ -118,7 +118,7 @@ function StartJourney({ entry }: { entry?: "signin"|"signup" }) {
     const name = draft.name.trim() || `Learner ${state.profiles.length+1}`;
     if (!createProfile({ ...draft, name, role: "learner", placement })) {
       saving.current = false;
-      tell({ type: "say", notice: "This device is full, so the profile was not saved. Free some space, then try again." });
+      tell({ type: "say", notice: "Not saved. This device is full. Free some space, then try again." });
       return;
     }
     router.push(`/lesson?level=${placement?.startingLevelId ?? "s1"}`);
@@ -193,7 +193,7 @@ function StartJourney({ entry }: { entry?: "signin"|"signup" }) {
             <h1 tabIndex={-1} className="text-center text-3xl font-bold outline-none">
               Choose a story
             </h1>
-            <p className="text-xl">Pick a place to practise. The skill stays the same.</p>
+            <p className="text-xl">The skill stays the same.</p>
             <div className="grid w-full gap-3 sm:grid-cols-3">
               {THEMES.map((theme) => (
                 <button
@@ -256,7 +256,7 @@ function StartJourney({ entry }: { entry?: "signin"|"signup" }) {
                       {removing === profile.id ? (
                         <div role="alertdialog" aria-label={`Remove ${label}`} className="rounded-2xl border border-[var(--plum-700)] bg-white p-4 text-base">
                           <p className="font-semibold">Remove {label} from this device?</p>
-                          <p className="mt-1">Their honey, progress and outfits are deleted here. Other profiles are not touched. This cannot be undone. Save a copy first if you might want it back.</p>
+                          <p className="mt-1">This deletes their honey, progress and outfits, and cannot be undone. Save a copy first if you might want them back.</p>
                           <div className="mt-3 flex flex-wrap gap-3">
                             <button ref={keepRef} type="button" onClick={() => tell({ type: "settle" })} className="btn-3d btn-3d-plum text-base">Keep {label}</button>
                             <button type="button" onClick={() => { const ok = removeProfile(profile.id); tell({ type: "settle", notice: ok ? `${label} was removed from this device.` : `${label} could not be removed because this device cannot save changes right now.` }); }} className="btn-3d btn-3d-card text-base">Remove</button>
@@ -278,7 +278,7 @@ function StartJourney({ entry }: { entry?: "signin"|"signup" }) {
 
             <p role="status" className="-my-4 min-h-6 text-center text-base">{notice}</p>
             <button type="button" aria-expanded={caring} onClick={() => tell({ type: "toggle" })} className={textLink}>
-              {caring ? "Done looking after profiles" : "Look after profiles, for grown ups"}
+              {caring ? "Done" : "Look after profiles, for grown ups"}
             </button>
             <div className={`w-full flex-col items-center gap-2 ${caring ? "flex" : "hidden"}`}>
               <input ref={pickRef} id="restore-file" aria-label="Choose a saved Moye copy" tabIndex={-1} type="file" accept="application/json,.json" className="sr-only" onChange={(e) => void chooseFile(e.target.files?.[0])} />
@@ -308,14 +308,13 @@ function StartJourney({ entry }: { entry?: "signin"|"signup" }) {
             </div>
             {(storageStatus === "unavailable" || storageStatus === "damaged") && (
               <p role="alert" className="w-full rounded-2xl border border-[var(--plum-700)] bg-white p-4 text-base font-semibold">
-                This device is not keeping profiles right now. Storage is blocked or its saved data cannot be read. Leave private browsing or free some space. Nothing changes here until then.
+                This device is not keeping profiles right now. Leave private browsing or free some space.
               </p>
             )}
             <div data-demo="profiles-note" className="w-full rounded-3xl bg-[var(--plum-100)] p-4 text-base">
               <p className="font-bold">Profiles stay in this browser</p>
               <p className="mt-2">
-                Moye needs no account or password to learn. Anyone using this device can open these profiles, and they do
-                not move to another device.
+                No account or password. Anyone using this device can open them.
               </p>
             </div>
 

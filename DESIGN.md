@@ -295,6 +295,9 @@ page. In a story she wears a sun hat, holds a football or wears a space helmet (
 **The app icon is the letter m, not her face.** At 16 pixels a face is a blur. The m is cream with her honey stripe down
 the middle.
 
+**The landing page island follows the page's day**: a low sun and sunset colours while it grows, then moon and lanterns
+once all four things are there. Both lights are drawn by `scripts/land-places.ts`.
+
 **Pictures of things are 3D too**: `public/counters`, `public/shelf`, `public/scenes` and `public/island`, all made by
 `node scripts/place-stills.mjs`. `components/ui/svg-icons.tsx` is only for signs such as a tick, a lock or a speaker.
 

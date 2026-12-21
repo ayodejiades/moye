@@ -92,7 +92,7 @@ function ExampleReport() {
   const child = SAMPLE_CHILDREN.find((c) => c.id === childId) ?? SAMPLE_CHILDREN[0];
   const summary = summaryOf(child);
   // The first line of the summary is its title, which the heading already says.
-  const sentences = buildParentSummary(summary).split("\n\n").slice(1);
+  const sentences = buildParentSummary({ ...summary, childName: child.name }).split("\n\n").slice(1);
   const helpList = whoNeedsHelp(CLASS);
 
   return (
@@ -164,7 +164,7 @@ function ExampleReport() {
             Class list
           </h2>
           <p className="text-base text-[var(--fg-muted)]">
-            {classSize(CLASS)} sample children. Everything stays on this device. Class code {joinCodeFor("Year 4")}.
+            {classSize(CLASS)} sample children. Class code {joinCodeFor("Year 4")}.
           </p>
 
           {helpList.length > 0 ? (
@@ -176,8 +176,7 @@ function ExampleReport() {
                     key={`${entry.childId}-${entry.skillId}`}
                     className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 text-base"
                   >
-                    <strong className="font-bold">{entry.childName}</strong> could practise{" "}
-                    {entry.skillId.replace(/-/g, " ")} together, slowly.
+                    <strong className="font-bold">{entry.childName}</strong>: {entry.skillId.replace(/-/g, " ")}
                   </li>
                 ))}
               </ul>
@@ -193,13 +192,13 @@ function ExampleReport() {
             className="btn-3d btn-3d-card gap-2 self-start text-base print:hidden"
           >
             <PrinterIcon size={16} />
-            <span>Print class summary</span>
+            <span>Print class</span>
           </button>
 
           {/* Plain text version, so the printed page is the same words as the screen. */}
           <details className="text-base">
             <summary className="inline-flex min-h-11 cursor-pointer items-center font-semibold text-[var(--plum-700)]">
-              Show the printed text
+              Printed text
             </summary>
             <pre data-demo="classroom-report-text" className="mt-2 whitespace-pre-wrap rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 font-sans">
               {buildClassroomReport("Year 4", CLASS)}
@@ -230,8 +229,8 @@ function RealReport() {
       <section data-demo="weekly-report" className="flex flex-col gap-4">
         <MoyoStill pose="report" eager className="h-28 w-28 shrink-0" />
         <h1 className="text-3xl font-bold">No learners on this device yet</h1>
-        {unreadable && <p role="alert" className="text-lg">This device cannot read its saved profiles right now, so nothing can be shown. Leave private browsing or free some space, then reload.</p>}
-        <p className="text-lg">A child&apos;s week appears here after a lesson. Nothing is sent anywhere.</p>
+        {unreadable && <p role="alert" className="text-lg">Saved profiles cannot be read. Leave private browsing or free some space, then reload.</p>}
+        <p className="text-lg">A week appears here after a lesson.</p>
         <Link href="/start" className="btn-3d btn-3d-plum self-start text-base">Create a profile</Link>
       </section>
     );
@@ -275,12 +274,12 @@ function RealReport() {
         </div>
       </div>
 
-      {unreadable && <p role="alert" className="text-base font-semibold">This device cannot read all of its saved data right now, so this report may be missing days.</p>}
+      {unreadable && <p role="alert" className="text-base font-semibold">Some saved data cannot be read. This report may be missing days.</p>}
 
       {report.rows.length === 0 ? (
         <div className="flex flex-col gap-3 text-lg">
           <p>No answers in the last {WINDOW_DAYS} days.</p>
-          {report.undated > 0 && <p className="text-base">{report.undated} older answers have no date and are not counted.</p>}
+          {report.undated > 0 && <p className="text-base">{report.undated} older answers have no date, so they are left out.</p>}
           <Link href="/learn" className="btn-3d btn-3d-plum self-start text-base print:hidden">Start a lesson together</Link>
         </div>
       ) : (
@@ -342,7 +341,7 @@ function RealReport() {
               ))}
             </ul>
             <p className="text-base text-[var(--fg-muted)]">
-              These counts come from short practice on one device. They are not a grade and not a test result. With few answers, no percentage is shown.
+              Short practice on one device. This is not a grade or a test result.
             </p>
           </div>
         </>
@@ -363,7 +362,7 @@ function Report() {
         {example ? (
           <>
             <p role="status" className="rounded-2xl border border-[var(--plum-700)] bg-white p-4 text-base font-semibold">
-              Example only. None of this is a real child.
+              Example. Not a real child.
             </p>
             <ExampleReport />
           </>
@@ -372,9 +371,9 @@ function Report() {
         )}
         <div className="flex flex-wrap gap-3 print:hidden">
           <button type="button" onClick={() => setExample(!example)} aria-pressed={example} className="btn-3d btn-3d-card text-base">
-            {example ? "Back to this device's report" : "See an example report"}
+            {example ? "Back to your report" : "See an example"}
           </button>
-          <Link href="/offline" className="btn-3d btn-3d-card text-base">Check offline readiness</Link>
+          <Link href="/offline" className="btn-3d btn-3d-card text-base">Works offline?</Link>
         </div>
       </main>
       <LandFoot time="golden" />

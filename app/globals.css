@@ -392,6 +392,10 @@ html.large-text-mode body {
 [data-land="meadow"] { --land-strip: #B7E7B6; --land-morning: #DCF1D9; --land-noon: #C6E7EE; --land-golden: #FCF0CD; --land-sunset: #FAD9CF; }
 [data-land="dinosaurs"] { --land-strip: #F6CFBB; --land-morning: #F9D9D3; --land-noon: #CDEDE6; --land-golden: #FBE8BA; --land-sunset: #F8CCC0; }
 [data-land="space"] { --land-strip: #C3B4EC; --land-morning: #D8CEF6; --land-noon: #D3E6FB; --land-golden: #F9E6D6; --land-sunset: #F1C9E0; }
+/* Once the island has grown, the sky between the river and the night wood turns from sunset to dusk. */
+[data-dusk][data-land="meadow"] { --land-sunset: #D8C9EC; }
+[data-dusk][data-land="dinosaurs"] { --land-sunset: #E2C4DF; }
+[data-dusk][data-land="space"] { --land-sunset: #CFC0F1; }
 
 /* Landing hero worlds. Keep in step with LOOKS in components/landing/stage/worlds.ts. */
 .hero-world {

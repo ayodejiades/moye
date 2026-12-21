@@ -64,7 +64,7 @@ export function NightFooter() {
 
         <div className="relative z-10 mx-auto flex max-w-3xl flex-col items-center gap-4 px-6 pt-8 text-center sm:pt-10">
           <h2 className="text-3xl font-bold tracking-tight sm:text-5xl">Tomorrow is fine too.</h2>
-          <p className="max-w-xl text-base text-[var(--plum-100)] text-balance sm:text-lg">Moye is free, has no ads, and is ready whenever your child is.</p>
+          <p className="max-w-xl text-base text-[var(--plum-100)] text-balance sm:text-lg">Free, with no ads.</p>
           <Link href="/start" data-demo="start-footer" className="btn-3d btn-3d-plum btn-3d-night min-w-40 text-base">
             Get Started
           </Link>

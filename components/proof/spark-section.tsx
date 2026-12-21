@@ -9,7 +9,7 @@ const start = { sparkCount: 3, freezes: 1, restTokens: 1, lastActiveDate: "2026-
 const SCENARIOS = [
   { id: "next", label: "Back the next day", result: calculateStreakUpdate(start, "2026-10-02") },
   { id: "rest", label: "Missed one day", result: calculateStreakUpdate(start, "2026-10-03") },
-  { id: "reset", label: "Missed days, no rest left", result: calculateStreakUpdate({ ...start, freezes: 0, restTokens: 0 }, "2026-10-04") },
+  { id: "reset", label: "No rest left", result: calculateStreakUpdate({ ...start, freezes: 0, restTokens: 0 }, "2026-10-04") },
 ];
 
 export function SparkSection() {
@@ -19,7 +19,7 @@ export function SparkSection() {
   return (
     <ProofSection
       title="Days in a row"
-      body="A missed day never gets a telling off. This rule is written and tested, and the app does not use it yet."
+      body="No telling off for a missed day. Built and tested, but not used in the app yet."
       source="lib/streak.ts"
     >
       <div className="flex flex-col gap-4 rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-4">

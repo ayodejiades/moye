@@ -10,7 +10,7 @@
 import {
   Box3, Color, CylinderGeometry, DirectionalLight, Fog, Group, HemisphereLight, Mesh, MeshPhysicalMaterial, MeshStandardMaterial, NeutralToneMapping,
   Object3D, OrthographicCamera, PCFSoftShadowMap, PerspectiveCamera, PlaneGeometry, PMREMGenerator, Scene, ShadowMaterial, SphereGeometry, TorusGeometry, TubeGeometry,
-  CapsuleGeometry, CatmullRomCurve3, Vector3, WebGLRenderer, BoxGeometry, ExtrudeGeometry, Shape, type Camera,
+  BufferAttribute, CapsuleGeometry, PointLight, CatmullRomCurve3, MeshBasicMaterial, RingGeometry, Vector3, WebGLRenderer, BoxGeometry, ExtrudeGeometry, Shape, type Camera,
 } from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
@@ -20,7 +20,7 @@ import { flower, mushroom } from "../components/landing/stage/worlds";
 import { dress } from "../components/hive/fitting-stage";
 import { HIVE_COSMETICS } from "../lib/honey";
 import { at, boat, bush, cattail, cloud, egg, ground, lantern, noise, planet, planetTree, rocket, skep, sheet, smooth, sow, sunflower, tuft, WORLDS } from "./land-scenes";
-import { alien, duck, pterosaur, rabbit, triceratops } from "./land-animals";
+import { alien, buggy, duck, hedgehog, pterosaur, rabbit, stegosaurus, triceratops } from "./land-animals";
 
 interface Air { sky: string | null; haze?: [number, number]; sun: [color: string, power: number, x: number, y: number, z: number]; fill: [sky: string, bounce: string, power: number]; room: number; reach?: number }
 
@@ -268,11 +268,37 @@ export function place(name: string, turned: boolean, empty = false) {
 const isleNoise = noise(52);
 const RIM = 5.2;
 const edgeOf = (a: number) => RIM * (1 + 0.05 * Math.sin(a * 3 + 1) + 0.035 * Math.sin(a * 5));
-const isle = (x: number, z: number) => isleNoise(x * 0.3, z * 0.3) * 0.12 - smooth(Math.hypot(x, z) / edgeOf(Math.atan2(z, x)), 0.86, 1.02) * 0.45;
+const isle = (x: number, z: number) => isleNoise(x * 0.3, z * 0.3) * 0.12;
+
+/** Turf laid in rings, so its edge is a clean curve that rolls over the side and hangs down in soft drips. */
+function turf(scene: Object3D, kit: Kit, colors: string[]) {
+  const g = new RingGeometry(0.001, 1, 320, 90).rotateX(-Math.PI / 2);
+  const p = g.getAttribute("position"), v = noise(7), drip = noise(19), c = new Color(), dye = new Float32Array(p.count * 3);
+  for (let i = 0; i < p.count; i++) {
+    const a = Math.atan2(p.getZ(i), p.getX(i)), t = Math.hypot(p.getX(i), p.getZ(i)), roll = Math.max(0, (t - 0.88) / 0.12);
+    const k = edgeOf(a) * (roll ? 0.96 + Math.sin(Math.min(1, roll * 1.6) * Math.PI / 2) * 0.06 : (t / 0.88) * 0.96);
+    const x = Math.cos(a) * k, z = Math.sin(a) * k;
+    const fall = 0.44 + 0.22 * drip(Math.cos(a) * 9, Math.sin(a) * 9);
+    p.setXYZ(i, x, isle(x, z) - roll * roll * fall, z);
+    c.set(colors[0]).lerp(new Color(colors[1]), 0.5 + 0.5 * v(x * 0.5, z * 0.5)).toArray(dye, i * 3);
+  }
+  g.setAttribute("color", new BufferAttribute(dye, 3));
+  g.computeVertexNormals();
+  const m = kit.mat("#FFFFFF", 1).clone() as MeshStandardMaterial;
+  m.vertexColors = true;
+  add(scene, g, m);
+}
+
+/** Who lives on each world's island. They are there from the start. */
+const NEIGHBOURS: Record<string, (put: (x: number, z: number, s?: number, turn?: number) => Group, kit: Kit, scene: Object3D) => void> = {
+  meadow(put, kit) { rabbit(put(4.25, 0.1, 0.72, -0.5), kit); hedgehog(put(0.2, 3.85, 0.6, -0.4), kit); },
+  dinosaurs(put, kit, scene) { triceratops(put(4.05, 0, 0.62, -0.7), kit); stegosaurus(put(0.2, 3.75, 0.42, 0.5), kit); pterosaur(at(scene, 4.35, 2.5, -3, 0.58, -0.35), kit); },
+  space(put, kit, scene) { alien(put(4.2, 0.1, 0.8, -0.4), kit); buggy(put(0.1, 3.8, 0.5, 0.5), kit); planet(at(scene, 4.5, 2.9, -4, 0.42), "#F2A07C", "#F8D3B0", C.cream); },
+};
 
 const PIECES: Record<string, (put: (x: number, z: number, s?: number, turn?: number) => Group, kit: Kit) => void> = {
   hill(put, kit) {
-    const o = put(2.75, -1.75, 1, -0.3);
+    const o = put(2.45, -2.45, 1, -0.3);
     const step = (r: number, h: number, y: number, x: number, c: string) => { add(o, new CylinderGeometry(r, r * 1.05, h, 60), kit.mat("#C99B77", 1), [x, y + h / 2, 0]); add(o, new CylinderGeometry(r * 1.03, r * 1.03, 0.2, 60), kit.mat(c, 1), [x, y + h, 0]); add(o, new TorusGeometry(r * 0.97, 0.1, 14, 60), kit.mat(c, 1), [x, y + h, 0], [1, 1, 1], [Math.PI / 2, 0, 0]); };
     step(1.6, 0.6, 0, 0, "#7CC98F"); step(1.12, 0.65, 0.65, 0.18, "#63B98C"); step(0.68, 0.7, 1.35, 0.3, "#4FA98C");
     add(o, new CylinderGeometry(0.045, 0.045, 1.5, 12), kit.mat(C.cream, 0.5), [0.3, 2.85, 0]); add(o, pennant(), kit.mat(C.rose, 0.7), [0.33, 3.2, 0], [0.9, 0.9, 0.9]);
@@ -289,7 +315,7 @@ const PIECES: Record<string, (put: (x: number, z: number, s?: number, turn?: num
     [[-3.6, 1.1], [-2.95, 0.75], [-2.3, 1.05], [-3.25, 1.75], [-2.55, 1.85], [-1.9, 2.05], [-2.85, 2.6], [-2.15, 2.8]].forEach(([x, z], i) => flower(put(x, z, 1.25, (i % 3) * 0.3 - 0.3), kit, [C.rose, C.lilac, "#FFFFFF"][i % 3]));
   },
   jar(put, kit) {
-    const o = put(2.55, 1.75, 0.78, 0);
+    const o = put(2.45, 2.55, 0.62, 0);
     add(o, turned([[0, 0], [0.7, 0], [0.88, 0.1], [0.9, 0.4], [0.9, 1.6], [0.88, 1.72], [0, 1.72]], 56), honeyMaterial(), [0, 0.08, 0]);
     const glass = add(o, turned([[0, 0], [0.8, 0], [0.98, 0.12], [1, 0.5], [1, 1.5], [0.97, 1.85], [0.8, 2.08], [0.76, 2.26]], 64), new MeshPhysicalMaterial({ color: "#FFFFFF", transparent: true, opacity: 0.26, roughness: 0.04, clearcoat: 1, depthWrite: false })); glass.renderOrder = 2;
     add(o, new CylinderGeometry(0.86, 0.93, 0.26, 48), kit.mat(C.plum500, 0.8), [0, 2.36, 0]); add(o, new TorusGeometry(0.86, 0.07, 14, 48), kit.mat(C.lilac, 0.8), [0, 2.46, 0], [1, 1, 1], [Math.PI / 2, 0, 0]); add(o, ball(0.15, 24), kit.mat(C.lilac, 0.6), [0, 2.62, 0]);
@@ -297,48 +323,80 @@ const PIECES: Record<string, (put: (x: number, z: number, s?: number, turn?: num
   },
 };
 
+/**
+ * The island comes after the river at sunset and before the night, so it is drawn in both lights: the sun going down
+ * behind it while it grows, then the moon and the lanterns once everything on it has grown.
+ */
+const EVENINGS = {
+  sunset: { air: { sky: null, sun: ["#FFC98C", 2.9, 10, 6.5, 6], fill: ["#FFEBDD", "#E3BFB4", 0.95], room: 0.38, reach: 9 } as Air, rings: ["#FBE3C6", "#FCE8B9", "#FFD9A0"] },
+  night: { air: { sky: null, sun: ["#B9B6F2", 1.5, 6, 10, 6], fill: ["#A79DE6", "#5A4A8E", 0.95], room: 0.26, reach: 9 } as Air, rings: ["#2C1F57", "#382A6B", "#46377F"] },
+};
+type Evening = keyof typeof EVENINGS;
+const LAMPS = [[-4.35, 1.7], [-1.25, 3.95], [1, 4], [4.1, 2.45]];
+/** The dinosaurs' own evening sand is the colour of the page here, so their ground leans to dry grass. */
+const DRY = { ground: ["#BFC07F", "#D9BC86"], blades: ["#B9C384", "#D9B67F", "#9DB87E", "#E8C795"] };
+
+/** The sky behind the island: flat rings around where the sun went down, with a moon and stars at night. */
+function evening(s: ReturnType<typeof sheet>, time: Evening) {
+  const { width: W, height: H } = s.c, g = s.g, out = sheet({ width: W, height: H });
+  const dot = (x: number, y: number, r: number, c: string) => { out.g.fillStyle = c; out.g.beginPath(); out.g.arc(x, y, r, 0, Math.PI * 2); out.g.fill(); };
+  EVENINGS[time].rings.forEach((c, i) => dot(W * 0.5, H * 0.45, H * [0.44, 0.35, 0.255][i], c));
+  if (time === "night") {
+    const r = random(8);
+    for (let i = 0; i < 34; i++) { const a = r() * Math.PI, k = H * 0.42 * Math.sqrt(r()); dot(W * 0.5 + Math.cos(a) * k, H * 0.45 - Math.sin(a) * k, 1.6 + r() * 2.2, "#FFF1D2"); }
+    dot(W * 0.545, H * 0.115, H * 0.052, "#FFF1D2"); dot(W * 0.538, H * 0.105, H * 0.011, "#F3DDB0"); dot(W * 0.556, H * 0.128, H * 0.008, "#F3DDB0");
+  }
+  out.g.drawImage(g.canvas, 0, 0);
+  return out;
+}
+
 export function island() {
-  const W = 1200, H = 1000;
-  const camera = new PerspectiveCamera(30, W / H, 0.5, 80);
+  const W = 1200, H = 900;
+  const camera = new PerspectiveCamera(27.1, W / H, 0.5, 80);
   camera.position.set(0, 7.4, 18.4);
   camera.lookAt(0, 0.35, 0);
   camera.updateMatrixWorld();
-  const air: Air = { sky: null, sun: ["#FFD3A6", 2.7, 9, 10, 7], fill: ["#FFF3EE", "#E6CFC6", 1], room: 0.4, reach: 9 };
   const put = (scene: Group) => (x: number, z: number, s = 1, turn = 0) => at(scene, x, isle(x, z) - 0.02, z, s, turn);
   const bases: Record<string, string> = {};
-  for (const [name, w] of Object.entries(WORLDS)) {
-    bases[name] = photo((scene, kit) => {
-      const v = noise(7);
-      const top = new Group();
-      scene.add(top);
-      ground(top, [-6, 6, -6, 6], 0.09, (x, z) => (Math.hypot(x, z) > edgeOf(Math.atan2(z, x)) * 1.02 ? -40 : isle(x, z)), (x, z, _y, _s, c) => c.set(w.ground.morning[0]).lerp(new Color(w.ground.morning[1]), 0.5 + 0.5 * v(x * 0.5, z * 0.5)));
-      // Triangles that fall off the edge are not drawn.
-      const mesh = top.children[0] as Mesh; const idx = mesh.geometry.index!, p = mesh.geometry.getAttribute("position"); const keep: number[] = [];
-      for (let i = 0; i < idx.count; i += 3) { const t = [idx.getX(i), idx.getX(i + 1), idx.getX(i + 2)]; if (t.every((k) => p.getY(k) > -10)) keep.push(...t); }
-      mesh.geometry.setIndex(keep); mesh.geometry.computeVertexNormals();
-      const under = new SphereGeometry(1, 96, 48, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2); const q = under.getAttribute("position"); const lump = noise(3);
-      for (let i = 0; i < q.count; i++) { const x = q.getX(i), y = q.getY(i), z = q.getZ(i), a = Math.atan2(z, x), r = Math.hypot(x, z); const k = edgeOf(a) * 0.985 * r * (1 + lump(a * 2.4, y * 6) * 0.09 * smooth(-y, 0, 0.3)); q.setXYZ(i, Math.cos(a) * k, -0.36 + y * (2.7 + lump(a * 3, 4) * 0.5) , Math.sin(a) * k); }
+  for (const time of ["sunset", "night"] as const) for (const [name, w] of Object.entries(WORLDS)) {
+    const late = time === "night" ? "twilight" : "sunset";
+    const dry = name === "dinosaurs" && time === "sunset";
+    bases[time === "night" ? `${name}-night` : name] = evening(photo((scene, kit) => {
+      turf(scene, kit, dry ? DRY.ground : w.ground[late]);
+      const blades = dry ? DRY.blades : w.blades[late];
+      const under = new SphereGeometry(1, 160, 64, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2); const q = under.getAttribute("position"); const lump = noise(3);
+      for (let i = 0; i < q.count; i++) { const x = q.getX(i), y = q.getY(i), z = q.getZ(i), a = Math.atan2(z, x), r = Math.hypot(x, z); const k = edgeOf(a) * 0.97 * r * (1 + lump(Math.cos(a) * 3, Math.sin(a) * 3 + y * 4) * 0.08 * smooth(-y, 0, 0.3)); q.setXYZ(i, Math.cos(a) * k, -0.2 + y * (2.7 + lump(Math.cos(a) * 2, Math.sin(a) * 2) * 0.4), Math.sin(a) * k); }
       under.computeVertexNormals();
       const soil = name === "space" ? ["#9A86DA", "#7A66BE"] : name === "dinosaurs" ? ["#D49A7E", "#B9796A"] : ["#C99B77", "#A97A5E"];
       add(scene, under, kit.mat(soil[0], 1));
       const r = random(14);
-      for (let i = 0; i < 30; i++) { const a = r() * 6.28, y = -0.7 - r() * 1.3, k = edgeOf(a) * Math.sqrt(Math.max(0, 1 - ((y + 0.36) / 2.7) ** 2)) * 0.98; add(scene, blob(0.16 + r() * 0.26, 0.14, 3), kit.mat(i % 2 ? soil[1] : w.sand, 1), [Math.cos(a) * k, y, Math.sin(a) * k], [1.2, 0.8, 1]); }
-      sow(scene, tuft(), 15000, 6, w.blades.morning, (rr) => { const a = rr() * 6.28, k = Math.sqrt(rr()) * edgeOf(a) * 1.005; const x = Math.cos(a) * k, z = Math.sin(a) * k; return Math.hypot(x / 1.25, z - 0.5) < 0.85 ? null : { x, y: isle(x, z) - 0.02, z, s: 0.15 + rr() * 0.14 }; });
+      for (let i = 0; i < 30; i++) { const a = r() * 6.28, y = -1.05 - r() * 1.1, k = edgeOf(a) * Math.sqrt(Math.max(0, 1 - ((y + 0.2) / 2.7) ** 2)) * 0.96; add(scene, blob(0.14 + r() * 0.2, 0.14, 3), kit.mat(i % 2 ? soil[1] : w.sand, 1), [Math.cos(a) * k, y, Math.sin(a) * k], [1.2, 0.8, 1]); }
+      sow(scene, tuft(), 17000, 6, blades, (rr) => { const a = rr() * 6.28, k = Math.sqrt(rr()) * edgeOf(a) * 0.985; const x = Math.cos(a) * k, z = Math.sin(a) * k; return Math.hypot(x / 1.3, z - 1.1) < 0.8 ? null : { x, y: isle(x, z) - 0.02, z, s: 0.13 + rr() * 0.12 }; });
       const on = put(scene);
-      w.tall(on(-0.3, -3.7, 1.15, 1), kit, random(5), "morning"); w.tall(on(-4, -2.5, 0.75, 2), kit, random(9), "morning"); w.bushy(on(4.2, 0.5, 0.6), kit, random(3), "morning");
-      for (let i = 0; i < 9; i++) w.bloom(on([-1.3, 0.9, 1.3, -0.7, 3.9, -4.4, 0.2, 1.7, -4.1][i], [3.9, 4, 3.4, 4.3, 2.2, 0.4, 4.3, 3.9, 1.3][i], 0.55, i), kit, i);
-      w.small(on(0.9, -2.7, 0.7), kit, 0);
-    }, camera, W, H, air).c.toDataURL("image/png");
+      w.tall(on(-1.9, -3.9, 1.05, 1), kit, random(5), late); w.tall(on(-4.1, -2.3, 0.75, 2), kit, random(9), late);
+      for (const [x, z] of LAMPS) {
+        const o = on(x, z, 0.62);
+        lantern(o, kit);
+        const bulb = o.children[1] as Mesh<SphereGeometry, MeshStandardMaterial>;
+        if (time === "sunset") bulb.material.emissiveIntensity = 0.1;
+        else { const glow = new PointLight("#FFC56E", 9, 4.2, 1.6); glow.position.set(0, 1.7, 0.5); o.add(glow); }
+      }
+      for (let i = 0; i < 9; i++) w.bloom(on([-1.3, 0.1, 2, -0.6, 4.3, -4.5, 2.2, -1.5, -4.2][i], [3.9, 4.4, 3.9, 3.3, 1.7, 0.3, 3.2, 4.4, 1.5][i], 0.55, i), kit, i);
+      NEIGHBOURS[name](on, kit, scene);
+      // Moyo is a picture set down by the page. This stands in for her, unseen, so the sun gives her a shadow.
+      const unseen = new MeshBasicMaterial({ colorWrite: false, depthWrite: false });
+      add(scene, new SphereGeometry(0.95, 32, 24), unseen, [0, 0.75, 1.1]); add(scene, new SphereGeometry(0.95, 32, 24), unseen, [0, 1.9, 1.1]);
+    }, camera, W, H, EVENINGS[time].air), time).c.toDataURL("image/png");
   }
   const pieces: Record<string, ReturnType<typeof trim>> = {};
-  for (const [name, build] of Object.entries(PIECES)) {
-    pieces[name] = trim(photo((scene, kit) => {
+  for (const time of ["sunset", "night"] as const) for (const [name, build] of Object.entries(PIECES)) {
+    pieces[time === "night" ? `${name}-night` : name] = trim(photo((scene, kit) => {
       build(put(scene), kit);
       const floor = add(scene, new PlaneGeometry(9, 9), new ShadowMaterial({ color: "#3B2A5C", opacity: 0.3 }), [0, 0.03, 0], [1, 1, 1], [-Math.PI / 2, 0, 0]);
       floor.castShadow = false;
-    }, camera, W, H, air));
+    }, camera, W, H, EVENINGS[time].air));
   }
-  const foot = new Vector3(0, 0, 1.1).project(camera);
+  const foot = new Vector3(0, 0, 1.75).project(camera);
   return { bases, pieces, moyo: { left: +(((foot.x + 1) / 2) * 100).toFixed(2), bottom: +(((1 + foot.y) / 2) * 100).toFixed(2) } };
 }
 

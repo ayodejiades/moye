@@ -100,8 +100,8 @@ export function adviceFor(offered: number, independentCorrect: number, repeatedM
 }
 
 export const ADVICE_WORDS: Record<Advice, string> = {
-  together: "Try this together. Sit beside them and talk it through.",
-  guided: "The same slip came up more than once. Practise a few of these slowly with them.",
+  together: "Try this together. Talk it through.",
+  guided: "The same slip came back. Go slowly on a few together.",
   "keep-going": "Keep practising a little at a time.",
-  unfamiliar: "Going well. Ask them to try something new with this away from the screen.",
+  unfamiliar: "Going well. Try it away from the screen.",
 };

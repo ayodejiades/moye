@@ -1,6 +1,4 @@
 /** What a visitor has done on the landing page. Held in memory only, and gone when the page closes. */
-import { adviceFor, ADVICE_WORDS } from "./grownups-report";
-
 export type Day = { foundEight: boolean; jarFull: boolean; asked: number; right: number; words: readonly string[] };
 export type DayEvent =
   | { type: "found-eight" }
@@ -32,12 +30,9 @@ const some = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : m
 /** The four things that grow, in page order, each with what earned it or how to earn it. */
 export function growthOf(day: Day): Growth[] {
   return [
-    { piece: "flowers", toy: "noise", grown: day.foundEight, line: day.foundEight ? "You cleared the noise and found the 8." : "Clear the noise to grow flowers" },
-    { piece: "jar", toy: "jar", grown: day.jarFull, line: day.jarFull ? "You filled the jar, and then it was enough." : "Fill the honey jar" },
-    { piece: "hill", toy: "climb", grown: day.right > 0, line: day.right > 0 ? `You worked out ${some(day.right, "sum", "sums")}.` : "Work out a sum to raise a hill" },
-    { piece: "stones", toy: "reading", grown: day.words.length > 0, line: day.words.length > 0 ? `You listened to ${some(day.words.length, "word", "words")}.` : "Hear a word to fill the pond" },
+    { piece: "flowers", toy: "noise", grown: day.foundEight, line: day.foundEight ? "Found the 8" : "Clear the noise" },
+    { piece: "jar", toy: "jar", grown: day.jarFull, line: day.jarFull ? "Filled the jar" : "Fill the jar" },
+    { piece: "hill", toy: "climb", grown: day.right > 0, line: day.right > 0 ? `Solved ${some(day.right, "sum", "sums")}` : "Solve a sum" },
+    { piece: "stones", toy: "reading", grown: day.words.length > 0, line: day.words.length > 0 ? `Heard ${some(day.words.length, "word", "words")}` : "Hear a word" },
   ];
 }
-
-/** The line the real report would give for these sums, or null when there is nothing to go on. */
-export const dayAdvice = (day: Day) => (day.asked > 0 ? ADVICE_WORDS[adviceFor(day.asked, day.right, null)] : null);

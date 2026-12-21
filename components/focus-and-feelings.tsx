@@ -98,7 +98,7 @@ export function FocusAndFeelings() {
           </div>
           {/* Announced, and never a verdict. */}
           <p aria-live="polite" className="text-base text-[var(--plum-900)] font-semibold min-h-12">
-            {feeling ? feelingById(feeling)?.suggestion : "Pick whichever word feels closest."}
+            {feeling ? feelingById(feeling)?.suggestion : "Pick the closest word."}
           </p>
           <BackButton onClick={() => setMode("choose")} />
         </div>

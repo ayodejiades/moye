@@ -52,7 +52,7 @@ export function ReadingToy({ onHear }: { onHear?: (word: string) => void }) {
             onClick={() => hear(i)}
             aria-label={`Hear the word ${w.replace(".", "")}`}
             style={easier ? { letterSpacing: "0.08em", marginRight: "0.35em", lineHeight: 1.9 } : undefined}
-            className={`min-h-12 min-w-11 rounded-lg px-1 text-3xl sm:text-5xl font-semibold text-[var(--plum-900)] transition-colors duration-200 ${spoken === i ? "bg-[var(--plum-900)] !text-white" : "hover:bg-[var(--plum-100)]"}`}
+            className={`min-h-12 min-w-11 rounded-lg px-1 text-3xl sm:text-5xl lg:text-[2.6rem] font-semibold text-[var(--plum-900)] transition-colors duration-200 ${spoken === i ? "bg-[var(--plum-900)] !text-white" : "hover:bg-[var(--plum-100)]"}`}
           >
             {w}
           </button>

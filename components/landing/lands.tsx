@@ -48,13 +48,15 @@ function Picture({ world, name, width, height }: { world: World; name: string; w
   );
 }
 
-export function Scene({ time, over, world: fixed, above: sky }: {
+export function Scene({ time, over, world: fixed, above: sky, tucked = false }: {
   time: Time;
   over?: (shape: "wide" | "tall") => ReactNode;
   /** Pages after the landing page name their own world. */
   world?: World;
   /** The colour behind the top of the picture, when it is not the one the day gives it. */
   above?: string;
+  /** Slides its clear sky up behind the card before it, so the two do not add up to a gap. */
+  tucked?: boolean;
 }) {
   const page = useLandingWorld();
   const world = fixed ?? page.world;
@@ -72,8 +74,8 @@ export function Scene({ time, over, world: fixed, above: sky }: {
   }, []);
 
   return (
-    <div ref={ref} data-scene={time} data-inview={inView} aria-hidden="true" style={sky ? undefined : { backgroundColor: below }} className="pointer-events-none relative w-full select-none overflow-hidden print:hidden forced-colors:hidden">
-      <div style={{ backgroundColor: sky ?? above }} className="absolute inset-x-0 top-0 h-1/2" />
+    <div ref={ref} data-scene={time} data-inview={inView} aria-hidden="true" style={sky ? undefined : { backgroundColor: below }} className={`transition-colors duration-300 pointer-events-none relative w-full select-none overflow-hidden print:hidden forced-colors:hidden ${tucked ? "-mt-8 sm:-mt-16" : ""}`}>
+      <div style={{ backgroundColor: sky ?? above }} className="absolute inset-x-0 top-0 h-1/2 transition-colors duration-300" />
       {sky && <div style={{ backgroundColor: below }} className="absolute inset-x-0 bottom-0 h-1/3" />}
       <div className="relative sm:hidden">
         <Picture key={world} world={world} name={`${time}-tall`} width={900} height={780} />
@@ -97,6 +99,7 @@ export function QuietRiver({ shine }: { shine: number }) {
   return (
     <Scene
       time="sunset"
+      tucked
       over={(shape) =>
         spots[shape].map((s, i) => (
           <Image

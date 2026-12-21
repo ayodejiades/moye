@@ -73,7 +73,7 @@ export function ClimbToy() {
       id="toy-climb"
       tone="night"
       title="It moves to meet you."
-      body="Get it right and Moyo climbs. Miss, and the next is kinder."
+      body="Miss one, and the next is kinder."
     >
       <div className="grid items-center gap-6 lg:grid-cols-5 lg:gap-10">
         <div className="-mx-4 sm:mx-0 lg:col-span-3">
@@ -81,7 +81,7 @@ export function ClimbToy() {
             <canvas ref={canvasRef} className={`absolute inset-0 h-full w-full ${status === "live" ? "" : "invisible"}`} />
             {status !== "live" && <ClimbDrawing tier={tier} happy={last.kind === "right"} />}
           </div>
-          <ol className="grid grid-cols-3 gap-2 text-center text-sm font-bold sm:text-base">
+          <ol className="grid grid-cols-3 gap-2 px-2 text-center text-sm font-bold sm:text-base">
             {([1, 2, 3] as Tier[]).map((t) => (
               <li key={t} aria-current={tier === t ? "step" : undefined} className={tier === t ? "mx-auto border-b-4 border-white pb-1 text-white" : "text-[var(--plum-100)]"}>
                 {LEDGE[t]}

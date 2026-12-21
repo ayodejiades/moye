@@ -66,7 +66,7 @@ function Hive() {
       if (result.action !== "remove") setCheers((n) => n + 1);
       close(`${result.action === "remove" ? "Put away" : "Now showing"} ${result.name}. You have ${result.balance} honey.`);
     } else if (result.status === "not-saved") {
-      close("This device could not save that, so nothing changed and no honey was used.");
+      close("That did not save. No honey was used.");
     } else {
       close("Your hive changed. Choose the item again.");
     }
@@ -177,7 +177,7 @@ function Hive() {
           <h2 id="picture-heading" className="text-xl font-bold">
             Keep a picture
           </h2>
-          <p className="text-base text-[var(--fg-muted)]">Saved to this device only.</p>
+          <p className="text-base text-[var(--fg-muted)]">Stays on this device.</p>
           <HiveShareImage />
           <button type="button" aria-pressed={flat} onClick={() => setFlat(!flat)} className="min-h-11 text-base font-semibold text-[var(--plum-700)] hover:underline">
             {flat ? "Try the 3D view again" : "Use picture view"}

@@ -46,9 +46,9 @@ export default function OfflinePage() {
       at: "known",
       status: next ?? status,
       message: !next
-        ? "No answer from the saved copy of Moye. Reload this page and try again."
+        ? "No answer. Reload and try again."
         : next.failed
-          ? `${next.failed} files could not be saved. Check the connection and try again. What did save is kept.`
+          ? `${next.failed} files did not save. Check the connection and try again.`
           : "Saved.",
     });
   };
@@ -75,39 +75,35 @@ export default function OfflinePage() {
           <MoyoStill pose="packed" eager className="h-28 w-28 shrink-0" />
           <h1 className="min-w-0 flex-1 basis-56 text-3xl font-bold">Saved on this device</h1>
         </div>
-        <p className="text-lg">
-          Counted from what is really stored on this device.
-        </p>
-
         <div role="status" aria-live="polite" className="text-lg font-semibold">
           {copy.at === "checking" && "Checking what is saved…"}
           {copy.at === "saving" && "Saving. Keep this page open…"}
           {known && readiness.kind === "unsupported" && "This browser cannot keep Moye for offline use."}
           {known && readiness.kind === "not-installed" &&
-            "Nothing is saved yet. Open Moye once with a connection, wait a minute, then check again."}
+            "Nothing is saved yet. Stay online for a minute, then check again."}
           {known && readiness.kind === "core-missing" &&
-            `Some lesson files are missing: ${readiness.saved} of ${readiness.files} saved. Repair them while you have a connection.`}
-          {known && readiness.kind === "ready" && "Ready. Lessons open with no connection."}
+            `${readiness.saved} of ${readiness.files} lesson files saved. Repair the rest while online.`}
+          {known && readiness.kind === "ready" && "Ready. Lessons open offline."}
         </div>
 
         {core && (
           <dl className="grid gap-3 text-base">
             <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4">
               <dt className="font-bold">App and lessons ({formatMegabytes(core.bytes)})</dt>
-              <dd>{core.saved} of {core.files} files saved. {core.ready ? "Complete." : "Incomplete."}</dd>
+              <dd>{core.saved} of {core.files} saved. {core.ready ? "Complete." : "Incomplete."}</dd>
             </div>
             {voice && (
               <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4">
                 <dt className="font-bold">Recorded voices ({formatMegabytes(voice.bytes)})</dt>
                 <dd>
-                  {voice.saved} of {voice.files} saved. {voice.ready ? "Complete." : "The device voice reads the rest."}
+                  {voice.saved} of {voice.files} saved. {voice.ready ? "Complete." : "Your device reads the rest."}
                 </dd>
               </div>
             )}
             {scenery && (
               <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4">
                 <dt className="font-bold">Dinosaur and space scenery ({formatMegabytes(scenery.bytes)})</dt>
-                <dd>{scenery.saved} of {scenery.files} saved. They save as you see them.</dd>
+                <dd>{scenery.saved} of {scenery.files} saved. Each saves when you see it.</dd>
               </div>
             )}
           </dl>
@@ -126,7 +122,7 @@ export default function OfflinePage() {
           )}
           {voice && !voice.ready && core?.ready && (
             <button type="button" disabled={!known} onClick={() => void fill("voice")} className="btn-3d btn-3d-card text-base">
-              Save recorded voices ({formatMegabytes(voice.bytes)})
+              Save voices ({formatMegabytes(voice.bytes)})
             </button>
           )}
           <Link href="/learn" className="btn-3d btn-3d-card text-base">Go to practice</Link>

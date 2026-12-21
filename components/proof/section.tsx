@@ -9,7 +9,7 @@ export function ProofSection({
   children,
 }: {
   title: string;
-  body: string;
+  body?: string;
   source: string;
   demo?: string;
   children: ReactNode;
@@ -20,10 +20,10 @@ export function ProofSection({
         <h2 data-demo={demo} className="text-2xl font-bold">
           {title}
         </h2>
-        <p className="text-base text-[var(--fg-muted)]">{body}</p>
+        {body && <p className="text-base text-[var(--fg-muted)]">{body}</p>}
       </div>
       {children}
-      <p className="text-base text-[var(--fg-muted)]">Where this lives in the code: {source}</p>
+      <p className="text-base text-[var(--fg-muted)]">Code: {source}</p>
     </section>
   );
 }

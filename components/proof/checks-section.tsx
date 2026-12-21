@@ -26,7 +26,7 @@ export function ChecksSection() {
   }, []);
 
   return (
-    <ProofSection title="Checked in your browser" body="These run now, on this device." source="lib/proof-checks.ts">
+    <ProofSection title="Checked in your browser" source="lib/proof-checks.ts">
       <ul className="flex flex-col gap-2">
         {run?.checks.map((check) => (
           <li key={check.id} className="flex items-start gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3 text-base">
@@ -41,10 +41,10 @@ export function ChecksSection() {
       </ul>
       <div className="flex flex-wrap items-center gap-4">
         <button type="button" onClick={() => setRun(audit())} className="btn-3d btn-3d-plum text-base">
-          Run the checks again
+          Run again
         </button>
         <p role="status" className="text-base text-[var(--fg-muted)]">
-          {run ? `Took ${run.ms} ms, at ${new Date(run.at).toLocaleTimeString()}.` : "Checking."}
+          {run ? `${run.ms} ms, at ${new Date(run.at).toLocaleTimeString()}.` : "Checking."}
         </p>
       </div>
     </ProofSection>

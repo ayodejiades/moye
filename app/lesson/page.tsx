@@ -200,11 +200,11 @@ function LessonPlayerContent({ levelId }: { levelId: string }) {
       });
 
       if (outcome.status === "not-saved") {
-        send({ type: "notSaved", message: "This answer is not saved on this device yet. Check the device has space, then choose the answer again." });
+        send({ type: "notSaved", message: "Not saved yet. Free some space, then choose again." });
         return;
       }
       if (outcome.status === "refused") {
-        send({ type: "notSaved", message: "This lesson now belongs to a different learner. Go back to learning and open it again." });
+        send({ type: "notSaved", message: "Another learner is open now. Go back and open this lesson again." });
         return;
       }
       send({ type: "answered", optionId, correct: option.isCorrect, reward: outcome.reward, mastery: outcome.mastery });
@@ -306,7 +306,7 @@ function LessonPlayerContent({ levelId }: { levelId: string }) {
       )}
       {storage === "damaged" && (
         <div role="alert" className="mx-auto flex w-full max-w-2xl flex-col gap-3 px-4 pt-4 text-base text-[var(--plum-700)]">
-          <p>This device&apos;s saved progress cannot be read, so nothing new is saved. The old copy is still on the device.</p>
+          <p>Saved progress cannot be read, so nothing new is saved. The old copy is still here.</p>
           <button
             type="button"
             className="btn-3d btn-3d-card text-base"
@@ -326,7 +326,7 @@ function LessonPlayerContent({ levelId }: { levelId: string }) {
           <div className="flex flex-col items-center gap-4 text-center">
             <ChildMoyo lesson="paused" />
             <h1 className="text-2xl font-bold">Lesson Paused</h1>
-            <p className="text-lg text-[var(--fg-muted)]">Take a break. Come back when you are ready.</p>
+            <p className="text-lg text-[var(--fg-muted)]">Come back when you are ready.</p>
             <button type="button" onClick={() => pause(false)} className="btn-3d btn-3d-plum w-full max-w-xs text-base">
               Resume
             </button>
@@ -379,7 +379,7 @@ function LessonPlayerContent({ levelId }: { levelId: string }) {
               <AnswerList onHear={toggleSpeech} options={options} turn={turn} onPick={pick} />
               {stuck && (
                 <div role="group" aria-label="What next" className="flex flex-col gap-3">
-                  <p className="text-base">You have missed this one twice. You can see how it works, or come back to it later.</p>
+                  <p className="text-base">This one is tricky. See how it works, or come back later.</p>
                   {modelExample && (
                     <button type="button" onClick={() => { stopSpeech(); send({ type: "model" }); }} className="btn-3d btn-3d-plum w-full text-base">
                       Show me how

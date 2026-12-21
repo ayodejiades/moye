@@ -42,7 +42,7 @@ export function JarToy() {
         type="button"
         onClick={tap}
         aria-label={full ? "Empty the jar for a new day" : "Add honey to the jar"}
-        className="relative -mx-6 -mb-6 min-h-80 flex-1 rounded-b-3xl focus:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-[var(--plum-700)] sm:-mx-8 sm:-mb-8"
+        className="relative -mx-4 -mb-4 min-h-80 flex-1 rounded-b-3xl focus:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-[var(--plum-700)] sm:-mx-6 sm:-mb-6"
       >
         <div ref={boxRef} aria-hidden="true" data-inview="false" className="absolute inset-0 overflow-hidden rounded-b-3xl">
           <canvas ref={canvasRef} className={`absolute inset-0 h-full w-full ${status === "live" ? "" : "invisible"}`} />

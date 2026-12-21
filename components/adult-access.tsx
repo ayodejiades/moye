@@ -44,7 +44,7 @@ export function AdultAccess({begin,initial}: {begin?:Begin;initial:Intent}) {
           {joining?"I already have an account":"Create an adult account"}
         </button>
         <p role="status" className="text-base">
-          {status==="opening"?"Opening Google…":status==="offline"?"You are offline. You can learn on this device.":status==="failed"?"Google did not open. Try again or choose a local profile.":""}
+          {status==="opening"?"Opening Google…":status==="offline"?"You are offline.":status==="failed"?"Google did not open. Try again.":""}
         </p>
         <Link href="/privacy" className="min-h-14 text-base underline">How Moye uses your information</Link>
       </div>
