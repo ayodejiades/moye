@@ -9,6 +9,7 @@ import { LessonHeader } from "@/components/lesson/lesson-header";
 import { QuestionCard } from "@/components/lesson/question-card";
 import { useReadAloud } from "@/components/lesson/use-read-aloud";
 import { ChildMoyo } from "@/components/child-moyo";
+import { NeedsLearner } from "@/components/needs-learner";
 import { WorkedExamplePanel } from "@/components/worked-example";
 import { useAccessibility } from "@/lib/accessibility-context";
 import { playChime } from "@/lib/audio";
@@ -16,6 +17,7 @@ import { ENERGY_KEY, sessionQuestions, todaysEnergy, type EnergyLevel } from "@/
 import { LOCALE_BY_LENS } from "@/lib/content.generated";
 import { getQuestionsForLevel, SKILL_TITLES, TOTAL_QUESTION_COUNT } from "@/lib/lesson-bank";
 import { SKILL_NODES } from "@/lib/levels";
+import { arrangeOptions } from "@/lib/option-order";
 import { isLastInRun, isRetakeCopy } from "@/lib/lesson-run";
 import { canAnswer, lessonReducer, startLesson, type LessonControl, type LessonEvent } from "@/lib/lesson-controller";
 import { commitLessonAnswer, seedFrom } from "@/lib/lesson-commit";
@@ -97,6 +99,7 @@ function LessonPlayerContent({ levelId }: { levelId: string }) {
   const theme = state.selectedTheme;
   const locale = LOCALE_BY_LENS[state.selectedCurriculum] ?? "en-NG";
   const rendered = useMemo(() => renderQuestion(question, theme, locale), [question, theme, locale]);
+  const options = useMemo(() => arrangeOptions(rendered.options, question.id, runId), [rendered.options, question.id, runId]);
   const content = getLocalizedQuestionContent(question.id, narrationLanguage, rendered, theme);
   const readText = content.readAloud || content.prompt;
   const language = SUPPORTED_VOICE_LANGUAGES.find((l) => l.id === narrationLanguage)?.label ?? narrationLanguage;
@@ -168,7 +171,7 @@ function LessonPlayerContent({ levelId }: { levelId: string }) {
       // No answers during the example. After a right answer only Continue moves on.
       // After a miss, another answer is a retry.
       if (!canAnswer(control) || solvedIndex.current === run.index) return;
-      const option = rendered.options.find((o) => o.id === optionId);
+      const option = options.find((o) => o.id === optionId);
       if (!option) return;
       playChime("tap", soundEnabled);
 
@@ -209,7 +212,7 @@ function LessonPlayerContent({ levelId }: { levelId: string }) {
       solvedIndex.current = run.index;
       playChime(isLast ? "complete" : "correct", soundEnabled);
     },
-    [control, rendered.options, soundEnabled, run, session.length, question, isLast, coversLevel, levelId, runId, openedProfile],
+    [control, options, soundEnabled, run, session.length, question, isLast, coversLevel, levelId, runId, openedProfile],
   );
 
   // Every answer is already written to the store, so leaving has nothing to save.
@@ -247,7 +250,7 @@ function LessonPlayerContent({ levelId }: { levelId: string }) {
       // Answer keys 1 to 4, plus the letter in the same position for muscle memory.
       const index = Math.max(["1", "2", "3", "4"].indexOf(key), ["a", "b", "c", "d"].indexOf(key));
       if (index !== -1) {
-        const option = rendered.options[index];
+        const option = options[index];
         if (option) pick(option.id);
       } else if (key === "enter" || key === " ") {
         const control = (e.target as Element).closest?.("button, a");
@@ -270,7 +273,7 @@ function LessonPlayerContent({ levelId }: { levelId: string }) {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [paused, rendered.options, pick, turn.phase, goOn, toggleSpeech, heardText, pause, panelOpen, leave]);
+  }, [paused, options, pick, turn.phase, goOn, toggleSpeech, heardText, pause, panelOpen, leave]);
 
   const sentence =
     turn.phase === "right"
@@ -347,7 +350,7 @@ function LessonPlayerContent({ levelId }: { levelId: string }) {
               ruler={readingRuler}
               note={
                 <>
-                  {run.retakes.includes(question.id) && (
+                  {isRetakeCopy(run, question.id) && turn.phase !== "right" && !stuck && (
                     <p className="text-base font-bold text-[var(--plum-700)]">One more go at this one.</p>
                   )}
                   {narrationLanguage !== "en" && (
@@ -367,7 +370,7 @@ function LessonPlayerContent({ levelId }: { levelId: string }) {
                 </>
               }
             >
-              <AnswerList onHear={toggleSpeech} options={rendered.options} turn={turn} onPick={pick} />
+              <AnswerList onHear={toggleSpeech} options={options} turn={turn} onPick={pick} />
               {stuck && (
                 <div role="group" aria-label="What next" className="flex flex-col gap-3">
                   <p className="text-base">You have missed this one twice. You can see how it works, or come back to it later.</p>
@@ -429,11 +432,11 @@ function LessonGate() {
 }
 
 export default function LessonPlayerPage() {
-  const { mounted } = useMoyeStore();
-  if (!mounted) return <p role="status">Opening your lesson…</p>;
   return (
+    <NeedsLearner>
     <Suspense fallback={<div className="min-h-screen bg-[var(--paper)]" />}>
       <LessonGate />
     </Suspense>
+    </NeedsLearner>
   );
 }

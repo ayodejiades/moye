@@ -10,6 +10,11 @@ import { Kit, C, add, ball, star, type V3 } from "../landing/stage/kit";
 import { hatIn3D } from "../../lib/outfit";
 import type { Look } from "../../lib/try-on";
 
+const raise=[-1,1].map(side=>new Vector3(-.75,side*.66,0).normalize());
+
+/** Everything Moyo can wear or stand beside fits this box, at every angle. */
+const FRAME={halfWidth:2.72,halfHeight:2.66,centre:2.2};
+
 // Same proportions and face paint as the landing page. The frame is deliberately
 // still. Only left, front and right controls trigger a new view.
 export function dress(initial: Look, shells=3) {
@@ -155,8 +160,15 @@ export function dress(initial: Look, shells=3) {
       }
     }
   }
+  // Both paws up and a closed eye smile. A held pose, not an animation: one draw in, one draw out.
+  function cheer(on:boolean){
+    m.happyEyes.visible=on;
+    m.openEyes.visible=!on;
+    m.mouth.scale.setScalar(on?1.5:1);
+    m.arms.forEach((arm,i)=>arm.quaternion.setFromAxisAngle(raise[i],on?1.75:0));
+  }
   update(initial);
-  return {stage, model:m.root,update};
+  return {stage, model:m.root,update,cheer};
 }
 
 export function disposeDress(stage: Group) {
@@ -179,6 +191,7 @@ export function studio(canvas: HTMLCanvasElement,detail:"full"|"light"="full") {
   scene.background=world.sky;
   scene.add(world.mesh);
   const camera=cameraFor("hive");
+  camera.position.y+=FRAME.centre-2.12;
   const key=new DirectionalLight("#FFF7E8",1.85);
   key.position.set(-4,6,5);
   const edge=new DirectionalLight("#E0E3FF",1.15);
@@ -189,23 +202,28 @@ export function studio(canvas: HTMLCanvasElement,detail:"full"|"light"="full") {
   let last="",quality:Quality=detail;
   let pixels="",disposed=false;
   return {
-    draw(look: Look, yaw: number) {
+    draw(look: Look, yaw: number, happy=false) {
       if(disposed) return;
       const w=canvas.clientWidth,h=canvas.clientHeight;
       if(w<2 || h<2) return;
       const ratio=pixelBudget(w,h,window.devicePixelRatio,quality);
       const size=[w,h,ratio].join("/");
-      const signature=JSON.stringify([look,yaw,size]);
+      const signature=JSON.stringify([look,yaw,size,happy]);
       if(signature===last) return;
       const start=performance.now();
       if(!current) {
-        current=dress(look,detail==="full"?3:2);
+        current=dress(look,detail==="full"?8:4);
         scene.add(current.stage);
       } else current.update(look);
       current.model.rotation.y=yaw;
+      current.cheer(happy);
       if(size!==pixels){
         renderer.setPixelRatio(ratio);
         renderer.setSize(w,h,false);
+        // Fill the stage with Moyo at any shape, from a phone strip to a tall desktop panel.
+        const half=Math.max(FRAME.halfHeight,FRAME.halfWidth*h/w);
+        camera.top=half;camera.bottom=-half;camera.right=half*w/h;camera.left=-camera.right;
+        camera.updateProjectionMatrix();
         pixels=size;
       }
       renderer.render(scene,camera);

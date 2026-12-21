@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useReducer } from "react";
+import { useCallback, useEffect, useReducer } from "react";
 import { renderQuestion, LENS_LOCALES } from "@/lib/theme-resolver";
 import { getPlacementQuestions, scorePlacement, placementHeadline, type PlacementResult } from "@/lib/placement";
+import { answerMark } from "@/lib/fixture-mode";
+import { arrangeOptions } from "@/lib/option-order";
 import { nextPlacementRun, placementIndex } from "@/lib/placement-run";
 import { useAccessibility } from "@/lib/accessibility-context";
 import { MeadowMoyo } from "@/components/meadow-moyo";
@@ -33,17 +35,20 @@ export function PlacementQuiz({
   const index = placementIndex(run);
   const question = questions[index];
 
-  // The pause after an answer. Skip and leaving unmount the quiz, which cancels it.
+  const wasRight = run.at === "answered" && run.answers[run.answers.length - 1].isCorrect;
+  const total = questions.length;
+  const { answers } = run;
+  const goOn = useCallback(() => {
+    if (answers.length < total) return send({ type: "advance" });
+    onFinish(scorePlacement(answers));
+  }, [answers, total, onFinish]);
+
+  // A right answer has nothing left to read, so it moves on by itself. A hint stays until the child is ready.
   useEffect(() => {
-    if (run.at !== "answered") return;
-    const wasRight = run.answers[run.answers.length - 1].isCorrect;
-    const id = window.setTimeout(() => {
-      if (run.answers.length < questions.length) return send({ type: "advance" });
-      const result = scorePlacement(run.answers);
-      onFinish(result);
-    }, wasRight ? 900 : 1600);
+    if (!wasRight) return;
+    const id = window.setTimeout(goOn, 900);
     return () => window.clearTimeout(id);
-  }, [run, questions.length, onFinish]);
+  }, [wasRight, goOn]);
 
   // Leaving the quiz or moving to the next question ends the line.
   useEffect(() => stop, [index]);
@@ -54,6 +59,7 @@ export function PlacementQuiz({
   if (!question) return null;
 
   const rendered = renderQuestion(question, themeId, locale);
+  const options = arrangeOptions(rendered.options, question.id, "placement");
   const pickedId = run.at === "answered" ? run.optionId : null;
   const solved = rendered.options.some((o) => o.id === pickedId && o.isCorrect);
 
@@ -76,15 +82,15 @@ export function PlacementQuiz({
       </button>
 
       <div className="grid w-full gap-4 sm:grid-cols-2">
-        {rendered.options.map((option, i) => {
+        {options.map((option) => {
           const isPicked = pickedId === option.id;
           const showRight = run.at === "answered" && option.isCorrect;
           const showMiss = isPicked && !option.isCorrect;
           return (
+            <div key={option.id} className="flex gap-2">
             <button
-              key={option.id}
               type="button"
-              data-demo={option.isCorrect ? "answer-right" : "answer-wrong"}
+              data-demo={answerMark(option.isCorrect)}
               aria-pressed={isPicked}
               // aria-disabled, not disabled: the buttons keep their colour and focus while a second tap does nothing.
               aria-disabled={run.at === "answered"}
@@ -95,13 +101,16 @@ export function PlacementQuiz({
                   answer: { questionId: question.id, skillId: question.skillId, tier: question.tier, isCorrect: option.isCorrect },
                 })
               }
-              className={`btn-3d min-h-16 justify-start gap-3 text-left text-lg ${showRight ? "btn-3d-teal" : "btn-3d-card"} ${showMiss ? "selected" : ""}`}
+              className={`btn-3d min-h-16 min-w-0 flex-1 justify-start gap-3 text-left text-lg ${showRight ? "btn-3d-teal" : "btn-3d-card"} ${showMiss ? "selected" : ""}`}
             >
-              <span aria-hidden="true" className="text-base">{i + 1}</span>
               <span className="flex-1">{option.text}</span>
               {showRight && <CheckIcon size={20} />}
               {showMiss && <RetryIcon size={20} />}
             </button>
+            <button type="button" aria-label={`Hear choice: ${option.text}`} onClick={() => void speak(option.text, { rate: speechSpeed })} className="btn-3d btn-3d-card min-w-14 shrink-0">
+              <SpeakerIcon size={22} />
+            </button>
+            </div>
           );
         })}
       </div>
@@ -110,6 +119,12 @@ export function PlacementQuiz({
       <p role="status" className="min-h-8 text-center text-lg font-semibold">
         {run.at === "answered" && (solved ? "Nice thinking!" : `Almost. ${rendered.hint}`)}
       </p>
+
+      {run.at === "answered" && !wasRight && (
+        <button type="button" data-demo="placement-next" onClick={goOn} className="btn-3d btn-3d-plum w-full max-w-xs text-base">
+          Next
+        </button>
+      )}
 
       <button type="button" onClick={onSkip} className="inline-flex min-h-11 items-center text-base font-semibold text-[var(--plum-700)] hover:underline">
         Skip, start from the beginning

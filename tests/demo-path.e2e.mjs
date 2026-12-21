@@ -15,17 +15,10 @@
 import { readFileSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { launch } from "./e2e-browser.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const BASE = process.env.BASE_URL ?? "http://localhost:3111";
-
-let chromium;
-try {
-  ({ chromium } = await import("playwright"));
-} catch {
-  console.error("Playwright is not installed. Run: pnpm add -D playwright && npx playwright install chromium");
-  process.exit(2);
-}
 
 const { steps } = JSON.parse(readFileSync(resolve(ROOT, "docs/demo-path.json"), "utf8"));
 let failures = 0;
@@ -67,7 +60,7 @@ async function run(context, phase) {
   await page.close();
 }
 
-const browser = await chromium.launch();
+const browser = await launch();
 
 // Pass one, online: proves the path itself is intact and warms the service worker cache.
 console.log("demo path, online:");

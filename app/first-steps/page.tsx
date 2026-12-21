@@ -60,12 +60,12 @@ export default function FirstSteps() {
   }
   const primary="btn-3d btn-3d-plum text-base w-full";
   const secondary="btn-3d btn-3d-card text-base min-w-14 min-h-14";
-  return <main className="mx-auto flex w-full max-w-lg flex-col gap-4 px-4 pb-8 text-center">
-    <header className="flex flex-wrap items-center justify-between gap-2 py-2">
+  return <main className="mx-auto flex min-h-screen w-full max-w-lg flex-col gap-4 px-4 pb-8 text-center text-[var(--plum-900)]">
+    <header className="flex min-h-16 flex-wrap items-center justify-between gap-2">
       {model ? <button className="min-h-14 font-semibold text-base" disabled={busy} onClick={back}>Stop for now</button>
         : <Link href="/" className="inline-flex min-h-14 items-center font-semibold text-base">Home</Link>}
       {model && mode==="open" && <button className={secondary} onClick={()=>{window.speechSynthesis?.cancel();setMode("pause");}}>Pause</button>}
-      <ComfortButton/>
+      <ComfortButton quiet/>
     </header>
     {mode==="done" || mode==="pause" || !model ? (
       <div className="mx-auto w-48 max-w-full">
@@ -74,7 +74,7 @@ export default function FirstSteps() {
         </MoyoScene>
       </div>
     ) : <MoyoStill pose={mode==="next"?"cheer":"smile"} eager className="mx-auto h-24 w-[72px]" />}
-    <h1 tabIndex={-1} ref={heading} className="text-3xl font-semibold leading-relaxed">
+    <h1 tabIndex={-1} ref={heading} className="outline-none text-3xl font-semibold leading-relaxed">
       {!model ? "Pick your picture" : mode==="pause" ? "Take a break" : mode==="report" ? "Practice on this device" :
         mode==="done" ? "Done for today" : mode==="next" ? "Nice thinking!" : q?.prompt}
     </h1>

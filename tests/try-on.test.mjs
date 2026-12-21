@@ -46,3 +46,21 @@ test("preview never charges and catalogue quotes reject stale profiles or bad pr
   assert.equal(quote({...owned,equippedHat:cap},cap,"first").action,"remove");
   assert.equal(base.honeyBalance,24);
 });
+
+test("with no animation running, Moyo has a small nose and one pair of open eyes", async () => {
+  const { dress, disposeDress } = await import("../components/hive/fitting-stage.ts");
+  const { buildMoyo, NOSE } = await import("../components/landing/stage/moyo.ts");
+  const { Kit } = await import("../components/landing/stage/kit.ts");
+  const shared = { time: { value: 0 }, swayX: { value: 0 }, swayY: { value: 0 } };
+  const m = buildMoyo(new Kit(), shared, 2);
+  assert.deepEqual(m.nose.scale.toArray(), [...NOSE]);
+  assert.ok(Math.max(...NOSE) < 0.2, "a full size ball once hid her whole face");
+  assert.equal(m.openEyes.visible, true);
+  assert.equal(m.happyEyes.visible, false);
+  assert.equal(m.sleepEyes.visible, false);
+
+  const actor = dress({ equippedHat: null, equippedGlasses: null, equippedScarf: null, equippedPet: null, equippedDecor: null });
+  actor.cheer(true);
+  actor.cheer(false);
+  disposeDress(actor.stage);
+});

@@ -907,6 +907,16 @@ export const SKILL_TITLES: Record<string, string> = {
   "money-simple": "Money and Snacks",
   "place-value-tens": "Bundles of Ten",
   "shapes-geometry": "Shapes and Patterns",
+  "letter-s-sound": "First and Middle Sounds",
+  "blend-two-sounds": "Blending Sounds",
+  "segment-a-word": "Counting Sounds",
+  "sight-word-the": "Words to Know",
+  "rhyming-words": "Rhyming Words",
+  syllables: "Syllables",
+  "word-meaning": "What Words Mean",
+  "read-a-sentence": "Reading a Sentence",
+  "alphabet-order": "The Alphabet",
+  "reading-fluency": "Smooth Reading",
 };
 
 /** Level id to title. Placement names a level, the learning path names the same levels. */
@@ -927,6 +937,14 @@ export const LEVEL_TITLES: Record<string, string> = {
  */
 export function getQuestionsForLevel(levelId: string): Question[] {
   return LEVEL_BANKS[levelId] || READING_BANKS[levelId] || LEVEL_1_QUESTIONS;
+}
+
+/** The level that teaches a skill, or null when no level does. */
+export function levelOfSkill(skillId: string): string | null {
+  for (const [level, questions] of [...Object.entries(LEVEL_BANKS), ...Object.entries(READING_BANKS)]) {
+    if (questions.some((q) => q.skillId === skillId)) return level;
+  }
+  return null;
 }
 
 /** True when the level is a reading level rather than a maths one. */

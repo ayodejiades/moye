@@ -13,7 +13,7 @@ mkdirSync(output,{recursive:true});
 const clamp=x=>Math.max(0,Math.min(1,x));
 const srgb=c=>Math.round(255*clamp(c<.0031308?12.92*c:1.055*Math.pow(c,1/2.4)-.055));
 async function render(id,angle=0,suffix=""){
-  const strip=isStrip(id),w=strip?720:640,h=strip?92:360;
+  const w=640,h=360;
   const W=w*2,H=h*2,n=W*H;
   const {mesh,sky}=buildPlace(id);
   const camera=cameraFor(id,angle);
@@ -74,12 +74,13 @@ async function render(id,angle=0,suffix=""){
     const f=1-.68*darkness/taps.length;
     for(let c=0;c<3;c++)data[3*i+c]=Math.round(data[3*i+c]*f);
   }
-  const file=output+"/"+(strip?"edge-":"")+id+suffix+".webp";
+  const file=output+"/"+id+suffix+".webp";
   await sharp(data,{raw:{width:W,height:H,channels:3}}).resize(w,h).webp({quality:86,effort:5}).toFile(file);
   console.log(file,index.length/3,statSync(file).size);
   geo.dispose();mesh.material.dispose();
 }
 for(const world of worlds){
+  if(isStrip(world))continue; // The landing page has its own scenery now: scripts/land-stills.mjs.
   await render(world);
   if(["pitch","sky","ridge","library","lagoon"].includes(world))await render(world,.19,"-turn");
 }

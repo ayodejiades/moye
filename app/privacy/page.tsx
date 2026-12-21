@@ -3,6 +3,7 @@
 // Every claim on this page is checked by tests/privacy.test.mjs, which greps the repo for
 // analytics, cookies, remote storage and outbound requests. If someone adds tracking,
 // that test fails and this page stops being true.
+import { googleIsOn } from "@/lib/adult-google";
 import { AppHeader } from "@/components/app-header";
 import { MoyoStill } from "@/components/landing/moyo-still";
 
@@ -16,13 +17,13 @@ export default function PrivacyPage() {
     <div className="min-h-screen flex flex-col bg-[var(--paper)] text-[var(--plum-900)]">
       <AppHeader home="/" homeDemo="privacy-home" />
 
-      <main className="flex-1 max-w-3xl mx-auto px-4 sm:px-6 py-10 flex flex-col gap-8">
+      <main className="flex-1 max-w-3xl mx-auto px-4 sm:px-6 py-10 flex w-full min-w-0 flex-col gap-8 [overflow-wrap:anywhere]">
         <div className="flex flex-wrap items-center gap-4">
           <MoyoStill pose="smile" eager className="h-20 w-16 shrink-0" />
-          <div className="flex-1 basis-56">
+          <div className="min-w-0 flex-1 basis-56">
             <h1 className="text-3xl font-bold tracking-tight">What Moye keeps</h1>
             <p className="text-base text-[var(--fg-muted)] mt-1 text-pretty">
-              Your learning record stays in this browser. The Google buttons are previews and send nothing.
+              Your learning record stays in this browser. {googleIsOn ? "Google sign in is optional, for grown ups only." : "The Google buttons are previews and send nothing."}
             </p>
           </div>
         </div>
@@ -70,7 +71,7 @@ export default function PrivacyPage() {
           </h2>
           <ul className="flex flex-col gap-2">
             {[
-              "No account, no sign up, no email address and no password.",
+              "No learner needs an account, a sign up, an email address or a password.",
               "No ads and no advertising trackers.",
               "No analytics service and no usage tracking.",
               "No cookies set by Moye.",
@@ -87,6 +88,16 @@ export default function PrivacyPage() {
             ))}
           </ul>
         </section>
+
+        {googleIsOn && (
+          <section aria-labelledby="google-heading" className="flex flex-col gap-3">
+            <h2 id="google-heading" className="text-xl font-bold">If a grown up signs in with Google</h2>
+            <p className="text-base text-[var(--fg-muted)] text-pretty">
+              Google and Supabase, the account service, receive the adult&apos;s name, email address and account id. No
+              learner, answer or honey is sent. The sign in lasts for this browser tab, or until the adult signs out.
+            </p>
+          </section>
+        )}
 
         <section aria-labelledby="child-heading" className="flex flex-col gap-3">
           <h2 id="child-heading" className="text-xl font-bold">

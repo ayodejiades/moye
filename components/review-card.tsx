@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { levelOfSkill } from "@/lib/lesson-bank";
 import { useMoyeStore } from "@/lib/moye-store";
 import { selectReviewSkills, reviewReasonPhrase, type ReviewCandidate } from "@/lib/review";
 
@@ -37,12 +38,7 @@ export function ReviewCard({ onStart }: { onStart: (skillId: string, levelId: st
   if (plan.length === 0) return null;
 
   // The review re-serves the skill's own level, so the child stays where they were.
-  const levelForSkill = (skillId: string): string => {
-    if (skillId === "money-simple") return "s2";
-    if (skillId === "place-value-tens") return "s3";
-    if (skillId === "shapes-geometry") return "s4";
-    return "s1";
-  };
+  const levelForSkill = (skillId: string): string => levelOfSkill(skillId) ?? state.currentLevelId;
 
   return (
     <section

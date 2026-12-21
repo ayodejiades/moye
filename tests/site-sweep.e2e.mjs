@@ -8,7 +8,7 @@
 //
 //   pnpm build && DEMO_MODE=1 pnpm start -p 3111
 //   BASE_URL=http://localhost:3111 pnpm test:site
-import { chromium } from "playwright";
+import { launch, withLearner } from "./e2e-browser.mjs";
 
 const BASE = process.env.BASE_URL ?? "http://localhost:3111";
 const PAGES = ["/", "/start", "/learn", "/lesson?level=s1", "/lesson?level=r1", "/done?level=s1", "/hive", "/grownups", "/proof", "/privacy"];
@@ -40,6 +40,19 @@ function sweep(atBottom) {
 
   const controls = [...document.querySelectorAll("a[href], button, input, select, textarea, [role=tab]")].filter(visible).filter((el) => !el.closest("[aria-hidden=true]"));
 
+  // A sticky picture at the top hides what has scrolled up under it. That is only a fault if bringing the control
+  // into view, which is what the keyboard does, still leaves it covered.
+  const stuck = (el) => { for (let e = el; e && e !== document.body; e = e.parentElement) if (getComputedStyle(e).position === "sticky") return true; return false; };
+  const clearsWhenReached = (el, cover) => {
+    if (!cover || !stuck(cover) || stuck(el)) return false;
+    const before = scrollY;
+    el.scrollIntoView({ block: "nearest", behavior: "instant" });
+    const r = el.getBoundingClientRect();
+    const hits = [r.top + 4, r.top + r.height / 2, r.bottom - 4].map((y) => document.elementFromPoint(r.left + r.width / 2, y));
+    window.scrollTo({ top: before, behavior: "instant" });
+    return hits.every((hit) => hit && el.contains(hit));
+  };
+
   // 1. covered controls: whatever is on top at the centre of a control must be the control or part of it
   for (const el of controls) {
     const r = el.getBoundingClientRect();
@@ -47,7 +60,7 @@ function sweep(atBottom) {
     const x = Math.min(Math.max(r.left + r.width / 2, 0), innerWidth - 1), y = Math.min(Math.max(r.top + r.height / 2, 0), innerHeight - 1);
     const top = document.elementFromPoint(x, y);
     // A fixed bar over scrolling content only matters once the page is scrolled to the end: there it can never be scrolled away.
-    if (top && !el.contains(top) && !top.contains(el) && !(el.labels && [...el.labels].some((l) => l.contains(top))) && (atBottom || (!pinned(el) && !pinned(top)))) problems.push(`COVERED ${lab(el)} is under ${lab(top)}`);
+    if (top && !el.contains(top) && !top.contains(el) && !(el.labels && [...el.labels].some((l) => l.contains(top))) && (atBottom || (!pinned(el) && !pinned(top))) && !clearsWhenReached(el, top)) problems.push(`COVERED ${lab(el)} is under ${lab(top)}`);
   }
 
   // 2. controls overlapping each other
@@ -57,7 +70,7 @@ function sweep(atBottom) {
     if (!atBottom && (pinned(a) || pinned(b))) continue;
     const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
     const w = Math.min(ra.right, rb.right) - Math.max(ra.left, rb.left), h = Math.min(ra.bottom, rb.bottom) - Math.max(ra.top, rb.top);
-    if (w > 4 && h > 4) problems.push(`OVERLAP ${lab(a)} and ${lab(b)} (${Math.round(w)}x${Math.round(h)}px)`);
+    if (w > 4 && h > 4 && !clearsWhenReached(a, b) && !clearsWhenReached(b, a)) problems.push(`OVERLAP ${lab(a)} and ${lab(b)} (${Math.round(w)}x${Math.round(h)}px)`);
   }
 
   // 3 and 4. text contrast and size
@@ -111,9 +124,9 @@ function sweep(atBottom) {
 const SKIP_CLICK = /continue|start|sign|create|unlock|buy|reset|delete|leave|stop|begin|save|skip|check|next|submit|finish|done|try|open|close|comfort|pause|resume|print|copy|install/i;
 let failures = 0;
 const linkStatus = new Map();
-const browser = await chromium.launch();
+const browser = await launch();
 for (const viewport of VIEWPORTS) {
-  const context = await browser.newContext({ viewport });
+  const context = await withLearner(await browser.newContext({ viewport }));
   for (const path of PAGES) {
     const page = await context.newPage();
     const tag = `${viewport.width}px ${path}`;
@@ -164,7 +177,7 @@ for (const viewport of VIEWPORTS) {
 }
 // The Comfort settings switches must each change something you can see.
 {
-  const page = await (await browser.newContext({ viewport: { width: 1280, height: 800 } })).newPage();
+  const page = await (await withLearner(await browser.newContext({ viewport: { width: 1280, height: 800 } }))).newPage();
   await page.goto(BASE + "/learn", { waitUntil: "networkidle" });
   await page.waitForTimeout(800);
   await page.getByRole("button", { name: /comfort settings/i }).first().click();

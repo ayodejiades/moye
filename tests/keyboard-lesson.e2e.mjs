@@ -9,13 +9,13 @@
 // SPEC section 8 asks for keyboard completion. This drives it with zero mouse input:
 // 1 to 4 choose an answer, Enter checks and advances, R reads aloud, P pauses. If a
 // shortcut regresses, or a control cannot be reached or seen, this fails here first.
-import { chromium } from "playwright";
+import { launch } from "./e2e-browser.mjs";
 
 const BASE = process.env.BASE_URL ?? "http://localhost:3111";
 const QUESTIONS = Number(process.env.QUESTIONS ?? 6);
 let failures = 0;
 
-const browser = await chromium.launch();
+const browser = await launch();
 const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
 const page = await context.newPage();
 
@@ -30,7 +30,8 @@ const fail = (msg) => {
 const ok = (msg) => console.log(`  ok    ${msg}`);
 
 // Start from the landing page and walk in, so the whole entry path is keyboard friendly.
-await page.goto(BASE, { waitUntil: "networkidle" });
+// Asks for marked answers, which a child's page never carries (lib/fixture-mode.ts).
+await page.goto(BASE + "/?fixture=1", { waitUntil: "networkidle" });
 
 // 1. The skip link is the first thing the keyboard reaches, and it jumps to <main>.
 await page.keyboard.press("Tab");

@@ -20,7 +20,9 @@ try {
     });
   }
   if (existsSync(join(stage, "app/api"))) throw Error("Static target cannot contain private API routes");
-  write("next.config.mjs", 'export default {output:"export",images:{unoptimized:true},poweredByHeader:false};\n');
+  const googleOn = process.env.NEXT_PUBLIC_ADULT_GOOGLE === "1" ? "1" : "0";
+  // The switch is written into the build. Left unset, the bundler cannot tell it is off and ships the library.
+  write("next.config.mjs", 'export default {output:"export",images:{unoptimized:true},poweredByHeader:false,env:{NEXT_PUBLIC_ADULT_GOOGLE:"' + googleOn + '"}};\n');
   if (localFont) {
     cpSync(localFont, join(stage, "app/lexend.woff2"));
     const layout = text("app/layout.tsx");
@@ -46,6 +48,9 @@ try {
     const content = readFileSync(join(out,file));
     if (content.length > 25*1024*1024) throw Error("File too large: " + path);
     if (path === "404.html" || path.startsWith("_not-found") || path === "sw.js" || path === "_headers") continue;
+    // The sign in return address carries a one time code. It is never saved for offline use.
+    if (/^account-return[./]/.test(path)) continue;
+    if (googleOn === "0" && path.endsWith(".js") && /GoTrueClient/.test(content.toString("utf8"))) throw Error("Account library in a build with Google off: " + path);
     const url = "/" + (path === "index.html" ? "" : path.replace(/\.html$/, ""));
     urls.push(url);
     sizes[url] = content.length;
@@ -56,9 +61,10 @@ try {
     if (!urls.includes(key)) throw Error("Missing offline route: " + key);
   }
   // Recordings are optional: a device voice reads every line when a recording is missing.
-  const packs = {core: {files: [], bytes: 0}, voice: {files: [], bytes: 0}};
+  // So are the pictures of the landing page's two other worlds: they save themselves the first time one is picked.
+  const packs = {core: {files: [], bytes: 0}, voice: {files: [], bytes: 0}, scenery: {files: [], bytes: 0}};
   for (const url of urls) {
-    const pack = /^\/voice\/.+\.mp3$/.test(url) ? packs.voice : packs.core;
+    const pack = /^\/voice\/.+\.mp3$/.test(url) ? packs.voice : /^\/lands\/(dinosaurs|space)-/.test(url) ? packs.scenery : packs.core;
     pack.files.push(url);
     pack.bytes += sizes[url];
   }
@@ -66,9 +72,9 @@ try {
   const worker = text("tools/pages-cache.js");
   const version = hash.update(worker).digest("hex").slice(0,20);
   write("out/sw.js", "const CACHE = " + JSON.stringify("moye-static-"+version) + ";\nconst PACKS = " + JSON.stringify(packs) + ";\n" + worker);
-  write("out/_headers", "/*\n  X-Content-Type-Options: nosniff\n  X-Frame-Options: SAMEORIGIN\n  Referrer-Policy: no-referrer\n/sw.js\n  Cache-Control: no-cache, no-store, must-revalidate\n");
+  write("out/_headers", "/*\n  X-Content-Type-Options: nosniff\n  X-Frame-Options: SAMEORIGIN\n  Referrer-Policy: no-referrer\n/account-return*\n  Cache-Control: no-store\n/sw.js\n  Cache-Control: no-cache, no-store, must-revalidate\n");
   cpSync(out, output, {recursive:true,force:false,errorOnExist:true});
-  console.log(JSON.stringify({version,precache:urls.length,bytes,core:{files:packs.core.files.length,bytes:packs.core.bytes},voice:{files:packs.voice.files.length,bytes:packs.voice.bytes}}));
+  console.log(JSON.stringify({version,precache:urls.length,bytes,core:{files:packs.core.files.length,bytes:packs.core.bytes},voice:{files:packs.voice.files.length,bytes:packs.voice.bytes},scenery:{files:packs.scenery.files.length,bytes:packs.scenery.bytes}}));
 } finally {
   rmSync(stage,{recursive:true,force:true});
 }

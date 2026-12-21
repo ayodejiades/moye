@@ -17,6 +17,7 @@ export async function checkScenes(browser,url){
       const errors=[];
       page.on("pageerror",err=>errors.push(err.message));
       await page.addInitScript(()=>{
+        localStorage.moye_global_state_v2 ??= JSON.stringify({profiles:[{id:"e2e",name:"Ada",role:"learner",curriculum:"ng-ube",theme:"space",honeyBalance:24,streakDays:0}],currentProfileId:"e2e",activeProfileName:"Ada",honeyBalance:24,streakDays:0});
         window.moyeDraws=0;
         const proto=window.WebGL2RenderingContext?.prototype;
         if(!proto)return;
@@ -29,7 +30,7 @@ export async function checkScenes(browser,url){
           };
         }
       });
-      await page.goto(url+"/hive/studio");
+      await page.goto(url+"/hive");
       const acorn=page.getByRole("button",{name:/Acorn Cap/});
       await acorn.waitFor();
       await page.waitForTimeout(1400);

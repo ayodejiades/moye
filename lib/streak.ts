@@ -105,7 +105,7 @@ export function calculateStreakUpdate(
 
   if (protectedDays >= missedDays) {
     return {
-      sparkCount: current.sparkCount + 1,
+      sparkCount: state.sparkCount + 1,
       freezes: remainingFreezes,
       restTokens: remainingTokens,
       lastActiveDate: todayDate,
@@ -121,6 +121,25 @@ export function calculateStreakUpdate(
     lastActiveDate: todayDate,
     message: "Welcome back! Your spark is warm.",
   };
+}
+
+const REST_DAYS = 2;
+
+/**
+ * A learner's record after practising today. New learners start with two rest days, and every seventh
+ * day of practice gives one back, up to two. Practising again on the same day changes nothing.
+ */
+export function sparkAfterPractice(current: SparkStreakState | null | undefined, day: string): SparkStreakState {
+  const before = current ?? { sparkCount: 0, freezes: 0, restTokens: REST_DAYS, lastActiveDate: "", message: "" };
+  const next = calculateStreakUpdate(before, day);
+  if (next.lastActiveDate === before.lastActiveDate) return before;
+  const earned = next.sparkCount > 1 && next.sparkCount % 7 === 0 ? 1 : 0;
+  return { ...next, restTokens: Math.min(REST_DAYS, next.restTokens + earned) };
+}
+
+/** How a learner sees it. A count of days practised, never a warning about losing them. */
+export function sparkLabel(count: number): string {
+  return count === 1 ? "1 spark" : `${count} sparks`;
 }
 
 /** A count of sparks, freezes, or tokens is a finite, non-negative whole number. */

@@ -2,7 +2,8 @@
 
 import { levelsToUnlock, type PlacementResult } from "./placement";
 import { useCallback, useSyncExternalStore } from "react";
-import { computeHoneyReward, earnedToday, localDay, type HoneyDay, type HoneyRewardResult } from "./honey";
+import type { SparkStreakState } from "./streak";
+import type { HoneyDay } from "./honey";
 
 export interface AttemptLog {
   id: string;
@@ -40,6 +41,8 @@ export interface ProfileProgress {
   skillMastery: Record<string, { pKnown: number; tier: number }>;
   attemptLogs: AttemptLog[];
   honeyToday: HoneyDay | null;
+  /** Days of practice in a row, with rest days. Absent until the first answer. */
+  spark?: SparkStreakState | null;
 }
 
 export interface MoyeAppState {
@@ -64,6 +67,7 @@ export interface MoyeAppState {
   skillMastery: Record<string, { pKnown: number; tier: number }>;
   attemptLogs: AttemptLog[];
   honeyToday: HoneyDay | null;
+  spark?: SparkStreakState | null;
   /** Facts already committed, such as "reward|profile|run|question". Bounded. Lets a repeated event change nothing. */
   lessonLedger?: string[];
 }
@@ -74,44 +78,6 @@ export const LEVEL_SEQUENCE = ["s1", "s2", "s3", "s4"];
 export const READING_LEVEL_SEQUENCE = ["r1", "r2", "r3", "r4"];
 
 const STORAGE_KEY = "moye_global_state_v2";
-
-export const DEFAULT_PROFILES: UserProfile[] = [
-  {
-    id: "profile-ayodeji",
-    name: "Ayodeji",
-    role: "learner",
-    curriculum: "ng-ube",
-    theme: "football",
-    honeyBalance: 24,
-    streakDays: 6,
-  },
-];
-
-const DEFAULT_STATE: MoyeAppState = {
-  currentProfileId: "profile-ayodeji",
-  activeProfileName: "Ayodeji",
-  userRole: "learner",
-  userEmail: "",
-  selectedCurriculum: "ng-ube",
-  selectedTheme: "football",
-  profiles: DEFAULT_PROFILES,
-  honeyBalance: 24,
-  streakDays: 6,
-  unlockedLevels: ["s1", "r1"],
-  completedLevels: [],
-  currentLevelId: "s1",
-  equippedHat: null,
-  equippedGlasses: null,
-  equippedScarf: null,
-  equippedPet: null,
-  equippedDecor: null,
-  ownedCosmetics: [],
-  skillMastery: {
-    "addition-foundations": { pKnown: 0.5, tier: 2 },
-  },
-  attemptLogs: [],
-  honeyToday: null,
-};
 
 const PROGRESS_KEYS: (keyof ProfileProgress)[] = [
   "unlockedLevels",
@@ -126,6 +92,7 @@ const PROGRESS_KEYS: (keyof ProfileProgress)[] = [
   "skillMastery",
   "attemptLogs",
   "honeyToday",
+  "spark",
 ];
 
 /** A new child starts from the beginning, not from whoever used the device before. */
@@ -139,9 +106,24 @@ const FRESH_PROGRESS: ProfileProgress = {
   equippedPet: null,
   equippedDecor: null,
   ownedCosmetics: [],
-  skillMastery: { "addition-foundations": { pKnown: 0.5, tier: 2 } },
+  skillMastery: {},
   attemptLogs: [],
   honeyToday: null,
+  spark: null,
+};
+
+/** A device nobody has used yet: no learner, no honey, nothing made up. */
+const EMPTY_STATE: MoyeAppState = {
+  currentProfileId: "",
+  activeProfileName: "",
+  userRole: "learner",
+  userEmail: "",
+  selectedCurriculum: "ng-ube",
+  selectedTheme: "football",
+  profiles: [],
+  honeyBalance: 0,
+  streakDays: 0,
+  ...FRESH_PROGRESS,
 };
 
 export function newLearnerProgress(result?: PlacementResult): ProfileProgress {
@@ -239,74 +221,118 @@ export function removeProfilePatch(current: MoyeAppState, id: string): Partial<M
   return { ...switchProfilePatch(without, next), profiles: remaining };
 }
 
-let cachedRaw: string | null = null;
-let cachedState: MoyeAppState = DEFAULT_STATE;
+/** Profiles earlier versions put on every device. A real child may still have used one. */
+const SAMPLE_IDS: Record<string, string> = {
+  "profile-ada": "profile-anjola",
+  "profile-chidi": "profile-ayodeji",
+  "profile-anjola": "profile-anjola",
+  "profile-ayodeji": "profile-ayodeji",
+};
 
+const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
+const absentOr = (v: unknown, ok: (v: unknown) => boolean) => v === undefined || v === null || ok(v);
+const isAmount = (v: unknown) => typeof v === "number" && Number.isFinite(v) && v >= 0;
+const isTextList = (v: unknown) => Array.isArray(v) && v.every((x) => typeof x === "string");
+const isAttemptList = (v: unknown) =>
+  Array.isArray(v) && v.every((a) => isRecord(a) && typeof a.questionId === "string" && typeof a.skillId === "string" && typeof a.isCorrect === "boolean");
+
+function goodProgress(v: Record<string, unknown>): boolean {
+  return (
+    absentOr(v.unlockedLevels, isTextList) &&
+    absentOr(v.completedLevels, isTextList) &&
+    absentOr(v.ownedCosmetics, isTextList) &&
+    absentOr(v.attemptLogs, isAttemptList) &&
+    absentOr(v.skillMastery, (m) => isRecord(m) && Object.values(m).every((x) => isRecord(x) && isAmount(x.pKnown) && isAmount(x.tier))) &&
+    absentOr(v.honeyToday, (h) => isRecord(h) && typeof h.day === "string" && isAmount(h.amount))
+  );
+}
+
+/**
+ * Reads the text this or an earlier version saved. Returns null when it is not a record Moye can trust,
+ * so the caller keeps the bytes and says so. It never repairs a wrong value into a right looking one.
+ *
+ * Earlier versions put sample children on every device. A sample nobody practised with is left out. One
+ * that holds answers, finished levels or outfits belongs to somebody now, so it stays.
+ */
+export function readSaved(raw: string): MoyeAppState | null {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return null;
+  }
+  if (!isRecord(parsed) || !goodProgress(parsed)) return null;
+  if (!absentOr(parsed.honeyBalance, isAmount) || !absentOr(parsed.streakDays, isAmount) || !absentOr(parsed.lessonLedger, isTextList)) return null;
+  const list = parsed.profiles ?? [];
+  if (!Array.isArray(list)) return null;
+  for (const p of list) {
+    if (!isRecord(p) || typeof p.id !== "string" || typeof p.name !== "string") return null;
+    if (!absentOr(p.honeyBalance, isAmount) || !absentOr(p.progress, (x) => isRecord(x) && goodProgress(x))) return null;
+  }
+
+  // IDs decide who is who. A nickname never does: two children can share one.
+  const renamed = (id: string) => SAMPLE_IDS[id] ?? id;
+  const activeId = typeof parsed.currentProfileId === "string" ? renamed(parsed.currentProfileId) : "";
+  const state = { ...EMPTY_STATE, ...parsed, currentProfileId: activeId } as MoyeAppState;
+  const used = (p: UserProfile) => {
+    const own: Partial<ProfileProgress> = p.id === activeId ? state : p.progress ?? {};
+    return Boolean(own.attemptLogs?.length || own.completedLevels?.length || own.ownedCosmetics?.length);
+  };
+  const profiles = (list as UserProfile[])
+    .map((p) => (renamed(p.id) === p.id ? p : { ...p, id: renamed(p.id) }))
+    .filter((p, i, all) => all.findIndex((q) => q.id === p.id) === i)
+    .filter((p) => !(p.id in SAMPLE_IDS) || used(p));
+
+  const active = profiles.find((p) => p.id === activeId);
+  if (active) return { ...state, profiles, activeProfileName: active.name };
+  // Whoever was active is gone. Their live progress must not land on the next child, who loads their own.
+  const next = profiles[0];
+  const blank: MoyeAppState = { ...EMPTY_STATE, profiles, lessonLedger: state.lessonLedger };
+  return next ? { ...blank, ...switchProfilePatch(blank, next), profiles } : blank;
+}
+
+let cachedRaw: string | null = null;
+let cachedState: MoyeAppState = EMPTY_STATE;
+/** Practice that lives only until the page closes, when this device cannot keep anything. */
+let held: MoyeAppState | null = null;
+
+/** ok: saved. empty: nothing saved yet. damaged: bytes exist but cannot be read, so nothing may overwrite
+ * them. unavailable: the browser keeps nothing. In the last two, practice carries on in memory only. */
 export type StorageStatus = "ok" | "empty" | "damaged" | "unavailable";
 let storageStatus: StorageStatus = "ok";
 
-/** What the last read found. "damaged" means bytes exist but cannot be read, so nothing may overwrite them. */
 export function getStorageStatus(): StorageStatus {
   return storageStatus;
 }
 
 export function getMoyeState(): MoyeAppState {
-  if (typeof window === "undefined") return DEFAULT_STATE;
+  if (typeof window === "undefined") return EMPTY_STATE;
   let raw: string | null;
   try {
     raw = localStorage.getItem(STORAGE_KEY);
+    // Version 1 is only read. The first save writes version 2 and leaves the old copy where it is.
     if (!raw) raw = localStorage.getItem("moye_global_state_v1");
   } catch {
-    // Blocked storage (private mode, disabled site data): the app runs, and nothing is kept.
     storageStatus = "unavailable";
-    return DEFAULT_STATE;
+    return held ?? EMPTY_STATE;
   }
   if (!raw) {
     storageStatus = "empty";
-    return DEFAULT_STATE;
+    return EMPTY_STATE;
   }
   if (raw === cachedRaw) {
     storageStatus = "ok";
     return cachedState;
   }
-  try {
-    const parsed = JSON.parse(raw);
-    const updatedProfiles = (parsed.profiles || DEFAULT_PROFILES)
-      .map((p: UserProfile) => {
-      if (p.id === "profile-ada") return { ...p, id: "profile-anjola", name: "Anjola" };
-      if (p.id === "profile-chidi") return { ...p, id: "profile-ayodeji", name: "Ayodeji" };
-      return p;
-    })
-    // the retired seeded profile, including a legacy "Ada" that was renamed to it
-    .filter((p: UserProfile) => p.id !== "profile-anjola");
-    // A nickname never identifies a seed. Two different children can share it.
-    const activeProfileName = parsed.currentProfileId === "profile-chidi"
-      ? "Ayodeji" : parsed.activeProfileName || "Ayodeji";
-    const currentProfileId =
-      parsed.currentProfileId === "profile-ada"
-        ? "profile-anjola"
-        : parsed.currentProfileId === "profile-chidi"
-        ? "profile-ayodeji"
-        : parsed.currentProfileId || "profile-ayodeji";
-
-    const activeStillExists = updatedProfiles.some((p: UserProfile) => p.id === currentProfileId);
-    const fallback = updatedProfiles[0];
-
-    cachedRaw = raw;
-    cachedState = {
-      ...DEFAULT_STATE,
-      ...parsed,
-      profiles: updatedProfiles,
-      activeProfileName: activeStillExists || !fallback ? activeProfileName : fallback.name,
-      currentProfileId: activeStillExists || !fallback ? currentProfileId : fallback.id,
-    };
-    storageStatus = "ok";
-    return cachedState;
-  } catch {
-    // Unreadable bytes. Keep them: the next write is refused until a learner chooses to set them aside.
+  const saved = readSaved(raw);
+  if (!saved) {
     storageStatus = "damaged";
-    return DEFAULT_STATE;
+    return held ?? EMPTY_STATE;
   }
+  cachedRaw = raw;
+  cachedState = saved;
+  storageStatus = "ok";
+  return cachedState;
 }
 
 /** Moves unreadable bytes to a separate key with a time stamp, then starts an empty record. Never deletes silently. */
@@ -317,6 +343,7 @@ export function setAsideDamagedState(now: number = Date.now()): boolean {
     localStorage.setItem(`${STORAGE_KEY}.damaged-${now}`, raw);
     localStorage.removeItem(STORAGE_KEY);
     cachedRaw = null;
+    held = null;
     storageStatus = "empty";
     return true;
   } catch {
@@ -324,24 +351,17 @@ export function setAsideDamagedState(now: number = Date.now()): boolean {
   }
 }
 
-/** Adds a lesson reward to the jar. Only what was earned today counts toward the daily cap. */
-export function earnHoney(seed: number, today: string = localDay()): HoneyRewardResult {
-  const current = getMoyeState();
-  const reward = computeHoneyReward(earnedToday(current.honeyToday, today), seed);
-  saveMoyeState({
-    honeyBalance: current.honeyBalance + reward.amount,
-    honeyToday: { day: today, amount: reward.newDailyTotal },
-  });
-  return reward;
+export interface WriteResult {
+  /** True only when the change is on the device. */
+  ok: boolean;
+  /** True when the change lasts until the page closes, because the device keeps nothing. */
+  held?: boolean;
+  state: MoyeAppState;
 }
 
-/** Writes a patch in one storage call. ok is false when the browser refused the write (full, blocked or private). */
-export function persistMoyeState(state: Partial<MoyeAppState>): { ok: boolean; state: MoyeAppState } {
+/** Writes a patch in one storage call. Unreadable bytes are never overwritten and a save is never claimed. */
+export function persistMoyeState(state: Partial<MoyeAppState>): WriteResult {
   const current = getMoyeState();
-  // Unreadable or blocked storage: refuse, so unreadable bytes are never overwritten and no save is claimed.
-  if (typeof window !== "undefined" && (storageStatus === "damaged" || storageStatus === "unavailable")) {
-    return { ok: false, state: current };
-  }
   const updated: MoyeAppState = { ...current, ...state };
   // Honey, streak and progress belong to the signed in profile. Write them back to that
   // profile on every save, or they are lost or shared with the next child to sign in.
@@ -355,6 +375,11 @@ export function persistMoyeState(state: Partial<MoyeAppState>): { ok: boolean; s
     );
   }
   if (typeof window === "undefined") return { ok: true, state: updated };
+  if (storageStatus === "damaged" || storageStatus === "unavailable") {
+    held = updated;
+    window.dispatchEvent(new Event("moye_state_updated"));
+    return { ok: false, held: true, state: updated };
+  }
   try {
     const serialized = JSON.stringify(updated);
     localStorage.setItem(STORAGE_KEY, serialized);
@@ -364,7 +389,7 @@ export function persistMoyeState(state: Partial<MoyeAppState>): { ok: boolean; s
     window.dispatchEvent(new Event("moye_state_updated"));
     return { ok: true, state: updated };
   } catch {
-    // Storage unavailable: the cache keeps the last saved state.
+    // Full or refused: the last saved state stands.
     return { ok: false, state: current };
   }
 }
@@ -387,7 +412,7 @@ export function useMoyeStore() {
   const state = useSyncExternalStore(
     subscribeMoyeStore,
     getMoyeState,
-    () => DEFAULT_STATE
+    () => EMPTY_STATE
   );
   const mounted = useSyncExternalStore(
     () => () => {},
@@ -395,95 +420,13 @@ export function useMoyeStore() {
     () => false
   );
 
-  const spendHoney = useCallback((amount: number): boolean => {
-    const current = getMoyeState();
-    if (current.honeyBalance < amount) return false;
-    saveMoyeState({ honeyBalance: current.honeyBalance - amount });
-    return true;
-  }, []);
 
-  const logAttempt = useCallback((attempt: Omit<AttemptLog, "id" | "timestamp">) => {
-    const current = getMoyeState();
-    const newLog: AttemptLog = {
-      ...attempt,
-      id: `att-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-      timestamp: Date.now(),
-    };
-    saveMoyeState({ attemptLogs: [...current.attemptLogs, newLog] });
-  }, []);
 
-  const updateSkillMastery = useCallback((skillId: string, pKnown: number, tier: number) => {
-    const current = getMoyeState();
-    saveMoyeState({
-      skillMastery: {
-        ...current.skillMastery,
-        [skillId]: { pKnown, tier },
-      },
-    });
-  }, []);
 
-  const completeLevelAndUnlockNext = useCallback((levelId: string) => {
-    const current = getMoyeState();
-    const completedSet = new Set(current.completedLevels);
-    completedSet.add(levelId);
 
-    const unlockedSet = new Set(current.unlockedLevels);
-    unlockedSet.add(levelId);
 
-    // Maths and reading levels are separate tracks; unlock the next one on the same track.
-    const track = READING_LEVEL_SEQUENCE.includes(levelId) ? READING_LEVEL_SEQUENCE : LEVEL_SEQUENCE;
-    const currentIndex = track.indexOf(levelId);
-    let nextLevelId = levelId;
-    if (currentIndex !== -1 && currentIndex + 1 < track.length) {
-      nextLevelId = track[currentIndex + 1];
-      unlockedSet.add(nextLevelId);
-    }
 
-    saveMoyeState({
-      completedLevels: Array.from(completedSet),
-      unlockedLevels: Array.from(unlockedSet),
-      currentLevelId: nextLevelId,
-    });
-  }, []);
 
-  const setCurrentLevel = useCallback((levelId: string) => {
-    saveMoyeState({ currentLevelId: levelId });
-  }, []);
-
-  /** Raw patch write, for callers that need to set several fields at once. */
-  const saveState = useCallback((patch: Partial<MoyeAppState>) => {
-    saveMoyeState(patch);
-  }, []);
-
-  const buyAndEquipCosmetic = useCallback((id: string, cost: number, category: "hat" | "glasses" | "scarf" | "pet" | "decor") => {
-    const current = getMoyeState();
-    if (current.honeyBalance < cost && !current.ownedCosmetics.includes(id)) return false;
-
-    const newBalance = current.ownedCosmetics.includes(id) ? current.honeyBalance : current.honeyBalance - cost;
-    const newOwned = current.ownedCosmetics.includes(id) ? current.ownedCosmetics : [...current.ownedCosmetics, id];
-    
-    const patch: Partial<MoyeAppState> = {
-      honeyBalance: newBalance,
-      ownedCosmetics: newOwned,
-    };
-    if (category === "hat") patch.equippedHat = id;
-    if (category === "glasses") patch.equippedGlasses = id;
-    if (category === "scarf") patch.equippedScarf = id;
-    if (category === "pet") patch.equippedPet = id;
-    if (category === "decor") patch.equippedDecor = id;
-
-    saveMoyeState(patch);
-    return true;
-  }, []);
-
-  const toggleEquipCosmetic = useCallback((id: string, category: "hat" | "glasses" | "scarf" | "pet" | "decor") => {
-    const current = getMoyeState();
-    if (category === "hat") saveMoyeState({ equippedHat: current.equippedHat === id ? null : id });
-    if (category === "glasses") saveMoyeState({ equippedGlasses: current.equippedGlasses === id ? null : id });
-    if (category === "scarf") saveMoyeState({ equippedScarf: current.equippedScarf === id ? null : id });
-    if (category === "pet") saveMoyeState({ equippedPet: current.equippedPet === id ? null : id });
-    if (category === "decor") saveMoyeState({ equippedDecor: current.equippedDecor === id ? null : id });
-  }, []);
 
   const removeProfile = useCallback((profileId: string) => {
     const current = getMoyeState();
@@ -495,8 +438,8 @@ export function useMoyeStore() {
     const current = getMoyeState();
     const found = current.profiles.find((p) => p.id === profileId);
     if (!found) return false;
-    saveMoyeState(switchProfilePatch(current, found));
-    return true;
+    const wrote = persistMoyeState(switchProfilePatch(current, found));
+    return wrote.ok || Boolean(wrote.held);
   }, []);
 
   const createProfile = useCallback((data: {
@@ -508,7 +451,7 @@ export function useMoyeStore() {
     placement?: PlacementResult;
   }) => {
     const current = getMoyeState();
-    const cleanName = data.name.trim() || "Anjola";
+    const cleanName = data.name.trim() || `Learner ${current.profiles.length + 1}`;
     const newProfile: UserProfile = {
       id: `profile-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       name: cleanName,
@@ -521,25 +464,13 @@ export function useMoyeStore() {
       email: data.email || "",
     };
     const next = switchProfilePatch(current, newProfile);
-    saveMoyeState({
-      ...next,
-      profiles: [...next.profiles!, newProfile],
-    });
-    return newProfile;
+    const wrote = persistMoyeState({ ...next, profiles: [...next.profiles!, newProfile] });
+    return wrote.ok || wrote.held ? newProfile : null;
   }, []);
 
   return {
     state,
     mounted,
-    earnHoney,
-    spendHoney,
-    logAttempt,
-    updateSkillMastery,
-    completeLevelAndUnlockNext,
-    setCurrentLevel,
-    saveState,
-    buyAndEquipCosmetic,
-    toggleEquipCosmetic,
     signInProfile,
     removeProfile,
     createProfile,

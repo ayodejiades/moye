@@ -1,5 +1,6 @@
 "use client";
 
+import { fixtureMode } from "@/lib/fixture-mode";
 import { createContext, useContext, useState, useEffect, ReactNode } from "react";
 import { stop } from "@/lib/speak";
 
@@ -71,6 +72,11 @@ export function AccessibilityProvider({ children }: { children: ReactNode }) {
   // Apply saved settings once, after mount. Syncing from localStorage (an external system) is
   // exactly what an effect is for, and doing it during render breaks hydration.
   /* eslint-disable react-hooks/set-state-in-effect */
+  // A recording script can ask for marked answers on any page, before the first question is on screen.
+  useEffect(() => {
+    fixtureMode();
+  }, []);
+
   useEffect(() => {
     const s = getInitialA11ySettings();
     if (s) {

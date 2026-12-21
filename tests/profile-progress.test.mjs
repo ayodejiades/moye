@@ -9,7 +9,8 @@ globalThis.localStorage = {
 };
 globalThis.window = { dispatchEvent() {}, addEventListener() {}, removeEventListener() {} };
 
-const { earnHoney, getMoyeState, saveMoyeState, switchProfilePatch } = await import("../lib/moye-store.ts");
+const { commitLessonAnswer } = await import("../lib/lesson-commit.ts");
+const { getMoyeState, saveMoyeState, switchProfilePatch } = await import("../lib/moye-store.ts");
 
 function signIn(id) {
   const current = getMoyeState();
@@ -17,7 +18,12 @@ function signIn(id) {
 }
 
 test("each profile keeps its own honey and progress", () => {
-  const firstId = getMoyeState().currentProfileId;
+  const firstId = "p1";
+  saveMoyeState({
+    profiles: [{ id: firstId, name: "First", role: "learner", curriculum: "ng-ube", theme: "space", honeyBalance: 0, streakDays: 0 }],
+    currentProfileId: firstId,
+    activeProfileName: "First",
+  });
   saveMoyeState({ honeyBalance: 40, completedLevels: ["s1"], unlockedLevels: ["s1", "s2", "r1"] });
 
   const second = { id: "p2", name: "Second", role: "learner", curriculum: "ng-ube", theme: "space", honeyBalance: 15, streakDays: 4 };
@@ -41,6 +47,16 @@ test("each profile keeps its own honey and progress", () => {
   assert.equal(now.honeyBalance, 20);
   assert.deepEqual(now.completedLevels, ["r1"]);
 });
+
+let tap = 0;
+/** One right answer through the real lesson path, so the cap is tested where children meet it. */
+function earnHoney(seed, day) {
+  tap += 1;
+  return commitLessonAnswer({
+    eventId: `tap-${tap}`, profileId: getMoyeState().currentProfileId, runId: `s1:${day}:${tap}`, levelId: "s1", questionId: `q-${tap}`,
+    skillId: "count-within-10", optionId: "a", isCorrect: true, seed, day, levelDone: false, levelCounts: true, at: Date.parse(`${day}T09:00:00Z`),
+  }).reward;
+}
 
 test("the daily cap counts today's honey, not the jar, and each child has their own", () => {
   saveMoyeState({ honeyBalance: 200, honeyToday: null });

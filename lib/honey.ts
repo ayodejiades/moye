@@ -119,6 +119,17 @@ export function earnedToday(record: HoneyDay | null | undefined, today: string):
   return record?.day === today ? record.amount : 0;
 }
 
+/**
+ * The day to count a reward on. A device clock that slips back over midnight stays on the later day it
+ * already recorded, so the cap does not start again. Further back than one day means the clock was
+ * wrong before, and the learner should not wait for a date that may never come.
+ */
+export function rewardDay(record: HoneyDay | null | undefined, today: string): string {
+  if (!record) return today;
+  const ahead = Date.parse(`${record.day}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`);
+  return ahead === 86_400_000 ? record.day : today;
+}
+
 export interface HiveCosmetic {
   id: string;
   name: string;

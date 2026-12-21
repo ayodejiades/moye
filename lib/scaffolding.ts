@@ -9,6 +9,8 @@
  * tests pin down.
  */
 
+import { AUTHORED_EXAMPLES, kindOf } from "./worked-examples";
+
 /** Tiers that still get the full worked steps. */
 export const SUPPORTED_TIERS: readonly number[] = [1];
 /** Tier that gets the steps hidden but the example prompt still read aloud. */
@@ -41,18 +43,19 @@ export interface ScaffoldPlan {
 /**
  * Picks the question to work through as the example.
  *
- * It must be a DIFFERENT question from the one the child is about to answer. Showing the
- * solved version of the very same question gives the answer away and turns the "try one"
- * into copying. Same skill, so the idea carries over; a different id, so the answer does
- * not. Prefers the question furthest from the current one so the child is least likely to
- * see it again soon. Returns null when the skill has no second question, in which case no
- * example is shown at all (better none than a leaked answer).
+ * It must be a DIFFERENT question from the one the child is about to answer, or the "try one" becomes
+ * copying, and it must ask for the same thing: a first sound question gets a first sound example. An
+ * example written for this question comes first, then another question of the same kind, no harder if
+ * there is one. Returns null when neither exists: no example is better than one that misleads.
  */
-export function pickExampleSource<T extends { id: string; skillId: string; tier: number }>(
+export function pickExampleSource<T extends { id: string; skillId: string; tier: number; promptTemplate?: string }>(
   questions: readonly T[],
-  current: { id: string; skillId: string; tier: number },
+  current: { id: string; skillId: string; tier: number; promptTemplate?: string },
 ): T | null {
-  const others = questions.filter((q) => q.skillId === current.skillId && q.id !== current.id);
+  const authored = AUTHORED_EXAMPLES[current.id];
+  if (authored) return authored as unknown as T;
+  const kind = kindOf(current);
+  const others = questions.filter((q) => q.skillId === current.skillId && q.id !== current.id && kindOf(q) === kind);
   if (others.length === 0) return null;
   const sameOrEasier = others.filter((q) => q.tier <= current.tier);
   const pool = sameOrEasier.length > 0 ? sameOrEasier : others;

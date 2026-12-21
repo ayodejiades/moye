@@ -60,6 +60,7 @@ export default function OfflinePage() {
   const readiness = readinessOf(status, supported);
   const core = status?.packs.core;
   const voice = status?.packs.voice;
+  const scenery = status?.packs.scenery;
   const busy = load !== "done";
 
   return (
@@ -103,6 +104,12 @@ export default function OfflinePage() {
                 <dd>
                   {voice.saved} of {voice.files} saved. {voice.ready ? "Complete." : "Without them the device voice reads each line."}
                 </dd>
+              </div>
+            )}
+            {scenery && (
+              <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4">
+                <dt className="font-bold">Dinosaur and space scenery ({formatMegabytes(scenery.bytes)})</dt>
+                <dd>{scenery.saved} of {scenery.files} saved. Pictures for the front page only. They save as you see them.</dd>
               </div>
             )}
           </dl>

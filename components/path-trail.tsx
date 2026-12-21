@@ -1,25 +1,29 @@
 import Link from "next/link";
 import { ChildMoyo } from "@/components/child-moyo";
 import { CheckIcon, LockIcon } from "@/components/ui/svg-icons";
+import { MoyoScene, type Place } from "@/components/moyo-scene";
 import type { Level } from "@/lib/levels";
 import type { LevelStatus } from "@/lib/level-status";
 
 /** A winding trail of stepping stones. Stones sit 22% in from each side in turn. */
 export function PathTrail({
   title,
+  place,
   levels,
   statusOf,
   focusId,
 }: {
   title: string;
+  place: Place;
   levels: Level[];
   statusOf: (id: string) => LevelStatus;
   focusId: string | null;
 }) {
   return (
-    <section aria-label={title} className="rounded-3xl bg-[color-mix(in_srgb,var(--teal-500)_16%,var(--paper))] px-2 py-6">
-      <h2 className="mb-6 text-center text-2xl font-bold">{title}</h2>
-      <ol className="flex flex-col">
+    <section aria-label={title} className="rounded-3xl overflow-hidden bg-[var(--trail)] pb-6">
+      <MoyoScene place={place} />
+      <h2 className="px-2 py-6 text-center text-2xl font-bold">{title}</h2>
+      <ol className="flex flex-col px-2">
         {levels.map((level, i) => (
           <Stone
             key={level.id}
@@ -60,13 +64,14 @@ function Stone({ level, status, focus, left, last }: {
   );
 
   const words = (
-    <span className={`flex min-w-0 flex-col gap-1 ${left ? "text-left" : "items-end text-right"}`}>
+    <span className={`flex min-w-0 flex-col gap-1 bg-[var(--trail)] py-1 ${left ? "text-left" : "items-end text-right"}`}>
       <span className={`text-lg font-bold ${later ? "text-[var(--fg-muted)]" : ""}`}>{level.title}</span>
       <span className="text-base text-[var(--fg-muted)]">{later ? "Later" : level.subtitle}</span>
     </span>
   );
 
-  const row = `relative flex flex-wrap items-center gap-2 ${left ? "" : "flex-row-reverse"}`;
+  // The words sit on the trail colour, so the dotted path passes behind them and never through a word.
+  const row = `relative flex items-center gap-2 ${left ? "" : "flex-row-reverse"}`;
   const inset = left ? { paddingLeft: "calc(22% - 56px)" } : { paddingRight: "calc(22% - 56px)" };
 
   return (
@@ -87,7 +92,7 @@ function Stone({ level, status, focus, left, last }: {
       {focus ? (
         <div aria-current="step" className={row} style={inset}>
           {stone}
-          <span className={`flex min-w-0 flex-col gap-3 ${left ? "items-start" : "items-end"}`}>
+          <span className={`flex min-w-0 flex-col gap-3 bg-[var(--trail)] py-2 ${left ? "items-start" : "items-end"}`}>
             {words}
             <Link href={href} className="btn-3d btn-3d-plum w-32 max-w-full text-base">
               Start

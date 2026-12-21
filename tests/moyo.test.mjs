@@ -4,7 +4,8 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { Box3, Scene, Vector3 } from "three";
 import { ChildMoyo } from "../components/child-moyo.tsx";
-import { StillMeadow } from "../components/hive/moyo-meadow.tsx";
+import { FittingRoom } from "../components/hive/fitting-room.tsx";
+import { AccessibilityProvider } from "../lib/accessibility-context.tsx";
 import { MoyoMascot } from "../components/moyo-mascot.tsx";
 import { stillZoneAt } from "../components/landing/moyo-still.tsx";
 import { Kit } from "../components/landing/stage/kit.ts";
@@ -48,13 +49,15 @@ test("the still recognises Moyo's nose, ears, head, tummy and both paws without 
   for (const x of [200, 400]) assert.equal(stillZoneAt(x, 755), "foot");
 });
 
-test("the Hive keeps its meadow and cheer button when using a still", () => {
-  for (const [cheers, pose] of [[0, "smile"], [1, "cheer"]]) {
-    const markup = render(StillMeadow, { cheers });
-    assert.match(markup, /<button[^>]*aria-label="Cheer with Moyo"/);
-    assert.ok(markup.includes('src="/moyo/meadow.webp"'));
-    assert.ok(markup.includes(`src="/moyo/${pose}.webp"`));
-  }
+test("the Hive shows the chosen outfit and a cheer button before any 3D has loaded", () => {
+  const look = { equippedHat: "hat-acorn", equippedGlasses: null, equippedScarf: "scarf-teal", equippedPet: null, equippedDecor: "decor-bookshelf" };
+  const markup = renderToStaticMarkup(
+    createElement(AccessibilityProvider, null, createElement(FittingRoom, { look, cheers: 0, flat: false, onFlat() {} })),
+  );
+  assert.match(markup, /<button[^>]*aria-label="Cheer with Moyo"/);
+  assert.ok(markup.includes('data-cosmetic="hat-acorn"'));
+  assert.ok(markup.includes('data-cosmetic="scarf-teal"'));
+  assert.match(markup, /Picture view/);
 });
 
 test("the 3D cheer lifts both paws above their shoulders, then returns them to rest", () => {

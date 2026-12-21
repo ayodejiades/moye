@@ -3,12 +3,13 @@
 import { Suspense, useCallback, useEffect, useReducer, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { AdultAccess } from "@/components/adult-access";
+import { AdultAccess, type Intent } from "@/components/adult-access";
 import { ComfortButton } from "@/components/comfort-button";
 import { PlacementQuiz, PlacementSummary } from "@/components/placement-quiz";
 import { MoyoScene } from "@/components/moyo-scene";
 import { MoyoStill } from "@/components/landing/moyo-still";
 import { useAccessibility } from "@/lib/accessibility-context";
+import { googleIsOn, liveGoogle } from "@/lib/adult-google";
 import { CONTENT_LENSES } from "@/lib/content.generated";
 import { planRestore, restorePatch, type RestorePlan } from "@/lib/learner-restore";
 import { exportProfileCopy, getMoyeState, getStorageStatus, persistMoyeState, useMoyeStore } from "@/lib/moye-store";
@@ -28,6 +29,13 @@ const THEMES = [
   { id: "space", name: "Space", Icon: RocketIcon, place: "sky" },
 ] as const;
 
+/** Looked up when pressed, so the account library loads only for a grown up who asked for it. */
+const beginGoogle = async (intent: Intent) => {
+  const google = liveGoogle();
+  if (!google) throw Error("off");
+  await google.begin(intent);
+};
+
 const textLink = "inline-flex min-h-14 items-center text-base font-semibold text-[var(--plum-700)] hover:underline";
 
 function StartJourney({ entry }: { entry?: "signin"|"signup" }) {
@@ -37,6 +45,8 @@ function StartJourney({ entry }: { entry?: "signin"|"signup" }) {
   const {reducedMotion} = useAccessibility();
   const { state, signInProfile, removeProfile, createProfile, mounted } = useMoyeStore();
   const storageStatus = getStorageStatus();
+  /** Copies, restore and removal are grown up jobs, so a child choosing a profile does not meet them. */
+  const [caring, setCaring] = useState(false);
   const [removing, setRemoving] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
   const keepRef = useRef<HTMLButtonElement>(null);
@@ -104,7 +114,11 @@ function StartJourney({ entry }: { entry?: "signin"|"signup" }) {
     if (!mounted || saving.current) return;
     saving.current = true;
     const name = draft.name.trim() || `Learner ${state.profiles.length+1}`;
-    createProfile({ ...draft, name, role: "learner", placement });
+    if (!createProfile({ ...draft, name, role: "learner", placement })) {
+      saving.current = false;
+      setNotice("This device is full, so the profile was not saved. Free some space, then try again.");
+      return;
+    }
     router.push(`/lesson?level=${placement?.startingLevelId ?? "s1"}`);
   };
 
@@ -175,7 +189,7 @@ function StartJourney({ entry }: { entry?: "signin"|"signup" }) {
                   type="button"
                   data-demo={`theme-${theme.id}`}
                   onClick={() => send({ type: "theme", theme: theme.id })}
-                  className="theme-choice btn-3d btn-3d-card h-auto min-h-24 gap-2 text-xl sm:flex-col"
+                  className="theme-choice btn-3d btn-3d-card h-auto min-h-24 justify-start gap-4 text-xl sm:flex-col sm:justify-center"
                 >
                   <div className="w-24 max-w-full shrink-0">
                     <MoyoScene place={theme.place} quiet={reducedMotion}>
@@ -195,6 +209,7 @@ function StartJourney({ entry }: { entry?: "signin"|"signup" }) {
           <PlacementQuiz lens={start.draft.curriculum} themeId={start.draft.theme} onSkip={() => begin(start.draft)} onFinish={scored} />
         )}
 
+        {start.at !== "profiles" && notice && <p role="alert" className="text-center text-base font-semibold">{notice}</p>}
         {start.at === "result" && (
           <PlacementSummary result={start.placement} onContinue={() => begin(start.draft, start.placement)} />
         )}
@@ -214,7 +229,8 @@ function StartJourney({ entry }: { entry?: "signin"|"signup" }) {
               <div className="flex w-full flex-col gap-3">
                 {state.profiles.map((profile, i) => {
                   const Avatar = i % 2 === 0 ? AdaAvatar : ChidiAvatar;
-                  const label = `${profile.name}, profile ${i + 1}`;
+                  const shared = state.profiles.filter((p) => p.name === profile.name).length > 1;
+                  const label = shared ? `${profile.name}, profile ${i + 1}` : profile.name;
                   return (
                     <div key={profile.id} className="flex flex-col gap-2">
                       <button
@@ -228,7 +244,7 @@ function StartJourney({ entry }: { entry?: "signin"|"signup" }) {
                           <Avatar size={40} />
                         </span>
                         <span className="min-w-0 flex-1 break-words text-left">{profile.name}
-                          <span className="block text-base font-normal">{profile.id==="profile-ayodeji"?"Sample profile":`Profile ${i+1}`}</span>
+                          {shared && <span className="block text-base font-normal">Profile {i + 1}</span>}
                         </span>
                       </button>
                       {removing === profile.id ? (
@@ -240,7 +256,7 @@ function StartJourney({ entry }: { entry?: "signin"|"signup" }) {
                             <button type="button" onClick={() => { const ok = removeProfile(profile.id); setRemoving(null); setNotice(ok ? `${label} was removed from this device.` : `${label} could not be removed because this device cannot save changes right now.`); }} className="btn-3d btn-3d-card text-base">Remove</button>
                           </div>
                         </div>
-                      ) : (
+                      ) : caring && (
                         <div className="flex flex-wrap gap-x-6">
                           <button type="button" onClick={() => saveCopy(profile.id, profile.name)} className={textLink}>Save a copy of {label}</button>
                           <button type="button" onClick={() => setRemoving(profile.id)} className={textLink}>Remove {label}</button>
@@ -255,7 +271,10 @@ function StartJourney({ entry }: { entry?: "signin"|"signup" }) {
             )}
 
             <p role="status" className="min-h-6 text-center text-base">{notice}</p>
-            <div className="flex w-full flex-col items-center gap-2">
+            <button type="button" aria-expanded={caring} onClick={() => { setCaring(!caring); setRemoving(null); setPlan(null); setRestoreError(""); }} className={textLink}>
+              {caring ? "Done looking after profiles" : "Look after profiles, for grown ups"}
+            </button>
+            <div className={`w-full flex-col items-center gap-2 ${caring ? "flex" : "hidden"}`}>
               <input ref={pickRef} id="restore-file" aria-label="Choose a saved Moye copy" tabIndex={-1} type="file" accept="application/json,.json" className="sr-only" onChange={(e) => void chooseFile(e.target.files?.[0])} />
               <button type="button" onClick={() => pickRef.current?.click()} className={textLink}>Restore a saved copy</button>
               {restoreError && <p role="alert" className="w-full rounded-2xl border border-[var(--plum-700)] bg-white p-4 text-base font-semibold">{restoreError} Nothing was changed.</p>}
@@ -289,7 +308,7 @@ function StartJourney({ entry }: { entry?: "signin"|"signup" }) {
             <div data-demo="profiles-note" className="w-full rounded-3xl bg-[var(--plum-100)] p-6 text-base">
               <p className="font-bold">Profiles stay in this browser</p>
               <p className="mt-2">
-                Moye has no accounts and no passwords. Anyone using this device can open these profiles, and they do
+                Moye needs no account or password to learn. Anyone using this device can open these profiles, and they do
                 not move to another device.
               </p>
             </div>
@@ -305,7 +324,7 @@ function StartJourney({ entry }: { entry?: "signin"|"signup" }) {
           </>
         )}
         {(start.at==="profiles" || start.at==="name") &&
-          <AdultAccess key={start.at} initial={start.at==="profiles"?"signin":"signup"} />}
+          <AdultAccess key={start.at} initial={start.at==="profiles"?"signin":"signup"} begin={googleIsOn ? beginGoogle : undefined} />}
       </main>
     </div>
   );

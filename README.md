@@ -218,7 +218,7 @@ Built in from the first screen rather than added after, and checked rather than 
   line guide, word highlight while reading aloud, Calm Motion, sound and voice speed.
 - Calm Motion and the operating system's reduced-motion setting both stop every animation, pause the
   ambient loops, and force revealed content visible.
-- **axe-core over 10 pages at 1280 and 375 px** fails the build on any serious or critical WCAG A or
+- **axe-core over 11 pages at 1280 and 375 px** fails the build on any serious or critical WCAG A or
   AA finding. It currently reports none. The first run reported 23 serious or critical violations
   across those pages, including dark body text on a plum button caused by an unlayered CSS rule
   outranking a Tailwind utility, and honey text at 4.03:1 on its own tint.
@@ -280,10 +280,10 @@ There is no model API key, because the app makes no model calls.
 | `pnpm dev` | start the app locally |
 | `pnpm build` | production build |
 | `pnpm start` | serve the production build |
-| `pnpm test` | unit tests for the decision logic (10) |
+| `pnpm test` | unit tests for the decision logic |
 | `pnpm test:landing` | landing page standards: motion, contrast, honesty, semantics (41) |
 | `pnpm test:features` | placement, review, scaffolding, energy, focus, classroom, content and the privacy promises (110) |
-| `pnpm test:demo-path` | walks the 20-step demo path online **and** with the network off |
+| `pnpm test:demo-path` | walks the 26-step demo path online **and** with the network off |
 | `pnpm test:keyboard` | completes a lesson with no mouse at all |
 | `pnpm test:a11y` | axe-core over 10 pages at 1280 and 375; fails on any serious or critical finding |
 | `pnpm test:landing:e2e` | browser probe at 1280, 768 and 375, with and without reduced motion |
@@ -313,12 +313,12 @@ pkill -9 -f "next-server" && DEMO_MODE=1 pnpm start -p 3111
 
 ```
 app/
-  page.tsx          landing, a 3D meadow with four toys that run the real rules
+  page.tsx          landing, one day in three worlds with four toys that run the real rules
   start/            name, country, placement quiz, theme
   learn/            path map, review cards, energy check-in
   lesson/           Focus Mode player, worked examples, read aloud
   done/             done for today
-  hive/             cosmetics bought with honey, saved as a PNG
+  hive/             the fitting room: preview, buy with honey, wear, save as a PNG
   grownups/         class list, plain weekly summary, printable page
   proof/            the decision logic run on committed cases
   privacy/          what is stored, with tests holding it to that

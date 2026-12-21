@@ -1,9 +1,10 @@
 /* global CACHE, PACKS */
-// Public Next export only. PACKS is {core:{files,bytes},voice:{files,bytes}} injected by tools/build-pages.mjs.
+// Public Next export only. PACKS is {core,voice,scenery}, each {files,bytes}, injected by tools/build-pages.mjs.
 //
 // core  : the app and every lesson. Installed all at once. If any file is wrong, the new
 //         release is thrown away and the release already running stays untouched.
 // voice : recordings. Optional. Saved on request or as a lesson opens. Never blocks an install.
+// scenery: the landing page's dinosaur and space pictures. Optional. Saved as they are seen.
 //
 // Nothing here deletes a cache it did not create (names start with "moye-static-").
 const META = "moye-meta";
@@ -105,7 +106,11 @@ self.addEventListener("message", event => {
 self.addEventListener("fetch", event => {
   const req = event.request;
   const url = new URL(req.url);
-  if (req.method !== "GET" || url.origin !== self.location.origin || url.pathname.startsWith("/api/")) return;
+  // The app router asks with HEAD whether a page moved before it opens it. Answering from the saved copy keeps
+  // links instant with no network.
+  if (!["GET", "HEAD"].includes(req.method) || url.origin !== self.location.origin || url.pathname.startsWith("/api/")) return;
+  // Sign in returns with a one time code in the address. Leave it entirely to the browser.
+  if (url.pathname.startsWith("/account-return")) return;
   let key = url.pathname;
   if (!assets.has(key) && !/%2f|%5c/i.test(key)) {
     try { key = decodeURI(key); } catch { return; }
@@ -133,12 +138,13 @@ self.addEventListener("fetch", event => {
       try {
         const live = await fetch(req);
         // Optional files fill the cache as they are used. A wrong type or error is passed on, never stored.
-        if (live.ok && packOf(key) !== "core" && typeIsRight(key, live.headers.get("content-type"))) {
+        if (live.ok && req.method === "GET" && packOf(key) !== "core" && typeIsRight(key, live.headers.get("content-type"))) {
           await cache.put(key, live.clone());
         }
         return live;
       } catch { return new Response("Reconnect to restore this lesson.",{status:503}); }
     }
+    if (req.method === "HEAD") return res;
     const range = req.headers.get("range");
     if (!range || !key.endsWith(".mp3")) return res;
     const bytes = await res.arrayBuffer();

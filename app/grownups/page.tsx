@@ -11,7 +11,8 @@ import {
 } from "@/lib/classroom";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useState } from "react";
 import { CONTENT_LENSES } from "@/lib/content.generated";
 import { ADVICE_WORDS, buildReport, WINDOW_DAYS } from "@/lib/grownups-report";
 import { SKILL_TITLES } from "@/lib/lesson-bank";
@@ -94,7 +95,6 @@ function ExampleReport() {
 
   return (
     <>
-        <div aria-hidden="true" className="landing-edge" data-land="desk" />
         <section data-demo="weekly-report" className="flex flex-col gap-5">
           {SAMPLE_CHILDREN.length > 1 && (
             <div className="flex flex-wrap gap-2 print:hidden">
@@ -132,6 +132,7 @@ function ExampleReport() {
             </button>
           </div>
 
+          <div role="region" aria-label="Example practice by skill" tabIndex={0} className="overflow-x-auto">
           <table className="w-full border-collapse text-left text-base">
             <thead>
               <tr className="border-b-2 border-[var(--border)]">
@@ -150,6 +151,7 @@ function ExampleReport() {
               ))}
             </tbody>
           </table>
+          </div>
         </section>
 
         {/* Classroom mode: the class list and who needs a hand today (features.md B6) */}
@@ -252,7 +254,7 @@ function RealReport() {
           {learners.map((p, i) => (
             <button key={p.id} type="button" aria-pressed={p.id === child.id} onClick={() => setChosen(p.id)}
               className={`btn-3d btn-3d-card text-base ${p.id === child.id ? "selected" : ""}`}>
-              {p.name}, profile {i + 1}
+              {learners.filter((q) => q.name === p.name).length > 1 ? `${p.name}, profile ${i + 1}` : p.name}
             </button>
           ))}
         </div>
@@ -282,8 +284,22 @@ function RealReport() {
               <span>Print</span>
             </button>
           </div>
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[34rem] border-collapse text-left text-base">
+          {/* Five columns do not fit a phone, so a phone gets the same counts as a short list. */}
+          <ul data-demo="report-cards" className="flex flex-col gap-3 sm:hidden print:hidden">
+            {report.rows.map((r) => (
+              <li key={r.skillId} className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4">
+                <h2 className="text-lg font-bold first-letter:uppercase">{nameOf(r.skillId)}</h2>
+                <dl className="mt-2 grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 text-base">
+                  <dt>Asked</dt><dd className="text-right font-bold">{r.offered}</dd>
+                  <dt>On their own</dt><dd className="text-right font-bold">{r.independentCorrect}{r.percent !== null && ` (${r.percent} percent)`}</dd>
+                  <dt>With help</dt><dd className="text-right font-bold">{r.assistedCorrect}</dd>
+                  <dt>Come back to</dt><dd className="text-right font-bold">{r.deferred}</dd>
+                </dl>
+              </li>
+            ))}
+          </ul>
+          <div className="hidden sm:block print:block">
+            <table className="w-full border-collapse text-left text-base">
               <caption className="sr-only">Practice by skill for {child.name}</caption>
               <thead>
                 <tr className="border-b-2 border-[var(--border)]">
@@ -327,13 +343,15 @@ function RealReport() {
   );
 }
 
-export default function GrownupsReportPage() {
-  const [example, setExample] = useState(false);
+function Report() {
+  // The landing page promises a sample, so it opens on one. Everyone else starts on this device's own report.
+  const asked = useSearchParams().get("example") === "1";
+  const [choice, setExample] = useState<boolean | null>(null);
+  const example = choice ?? asked;
   return (
     <div className="min-h-screen flex flex-col bg-[var(--paper)] text-[var(--plum-900)]">
       <AppHeader home="/" />
       <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-10 px-4 sm:px-6 py-8">
-        <div aria-hidden="true" className="landing-edge" data-land="desk" />
         {example ? (
           <>
             <p role="status" className="rounded-2xl border border-[var(--plum-700)] bg-white p-4 text-base font-semibold">
@@ -352,5 +370,13 @@ export default function GrownupsReportPage() {
         </div>
       </main>
     </div>
+  );
+}
+
+export default function GrownupsReportPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-[var(--paper)]" />}>
+      <Report />
+    </Suspense>
   );
 }

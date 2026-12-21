@@ -16,7 +16,7 @@ Status words: **checked** means a test or script in this repo exercises it and p
 | A worked example comes first, then fades | `/lesson/s1` | `lib/scaffolding.ts` | `tests/scaffolding.test.mjs` | 13, 0:36 |
 | Skills that slipped come back for review, capped | `/lesson/s1` | `lib/review.ts`, `lib/next-item.ts` | `tests/review.test.mjs`, `tests/due-review.test.mjs` | not in the demo |
 | Honey drops are capped at 50 a day | `/done`, `/proof` | `lib/honey.ts` | `tests/moye-features.test.mjs` | 25 and 26, 1:21 to 1:24 |
-| Previewing an outfit never spends honey; buying needs a confirm | `/hive`, `/hive/studio` | `lib/try-on.ts`, `lib/honey.ts` | `tests/try-on.test.mjs`, `tests/places.test.mjs` | 20 and 21, 0:57 to 1:00 |
+| Previewing an outfit never spends honey; buying needs a confirm | `/hive` | `lib/wardrobe.ts`, `lib/honey.ts` | `tests/wardrobe.test.mjs`, `tests/places.test.mjs` | 20 and 21, 0:57 to 1:00 |
 | No timer on the lesson path | every lesson route | there is no timing code there | `tests/no-timers.test.mjs` reads the lesson files for `setInterval`, `setTimeout` and countdown words. It covers the lesson path only, not the landing toys | 4, 0:09 |
 | Progress stays on this device and nothing is sent | all | `lib/moye-store.ts` | `tests/privacy.test.mjs` | not in the demo |
 | A full or blocked disk is reported and never overwrites unreadable saved data | `/lesson/*`, `/start` | `lib/moye-store.ts` (`persistMoyeState`, `setAsideDamagedState`) | `tests/storage-status.test.mjs` | not in the demo |
@@ -29,7 +29,8 @@ Status words: **checked** means a test or script in this repo exercises it and p
 | A failed update keeps the running release; open tabs keep their files | none | `tools/pages-cache.js` | `tests/offline-worker.test.mjs` | not in the demo |
 | The device can say what is really saved, and repair it | `/offline` | `tools/pages-cache.js`, `lib/offline-status.ts` | `tests/offline-worker.test.mjs`; browser run: delete two cached files, repair, save voices, go offline | not in the demo |
 | Dyslexia font, spacing, contrast and motion options | any lesson, Comfort button | `lib/accessibility-context.tsx` | `tests/a11y.e2e.mjs` (needs a running server); axe sweep with 0 violations at 360 and 1280 px | 18, 0:51 |
-| The 3D scenes and fitting room never block learning, and idle draws are zero | `/hive/studio` | `lib/scene-budget.ts`, `components/hive/fitting-stage.ts` | `tests/places.test.mjs`; `smoke.mjs --performance`: 0 idle draws, p95 about 34 ms on a desktop Mac | 20, 0:57 |
+| The 3D scenes and fitting room never block learning, and idle draws are zero | `/hive` | `lib/scene-budget.ts`, `components/hive/fitting-stage.ts` | `tests/places.test.mjs`; `smoke.mjs --performance`: 0 idle draws, p95 about 34 ms on a desktop Mac | 20, 0:57 |
+| The right answer is not always in the same place | `/lesson/s1` | `lib/option-order.ts` | `tests/answer-order.test.mjs` | not in the demo |
 
 ## Not claimed
 

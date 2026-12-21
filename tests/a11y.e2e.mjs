@@ -9,7 +9,7 @@
 // that one checks Moye's own house rules, this one checks the general WCAG rules.
 //
 // Needs: pnpm add -D @axe-core/playwright && npx playwright install chromium
-import { chromium } from "playwright";
+import { launch, withLearner } from "./e2e-browser.mjs";
 import AxeBuilder from "@axe-core/playwright";
 
 const BASE = process.env.BASE_URL ?? "http://localhost:3111";
@@ -35,13 +35,13 @@ const BLOCKING = new Set(["serious", "critical"]);
 let failures = 0;
 const summary = [];
 
-const browser = await chromium.launch();
+const browser = await launch();
 
 for (const viewport of [
   { width: 1280, height: 900, tag: "desktop" },
   { width: 375, height: 812, tag: "mobile" },
 ]) {
-  const context = await browser.newContext({ viewport });
+  const context = await withLearner(await browser.newContext({ viewport }));
 
   for (const target of PAGES) {
     const page = await context.newPage();

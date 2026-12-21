@@ -4,7 +4,8 @@
  * credit twice. The reward seed comes from the caller and must be stable for the question (not a clock),
  * so replaying the same answer gives the same drop. A tired session never completes a level. */
 import { DEFAULT_BKT_PARAMS, updatePKnown, type MasteryUpdateResult } from "./mastery";
-import { computeHoneyReward, earnedToday, type HoneyRewardResult } from "./honey";
+import { computeHoneyReward, earnedToday, rewardDay, type HoneyRewardResult } from "./honey";
+import { sparkAfterPractice } from "./streak";
 import { getMoyeState, LEVEL_SEQUENCE, persistMoyeState, READING_LEVEL_SEQUENCE, type AttemptLog, type MoyeAppState } from "./moye-store";
 
 export interface AnswerEvent {
@@ -67,7 +68,8 @@ function unlockAfter(levelId: string): { completed: string; next: string } {
 
 /** Pure: what this answer changes. Nothing is written here. */
 export function applyAnswer(state: MoyeAppState, ev: AnswerEvent): AnswerDecision {
-  const daily = earnedToday(state.honeyToday, ev.day);
+  const day = rewardDay(state.honeyToday, ev.day);
+  const daily = earnedToday(state.honeyToday, day);
   const refuse = (reason: "wrong-profile" | "bad-answer"): AnswerDecision => ({
     status: "refused", reason, reward: zeroReward(daily), mastery: null, patch: {},
   });
@@ -107,7 +109,7 @@ export function applyAnswer(state: MoyeAppState, ev: AnswerEvent): AnswerDecisio
   if (ev.isCorrect && !seen.has(keys.reward)) {
     reward = computeHoneyReward(daily, ev.seed);
     honeyBalance = state.honeyBalance + reward.amount;
-    honeyToday = { day: ev.day, amount: reward.newDailyTotal };
+    honeyToday = { day, amount: reward.newDailyTotal };
     newLedger.push(keys.reward);
   }
 
@@ -123,7 +125,13 @@ export function applyAnswer(state: MoyeAppState, ev: AnswerEvent): AnswerDecisio
     newLedger.push(completeKey);
   }
 
+  const spark = logged ? state.spark : sparkAfterPractice(state.spark, ev.day);
+
   const patch: Partial<MoyeAppState> = {};
+  if (spark && spark !== state.spark) {
+    patch.spark = spark;
+    patch.streakDays = spark.sparkCount;
+  }
   if (attemptLogs !== state.attemptLogs) patch.attemptLogs = attemptLogs;
   if (skillMastery !== state.skillMastery) patch.skillMastery = skillMastery;
   if (honeyBalance !== state.honeyBalance) patch.honeyBalance = honeyBalance;
@@ -142,8 +150,9 @@ export function commitLessonAnswer(ev: AnswerEvent): AnswerOutcome {
   const decision = applyAnswer(getMoyeState(), ev);
   const outcome: AnswerOutcome = { status: decision.status, reason: decision.reason, reward: decision.reward, mastery: decision.mastery };
   if (decision.status !== "applied") return outcome;
-  const { ok } = persistMoyeState(decision.patch);
-  if (ok) return outcome;
+  const { ok, held } = persistMoyeState(decision.patch);
+  // Held means the device keeps nothing and the screen already says so. Practice carries on.
+  if (ok || held) return outcome;
   return { ...outcome, status: "not-saved", reward: zeroReward(earnedToday(getMoyeState().honeyToday, ev.day)), mastery: null };
 }
 

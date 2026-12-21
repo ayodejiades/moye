@@ -39,9 +39,10 @@ test("[A01] unreadable bytes are kept byte for byte and a write is refused", () 
   mode = "normal";
   const state = getMoyeState();
   assert.equal(getStorageStatus(), "damaged");
-  assert.equal(state.honeyBalance, 24, "the app starts from defaults for display only");
+  assert.equal(state.profiles.length, 0, "nothing is made up to fill the gap");
   const outcome = persistMoyeState({ honeyBalance: 1 });
   assert.equal(outcome.ok, false);
+  assert.equal(outcome.held, true, "the change lasts until the page closes, and is not called saved");
   assert.equal(data.get(KEY), damaged, "the damaged bytes are never overwritten");
 });
 
@@ -74,7 +75,7 @@ test("[A01] blocked storage runs the app, reports unavailable and claims no save
   try {
     const state = getMoyeState();
     assert.equal(getStorageStatus(), "unavailable");
-    assert.equal(state.honeyBalance, 24);
+    assert.equal(state.profiles.length, 0);
     assert.equal(persistMoyeState({ honeyBalance: 1 }).ok, false);
   } finally {
     mode = "normal";

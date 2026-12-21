@@ -8,7 +8,7 @@
   "steps": [
     {
       "say": "Meet Moyo, a learning app that meets kids where they are",
-      "goto": "/",
+      "goto": "/?fixture=1",
       "waitMs": 3000
     },
     {

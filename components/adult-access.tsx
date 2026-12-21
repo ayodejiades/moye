@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 
 export type Intent = "signin"|"signup";
@@ -12,6 +12,12 @@ export function AdultAccess({begin,initial}: {begin?:Begin;initial:Intent}) {
   const [intent,setIntent]=useState(initial);
   const [status,setStatus]=useState<"ready"|"opening"|"failed"|"offline">("ready");
   const lock=useRef(false);
+  // Pressing Back from Google can restore this page exactly as it was left, mid opening.
+  useEffect(()=>{
+    const restored=(e:PageTransitionEvent)=>{if (e.persisted) {lock.current=false;setStatus("ready");}};
+    window.addEventListener("pageshow",restored);
+    return ()=>window.removeEventListener("pageshow",restored);
+  },[]);
   const joining=intent==="signup";
   const title=joining?"Sign up with Google":"Sign in with Google";
   const start=async()=>{
@@ -24,7 +30,7 @@ export function AdultAccess({begin,initial}: {begin?:Begin;initial:Intent}) {
   };
   return (
     <details className="w-full rounded-2xl border border-[var(--border)] bg-white p-4">
-      <summary className="min-h-14 cursor-pointer py-3 text-xl font-semibold">For grown ups</summary>
+      <summary className="min-h-14 cursor-pointer py-3 text-xl font-semibold">Google account, for grown ups</summary>
       <div className="grid gap-3">
         <h2 className="text-2xl font-bold">{joining?"Create an adult account":"Open an adult account"}</h2>
         <p className="text-base">{begin?"Google may create an adult account on your first visit. No learner is linked automatically.":

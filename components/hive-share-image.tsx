@@ -31,7 +31,7 @@ export function HiveShareImage() {
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = `moye-hive-${(state.activeProfileName || "moyo").toLowerCase().replace(/[^a-z0-9]+/g, "-")}.png`;
+      link.download = "moyo-hive.png";
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -63,7 +63,6 @@ export function HiveShareImage() {
 }
 
 type HiveState = {
-  activeProfileName: string;
   honeyBalance: number;
   equippedHat: string | null;
   equippedGlasses: string | null;
@@ -118,7 +117,7 @@ function loadImage(src: string): Promise<HTMLImageElement> {
 
 /**
  * Draws the hive card: Moyo as shown on the hive page (the 3D photograph when one exists
- * for the outfit, else the drawing), the room decor, the name and the honey.
+ * for the outfit, else the drawing), the room decor and the honey.
  */
 export async function renderHiveImage(state: HiveState): Promise<Blob> {
   const hat = hatIn3D(state.equippedHat);
@@ -170,12 +169,12 @@ export async function renderHiveImage(state: HiveState): Promise<Blob> {
   ctx.drawImage(img, 0, 0, SIZE, SIZE);
   if (photo) ctx.drawImage(photo, 207, 110, 225, 300);
 
-  const name = state.activeProfileName.trim() || "Moyo";
   ctx.textAlign = "center";
   ctx.textBaseline = "alphabetic";
   ctx.fillStyle = "#2A1B4D";
   ctx.font = `700 36px ${family}`;
-  ctx.fillText(`${name}'s hive`, SIZE / 2, 470, SIZE - 120);
+  // No child's name: a saved picture gets passed around.
+  ctx.fillText("Moyo's hive", SIZE / 2, 470, SIZE - 120);
 
   ctx.fillStyle = "#594875";
   ctx.font = `500 26px ${family}`;

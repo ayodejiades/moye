@@ -27,23 +27,23 @@ test("all sixteen settings are indexed 3D geometry with depth and valid cameras"
     g.dispose();mesh.material.dispose();
   }
 });
-test("one local still per scene and five optional angles fit the shared art budget",async()=>{
+test("one local still per room and five optional angles fit the shared art budget, and no unused strip ships",async()=>{
   const names=readdirSync("public/scenes").filter(n=>!n.startsWith("."));
-  assert.equal(names.length,21);
+  assert.equal(names.length,15);
   let bytes=0;
   const files=new Set();
-  for(const id of worlds){
+  for(const id of worlds.filter(id=>!isStrip(id))){
     const alt=["pitch","sky","ridge","library","lagoon"].includes(id);
     for(const suffix of alt?["","-turn"]:[""]){
-      const p="public/scenes/"+(isStrip(id)?"edge-":"")+id+suffix+".webp";
+      const p="public/scenes/"+id+suffix+".webp";
       const info=await sharp(p).metadata();
-      assert.deepEqual([info.format,info.width,info.height],isStrip(id)?["webp",720,92]:["webp",640,360]);
+      assert.deepEqual([info.format,info.width,info.height],["webp",640,360]);
       assert.ok(statSync(p).size<=24000,p);
       bytes+=statSync(p).size;
       files.add(readFileSync(p).toString("base64"));
     }
   }
-  assert.equal(files.size,21);
+  assert.equal(files.size,15);
   assert.ok(bytes<=220000);
 });
 test("no room renderer in ordinary entry, learning or adult views",()=>{

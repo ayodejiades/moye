@@ -22,6 +22,12 @@ Slowest steps after the fix: step 11 (the placement result, about 1.3 s), then s
 2. **Offline, background prefetches fail.** Next prefetches pages that links point to. Offline the worker leaves those
    requests alone and they fail, which logs two console errors. Nothing on screen changes. They would show in developer tools.
 
+## Run again on 21 December 2026
+
+After the landing page, Hive, lesson and answer order changes, all 26 steps passed online and with the network off, on the
+same Mac and browser. Step 1 now opens `/?fixture=1`, because a normal visit no longer starts with a sample learner.
+The background prefetch errors above are fixed: the worker now answers those requests from its saved files.
+
 ## What this does not show
 
 - Not a phone. Not a slow network. Not iOS. One browser, one machine, loopback, and a simulated disconnect.

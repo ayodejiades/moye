@@ -1,4 +1,5 @@
-import { CheckIcon, RetryIcon } from "@/components/ui/svg-icons";
+import { CheckIcon, RetryIcon, SpeakerIcon } from "@/components/ui/svg-icons";
+import { answerMark } from "@/lib/fixture-mode";
 import type { Turn } from "@/lib/lesson-turn";
 
 export function AnswerList({
@@ -24,7 +25,7 @@ export function AnswerList({
           <button
             type="button"
             data-answer
-            data-demo={option.isCorrect ? "answer-right" : "answer-wrong"}
+            data-demo={answerMark(option.isCorrect)}
             aria-pressed={picked}
             aria-disabled={turn.phase === "right"}
             aria-keyshortcuts={String(i + 1)}
@@ -35,8 +36,8 @@ export function AnswerList({
             {right && <CheckIcon size={24} />}
             {missed && <RetryIcon size={24} />}
           </button>
-          <button type="button" className="btn-3d btn-3d-card min-h-14 min-w-14 text-base" aria-label={`Hear choice ${i + 1}`}
-            onClick={() => onHear(option.text)}>Hear</button>
+          <button type="button" className="btn-3d btn-3d-card min-h-14 min-w-14 shrink-0 text-base" aria-label={`Hear choice ${i + 1}: ${option.text}`}
+            onClick={() => onHear(option.text)}><SpeakerIcon size={22} /></button>
           </div>
         );
       })}
