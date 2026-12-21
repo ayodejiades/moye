@@ -66,7 +66,7 @@ export function ClimbToy() {
   };
 
   return (
-    <ToyCard place="trail"
+    <ToyCard
       tone="night"
       title="It moves to meet you."
       body="Get a few right and Moyo climbs. Get one wrong and the next is kinder."

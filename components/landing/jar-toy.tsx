@@ -34,12 +34,12 @@ export function JarToy() {
   };
 
   return (
-    <ToyCard place="shelf" tone={full ? "night" : "honey"} title="Enough is enough." body="The jar fills up, then Moyo goes to bed. Moye never asks for one more go.">
+    <ToyCard tone={full ? "night" : "honey"} title="Enough is enough." body="The jar fills up, then Moyo goes to bed. Moye never asks for one more go.">
       <button
         type="button"
         onClick={tap}
         aria-label={full ? "Empty the jar for a new day" : "Add honey to the jar"}
-        className="relative -mx-6 -mb-6 min-h-96 flex-1 rounded-b-3xl focus:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-[var(--plum-700)] sm:-mx-10 sm:-mb-10"
+        className="relative -mx-6 -mb-6 min-h-80 flex-1 rounded-b-3xl focus:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-[var(--plum-700)] sm:-mx-10 sm:-mb-10"
       >
         <div ref={boxRef} aria-hidden="true" data-inview="false" className="absolute inset-0 overflow-hidden rounded-b-3xl">
           <canvas ref={canvasRef} className={`absolute inset-0 h-full w-full ${status === "live" ? "" : "invisible"}`} />

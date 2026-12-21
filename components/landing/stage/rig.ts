@@ -2,7 +2,7 @@
 import { MathUtils, Vector3, type Object3D } from "three";
 import { Spring, type Base } from "./base";
 import { dispose } from "./kit";
-import { buildHat, buildMoyo, HEAD_Y, type Hat, type Zone } from "./moyo";
+import { buildHat, buildMoyo, HEAD_Y, NOSE, type Hat, type Zone } from "./moyo";
 
 const TURN = Math.PI * 2;
 // Swing forward around each shoulder, then up beside the cheeks.
@@ -71,7 +71,7 @@ export function createRig(base: Base, shells = base.small ? 8 : 12) {
       m.arms[0].quaternion.setFromAxisAngle(liftAxes[0], lift);
       m.arms[1].quaternion.setFromAxisAngle(liftAxes[1], lift);
       const n = noseSize.x;
-      m.nose.scale.set(0.17 * n, 0.125 * n, 0.11 * n);
+      m.nose.scale.set(NOSE[0] * n, NOSE[1] * n, NOSE[2] * n);
       m.hatSlot.position.y = 1.19 + hat.x;
       m.mouth.scale.setScalar(happy ? 1.5 : 1);
       // Blinking swaps to closed lids. Squashing the glossy eyes looked like a glare.

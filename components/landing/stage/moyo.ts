@@ -7,6 +7,8 @@ export type Zone = "nose" | "ear" | "tummy" | "head" | "foot";
 
 /** Low enough that the chin rests on the chest. */
 export const HEAD_Y = 2.0;
+/** Resting size of the nose. The rig multiplies this when someone boops it. */
+export const NOSE: V3 = [0.17, 0.125, 0.11];
 const HEAD: V3 = [1.5, 1.28, 1.26];
 const faceZ = (x: number, y: number) => HEAD[2] * Math.sqrt(Math.max(0, 1 - (x / HEAD[0]) ** 2 - (y / HEAD[1]) ** 2));
 
@@ -92,7 +94,7 @@ export function buildMoyo(kit: Kit, shared: Shared, shells: number) {
 
   // Muzzle: a real bump, so the face still reads from the side.
   furry(head, [0.43, 0.3, 0.3], "head", [0, -0.45, faceZ(0, -0.45) - 0.06], [0, 0, 0], "return u_cream;", 0.05);
-  const nose = add(head, ball(), new MeshPhysicalMaterial({ color: C.ink, roughness: 0.25, clearcoat: 1 }), [0, -0.31, faceZ(0, -0.31) + 0.2]);
+  const nose = add(head, ball(), new MeshPhysicalMaterial({ color: C.ink, roughness: 0.25, clearcoat: 1 }), [0, -0.31, faceZ(0, -0.31) + 0.2], NOSE);
   zone(nose, "nose");
   const line = kit.mat(C.ink, 0.6);
   // Two small curves meeting under the nose. A smile is the same mouth, wider.
@@ -121,6 +123,10 @@ export function buildMoyo(kit: Kit, shared: Shared, shells: number) {
     add(happyEyes, new TorusGeometry(0.18, 0.045, 12, 24, Math.PI), line, [s * 0.54, -0.14, z + 0.07], [1, 1, 1], [0, s * 0.32, 0]);
     add(sleepEyes, new TorusGeometry(0.17, 0.034, 12, 24, Math.PI), line, [s * 0.54, -0.06, z + 0.07], [1, 0.62, 1], [0, s * 0.32, Math.PI]);
   }
+
+  // At rest: eyes open. A scene with no rig (the fitting room) shows exactly this face.
+  happyEyes.visible = false;
+  sleepEyes.visible = false;
 
   const hatSlot = new Group();
   hatSlot.position.set(0, HEAD[1] * 0.93, 0);

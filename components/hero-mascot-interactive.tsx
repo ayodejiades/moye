@@ -8,6 +8,7 @@ import { playNote } from "@/lib/audio";
 import { countLine, findLine, PRIZES, SPIN_LINE, WORLD_WORDS, winLine, ZONE_LINES } from "@/lib/moyo-lines";
 import { speak, stop } from "@/lib/speak";
 import { BeeIcon, DinosaurIcon, DinoShapesIcon, RocketIcon, SpeakerIcon, StarIcon } from "@/components/ui/svg-icons";
+import { useLandingWorld } from "@/components/landing/landing-world";
 import { canRun3D } from "@/components/landing/can-run-3d";
 import type { Hat, MoyoStage, World, Zone } from "@/components/landing/stage";
 
@@ -58,7 +59,7 @@ function layoutFor(width: number) {
 
 export function HeroMascotInteractive({ children }: { children: ReactNode }) {
   const { soundEnabled, setSoundEnabled, speechSpeed, reducedMotion } = useAccessibility();
-  const [world, setWorld] = useState<World>("meadow");
+  const { world, setWorld } = useLandingWorld();
   const [game, send] = useReducer(play, { phase: "counting", tapped: [], wins: 0 });
   const [line, setLine] = useState<string | null>(null);
   const [inView, setInView] = useState(true);
@@ -389,7 +390,7 @@ export function HeroMascotInteractive({ children }: { children: ReactNode }) {
 
       {/* The page's own meadow rises over the hero, so every world meets the woods as one land meets the next. */}
       <svg viewBox="0 0 1440 60" preserveAspectRatio="none" className="pointer-events-none relative block h-8 w-full sm:h-12" aria-hidden="true">
-        <path d="M0 38 C240 6 480 6 720 28 S1200 58 1440 18 V61 H0Z" fill="var(--meadow)" />
+        <path d="M0 38 C240 6 480 6 720 28 S1200 58 1440 18 V61 H0Z" fill="var(--land-strip)" />
       </svg>
     </section>
   );

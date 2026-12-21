@@ -122,7 +122,7 @@ export function flower(o: Object3D, kit: Kit, petal: string) {
 
 const smooth = (pts: V3[]) => new CatmullRomCurve3(pts.map((p) => new Vector3(...p)));
 
-function dino(o: Object3D, kit: Kit) {
+export function dino(o: Object3D, kit: Kit) {
   const skin = kit.mat("#4FC0AE", 0.75);
   const dark = kit.mat("#2E9B8B", 0.75);
   const belly = kit.mat("#BDE8DC", 0.8);
@@ -165,7 +165,7 @@ function dino(o: Object3D, kit: Kit) {
     add(o, ball(1, 16), dark, [x, y, z], [r, r * 0.8, 0.06], [-0.6, 0, 0]);
 }
 
-function palm(o: Object3D, kit: Kit) {
+export function palm(o: Object3D, kit: Kit) {
   const trunk = new CatmullRomCurve3([new Vector3(0, -0.1, 0), new Vector3(0.16, 0.9, 0), new Vector3(0.02, 2, 0)]);
   add(o, new TubeGeometry(trunk, 16, 0.13, 12), kit.mat(C.bark, 0.9));
   for (let i = 0; i < 5; i++) add(o, new TorusGeometry(0.135, 0.035, 8, 20), kit.mat("#A06C48", 0.9), trunk.getPoint(0.18 + i * 0.16).toArray() as V3, [1, 1, 1], [Math.PI / 2, 0, 0]);

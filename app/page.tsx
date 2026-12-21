@@ -4,6 +4,7 @@ import { HeroMascotInteractive } from "@/components/hero-mascot-interactive";
 import { ComfortButton } from "@/components/comfort-button";
 import { Reveal } from "@/components/reveal";
 import { Playground } from "@/components/landing/playground";
+import { LandingWorld } from "@/components/landing/landing-world";
 import { NightFooter } from "@/components/landing/night-footer";
 
 /** Stagger index for the hero entrance. Read by .hero-enter in app/globals.css. */
@@ -50,7 +51,7 @@ function FrameworkFlag({ flag }: { flag: (typeof FRAMEWORKS)[number]["flag"] }) 
 
 export default function LandingPage() {
   return (
-    <div className="flex min-h-screen flex-col bg-[var(--paper)] text-[var(--plum-900)]">
+    <LandingWorld className="flex min-h-screen flex-col bg-[var(--paper)] text-[var(--plum-900)]">
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 inline-flex items-center justify-center min-h-11 min-w-11 focus:px-4 bg-[var(--plum-900)] text-white font-semibold text-base"
@@ -111,12 +112,12 @@ export default function LandingPage() {
         {/* Curriculum strip */}
         <Reveal>
           <div
-            className="bg-[var(--meadow)] py-4 px-6"
+            className="bg-[var(--land-strip)] py-4 px-6 transition-colors duration-300"
             role="group"
             aria-label="Available course examples"
           >
             <div className="mx-auto max-w-6xl flex flex-wrap justify-center items-center gap-4">
-              <span className="text-sm font-bold text-[var(--fg-muted)] shrink-0">Available courses</span>
+              <span className="text-sm font-bold text-[var(--plum-900)] shrink-0">Available courses</span>
               <div className="flex flex-wrap justify-center items-center gap-4 text-base font-semibold text-[var(--plum-900)]">
                 {FRAMEWORKS.map((f) => (
                   <span
@@ -129,7 +130,6 @@ export default function LandingPage() {
                 ))}
               </div>
             </div>
-            <div aria-hidden="true" className="landing-edge" data-land="courses" />
           </div>
         </Reveal>
 
@@ -137,6 +137,6 @@ export default function LandingPage() {
       </main>
 
       <NightFooter />
-    </div>
+    </LandingWorld>
   );
 }

@@ -20,7 +20,7 @@ const LANDING = [
   "components/comfort-button.tsx",
   "components/accessibility-sheet.tsx",
   // The playground toys and the night footer.
-  ...["playground", "toy-card", "noise-toy", "climb-toy", "jar-toy", "reading-toy", "night-footer"].map((n) => `components/landing/${n}.tsx`),
+  ...["playground", "toy-card", "noise-toy", "climb-toy", "jar-toy", "reading-toy", "landing-world", "lands", "riverside", "night-footer"].map((n) => `components/landing/${n}.tsx`),
 ];
 const MASCOT = ["components/moyo-mascot.tsx", "components/ui/svg-icons.tsx"];
 const CSS_PATH = "app/globals.css";

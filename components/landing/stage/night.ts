@@ -1,20 +1,23 @@
 /**
- * The end of the page: the hero's meadow after dark. The visitor's pointer is a firefly,
+ * The end of the page: the hero's world after dark. The visitor's pointer is a firefly,
  * a real light that warms whatever it passes: grass, flowers, Moyo's fur.
  */
 import { Fog, Group, MathUtils, Mesh, MeshBasicMaterial, PointLight, SphereGeometry, Vector3 } from "three";
 import { createBase, Spring, type SceneHandle } from "./base";
 import { add, ball, HILL_R, hillY, random } from "./kit";
 import { createRig, type Mood } from "./rig";
-import { buildWorld } from "./worlds";
+import { buildWorld, type World } from "./worlds";
 
 export interface NightScene extends SceneHandle {
   /** Pointer position in canvas pixels. */
   pointer(x: number, y: number): void;
   setMood(mood: Mood): void;
+  /** Each world is built the first time it is asked for, then kept. */
+  setWorld(world: World): void;
 }
 
 const SKY = "#1E1440";
+const GROUND: Record<World, string> = { meadow: "#4E8F7C", dinosaurs: "#A8707F", space: "#6C58B0" };
 
 export function createNightScene(canvas: HTMLCanvasElement, onLost: () => void): NightScene {
   const base = createBase(canvas, onLost);
@@ -30,9 +33,19 @@ export function createNightScene(canvas: HTMLCanvasElement, onLost: () => void):
   base.rim.color.set("#BBC6FF");
   base.rim.intensity = 1.1;
 
-  const meadow = buildWorld("meadow", kit, shared, small ? 2600 : 8000, "night");
-  scene.add(meadow);
-  add(scene, new SphereGeometry(HILL_R, 128, 96), kit.mat("#4E8F7C", 1), [0, -HILL_R, 0]).castShadow = false;
+  const built = new Map<World, Group>();
+  const ground = kit.mat("#4E8F7C", 1).clone();
+  const showWorld = (world: World) => {
+    if (!built.has(world)) {
+      const g = buildWorld(world, kit, shared, small ? 2600 : 8000, "night");
+      built.set(world, g);
+      scene.add(g);
+    }
+    built.forEach((g, name) => (g.visible = name === world));
+    ground.color.set(GROUND[world]);
+  };
+  showWorld("meadow");
+  add(scene, new SphereGeometry(HILL_R, 128, 96), ground, [0, -HILL_R, 0]).castShadow = false;
   const rig = createRig(base);
   rig.setMood("asleep");
   rig.setHat("beanie", false);
@@ -140,6 +153,10 @@ export function createNightScene(canvas: HTMLCanvasElement, onLost: () => void):
       gx.target = (x - view.w / 2) * unit * 0.9;
       gy.target = view.y + (view.h / 2 - y) * unit * 0.9;
       if (rig.mood === "awake") rig.look(gx.target * 0.3, (2.2 - gy.target) * 0.35);
+      base.wake();
+    },
+    setWorld(world) {
+      showWorld(world);
       base.wake();
     },
     setMood(mood) {

@@ -82,7 +82,7 @@ export function createClimbScene(canvas: HTMLCanvasElement, onLost: () => void):
   add(clothMesh, star(0.15, 0.02), kit.mat(C.cream), [0.42, 0, -0.05], [1, 1, 1], [0, Math.PI, 0]);
 
   const twinkles = Array.from({ length: 26 }, (_, i) => {
-    const m = add(scene, star(0.05 + r() * 0.07, 0.01), new MeshStandardMaterial({ color: "#FFF2D6", emissive: "#FFE3A8", emissiveIntensity: 0.8 }), [(r() - 0.5) * 17, (r() - 0.35) * 9, -5 - r() * 4]);
+    const m = add(scene, star(0.05 + r() * 0.07, 0.01), new MeshStandardMaterial({ color: "#FFF2D6", emissive: "#FFE3A8", emissiveIntensity: 0.8 }), [(r() - 0.5) * 17, (r() - 0.42) * 7, -5 - r() * 4]);
     m.castShadow = m.receiveShadow = false;
     m.rotation.z = i;
     return m;

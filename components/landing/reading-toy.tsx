@@ -9,7 +9,7 @@ import { ToyCard } from "./toy-card";
 const WORDS = TOY_SENTENCE.split(" ");
 
 /** One switch, this card only. Each setting has its own control in Comfort settings. */
-export function ReadingToy() {
+export function ReadingToy({ onHear }: { onHear?: (word: string) => void }) {
   const { speechSpeed } = useAccessibility();
   const [style, setStyle] = useState<"standard" | "easier">("standard");
   const [spoken, setSpoken] = useState<number | null>(null);
@@ -20,11 +20,12 @@ export function ReadingToy() {
   /** Tapping a word is asking to hear it, so this speaks even while taps are silent. */
   const hear = (i: number) => {
     setSpoken(i);
+    onHear?.(WORDS[i]);
     void speak(WORDS[i], { rate: speechSpeed });
   };
 
   return (
-    <ToyCard place="binding"
+    <ToyCard
       tone="teal"
       title="Words that sit still."
       body="Made with dyslexia in mind. Tap a word to hear it."

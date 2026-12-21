@@ -1,6 +1,6 @@
 // tests/landing.e2e.mjs  (optional, needs: pnpm add -D playwright && npx playwright install chromium)
 // Runs tests/landing-probe.js at 3 widths, with and without OS reduced motion. Start the app first: pnpm dev
-import { chromium } from "playwright";
+import { launch } from "./e2e-browser.mjs";
 import { readFileSync } from "node:fs";
 
 const probe = readFileSync(new URL("./landing-probe.js", import.meta.url), "utf8");
@@ -8,7 +8,7 @@ const BASE = process.env.BASE_URL ?? "http://localhost:3000";
 const viewports = [{ width: 1280, height: 800 }, { width: 768, height: 1024 }, { width: 375, height: 812 }];
 let failures = 0;
 
-const browser = await chromium.launch();
+const browser = await launch();
 for (const viewport of viewports) {
   for (const reducedMotion of ["no-preference", "reduce"]) {
     const context = await browser.newContext({ viewport, reducedMotion });

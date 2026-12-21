@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useEffect, useState, type PointerEvent } from "react";
 import { useAccessibility } from "@/lib/accessibility-context";
 import { playNote } from "@/lib/audio";
-import { Dusk } from "./dusk";
+import { useLandingWorld } from "./landing-world";
+import { Scene } from "./lands";
 import { MoyoStill } from "./moyo-still";
 import type { Mood } from "@/components/landing/stage/rig";
 import { useScene } from "./use-scene";
@@ -25,15 +26,21 @@ const LINKS = [
   { href: "/privacy", label: "What Moye Keeps" },
 ];
 
-/** The end of the page is the hero's meadow after dark. The pointer carries a firefly, and it lights what it passes. */
+/** The end of the page is the hero's world after dark. The pointer carries a firefly, and it lights what it passes. */
 export function NightFooter() {
   const { soundEnabled } = useAccessibility();
   const { boxRef, canvasRef, sceneRef, status } = useScene(loadScene);
+  const { world } = useLandingWorld();
   const [mood, setMood] = useState<Mood>("asleep");
 
   useEffect(() => {
     if (status === "live") sceneRef.current?.setMood(mood);
   }, [status, mood, sceneRef]);
+
+  // Night falls on whichever world was picked at the top.
+  useEffect(() => {
+    if (status === "live") sceneRef.current?.setWorld(world);
+  }, [status, world, sceneRef]);
 
   const light = (e: PointerEvent<HTMLElement>) => {
     const box = boxRef.current?.getBoundingClientRect();
@@ -47,7 +54,7 @@ export function NightFooter() {
 
   return (
     <footer onPointerMove={light} onPointerDown={light} className="relative text-white">
-      <Dusk />
+      <Scene time="twilight" />
 
       <div className="relative bg-[#1E1440]">
         <div ref={boxRef} aria-hidden="true" className="absolute inset-0 overflow-hidden">
@@ -68,7 +75,7 @@ export function NightFooter() {
             type="button"
             onClick={tap}
             aria-label={mood === "asleep" ? "Wake Moyo up" : "Let Moyo go back to sleep"}
-            className="absolute bottom-40 flex h-60 w-52 items-end justify-center rounded-3xl focus:outline-none focus-visible:ring-4 focus-visible:ring-white sm:bottom-32 sm:h-80 sm:w-72"
+            className="absolute bottom-40 flex h-60 w-52 max-w-full items-end justify-center rounded-3xl focus:outline-none focus-visible:ring-4 focus-visible:ring-white sm:bottom-32 sm:h-80 sm:w-72"
           >
             {status !== "live" && (
               <span data-inview="false" className="block w-full">

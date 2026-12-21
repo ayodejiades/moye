@@ -17,9 +17,6 @@
   --teal-700: #12786B;
   --rose-400: #E88AA6;
   --paper: #FBF8FF;
-  /* The landing page's woods: the grass where the hero ends, and the paler green under the trees. */
-  --meadow: #B7E7B6;
-  --forest: #DCF1D9;
 
   /* Theme mappings */
   --bg: var(--paper);
@@ -121,10 +118,12 @@
   box-shadow: 0 4px 0 #D8CCA8 !important;
 }
 
+@media (hover: hover) {
 .dyslexic-mode .btn-3d-card:hover:not(:disabled) {
   background-color: #F8F1DF !important;
   border-color: var(--plum-500) !important;
   box-shadow: 0 4px 0 var(--plum-500) !important;
+}
 }
 
 .dyslexic-mode .btn-3d-card.selected {
@@ -295,8 +294,10 @@ html.large-text-mode body {
   color: #FFFFFF;
   box-shadow: 0 4px 0 var(--plum-900);
 }
+@media (hover: hover) {
 .btn-3d-plum:hover:not(:disabled) {
   background-color: var(--plum-500);
+}
 }
 
 .btn-3d-honey {
@@ -304,8 +305,10 @@ html.large-text-mode body {
   color: var(--plum-900);
   box-shadow: 0 4px 0 var(--honey-700);
 }
+@media (hover: hover) {
 .btn-3d-honey:hover:not(:disabled) {
   filter: brightness(1.05);
+}
 }
 
 .btn-3d-teal {
@@ -313,8 +316,10 @@ html.large-text-mode body {
   color: #FFFFFF;
   box-shadow: 0 4px 0 var(--plum-900);
 }
+@media (hover: hover) {
 .btn-3d-teal:hover:not(:disabled) {
   filter: brightness(1.05);
+}
 }
 
 .btn-3d-card {
@@ -323,16 +328,66 @@ html.large-text-mode body {
   border: 2px solid var(--border);
   box-shadow: 0 4px 0 var(--border);
 }
+@media (hover: hover) {
 .btn-3d-card:hover:not(:disabled) {
   background-color: var(--plum-100);
   border-color: var(--plum-500);
   box-shadow: 0 4px 0 var(--plum-500);
+}
 }
 .btn-3d-card.selected {
   background-color: var(--plum-100);
   border-color: var(--plum-700);
   box-shadow: 0 4px 0 var(--plum-700);
 }
+
+/* Story choices line up down the left, whatever the length of the name. */
+.theme-choice { justify-content: flex-start; }
+
+/* The learning trail's ground. One solid colour, so words can cover the dotted path cleanly. */
+:root { --trail: color-mix(in srgb, var(--teal-500) 16%, var(--paper)); }
+
+/* The hive. On a tall enough screen Moyo stays in view while the shelves scroll under her, and the choice
+   bar floats at the bottom. On a short or zoomed screen both sit in the page, so nothing is ever covered. */
+.hive-stage-frame { height: clamp(14rem, 36vh, 26rem); }
+.hive-bar {
+  background: var(--surface);
+  border: 1px solid var(--plum-700);
+  border-radius: 1.5rem;
+  padding: 1rem;
+}
+@media (min-height: 640px) and (max-width: 1023px) {
+  /* Only Moyo stays put. The angle buttons scroll away and leave the room to the shelves. */
+  .hive-stage { display: contents; }
+  .hive-stage-frame {
+    position: sticky;
+    top: 0.5rem;
+    z-index: 10;
+    box-shadow: 0 0 0 0.5rem var(--paper);
+  }
+  /* Tabbing to a control brings it out from under Moyo. */
+  .hive-page :is(button, a) { scroll-margin-top: calc(clamp(14rem, 36vh, 26rem) + 1.5rem); }
+}
+@media (min-height: 640px) and (min-width: 1024px) {
+  .hive-stage { position: sticky; top: 1rem; }
+}
+@media (min-height: 640px) {
+  .hive-bar {
+    position: fixed;
+    inset: auto 0.5rem 0.5rem;
+    z-index: 20;
+  }
+  .hive-with-bar { padding-bottom: 14rem; }
+  .hive-with-bar :is(button, a) { scroll-margin-bottom: 11rem; }
+}
+@media (min-width: 1024px) and (min-height: 640px) {
+  .hive-stage-frame { height: clamp(20rem, 56vh, 32rem); }
+}
+
+/* The landing page's day, one colour behind each part of it. Keep in step with `page` in scripts/land-scenes.ts. */
+[data-land="meadow"] { --land-strip: #B7E7B6; --land-morning: #DCF1D9; --land-noon: #C6E7EE; --land-golden: #FCF0CD; --land-sunset: #FAD9CF; }
+[data-land="dinosaurs"] { --land-strip: #F6CFBB; --land-morning: #F9D9D3; --land-noon: #CDEDE6; --land-golden: #FBE8BA; --land-sunset: #F8CCC0; }
+[data-land="space"] { --land-strip: #C3B4EC; --land-morning: #D8CEF6; --land-noon: #D3E6FB; --land-golden: #F9E6D6; --land-sunset: #F1C9E0; }
 
 /* Landing hero worlds. Keep in step with LOOKS in components/landing/stage/worlds.ts. */
 .hero-world {
@@ -387,9 +442,8 @@ html.large-text-mode body {
   100% { opacity: 1;   transform: scale(1) translateY(0); }
 }
 
-@keyframes forest-rustle {
-  30% { transform: rotate(-3deg); }
-  70% { transform: rotate(2deg); }
+@keyframes stone-hop {
+  50% { transform: translate3d(0, -6px, 0) scale(1.05); }
 }
 
 @keyframes forest-hover {
@@ -439,14 +493,9 @@ html.large-text-mode body {
     animation: moyo-blink 6s ease-in-out infinite;
   }
 
-  /* The woods below the hero: a plant rustles once when touched, and a butterfly drifts only while its glade is on screen. */
-  .forest-rustle {
-    transform-origin: 50% 100%;
-  }
-
-  .forest-rustle:hover,
-  .forest-rustle:active {
-    animation: forest-rustle 300ms ease-in-out;
+  /* Below the hero: stones hop once when their word is tapped, and a butterfly or bee drifts only while on screen. */
+  .stone-hop {
+    animation: stone-hop 300ms ease-in-out;
   }
 
   .forest-hover {
@@ -578,27 +627,6 @@ html.large-text-mode body {
 }
 @media (max-width: 22rem) {
   .question-card { display: flex; }
-}
-
-/* One shallow, noninteractive scene between the title and the toy. */
-.landing-edge {
-  pointer-events: none;
-  width: 100%;
-  max-width: 45rem;
-  aspect-ratio: 720 / 92;
-  flex-shrink: 0;
-  margin-inline: auto;
-  background: center bottom / contain no-repeat;
-}
-.landing-edge[data-land="courses"] { background-image: url("/scenes/edge-courses.webp"); }
-.landing-edge[data-land="desk"] { background-image: url("/scenes/edge-desk.webp"); }
-.landing-edge[data-land="still"] { background-image: url("/scenes/edge-still.webp"); }
-.landing-edge[data-land="shelf"] { background-image: url("/scenes/edge-shelf.webp"); }
-.landing-edge[data-land="trail"] { background-image: url("/scenes/edge-trail.webp"); }
-.landing-edge[data-land="binding"] { background-image: url("/scenes/edge-binding.webp"); }
-.reduced-motion-mode .landing-edge { display: none; }
-@media (forced-colors: active), (prefers-reduced-motion: reduce), print {
-  .landing-edge { display: none; }
 }
 
 /* A deliberate change of angle uses two renders, never a scroll loop. */
