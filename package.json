@@ -25,6 +25,7 @@
     "test:site": "node tests/site-sweep.e2e.mjs",
     "test:offline": "node tools/verify-cache.mjs",
     "test:smoke": "node tools/smoke.mjs --performance",
+    "test:outside": "node tests/outside-styles.e2e.mjs",
     "test:keyboard": "node tests/keyboard-lesson.e2e.mjs",
     "test:all": "pnpm test && pnpm test:integration && pnpm test:landing"
   },

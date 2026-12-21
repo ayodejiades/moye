@@ -1,4 +1,11 @@
-@import "tailwindcss" source(none);
+/* The utilities sit outside any cascade layer on purpose. Layered, they lose to every unlayered rule, and a
+   browser extension that adds `button { font: inherit; color: inherit }` to pages then turns white labels dark on
+   dark buttons (seen in Edge, 21 Dec 2026). Unlayered, a class beats a bare element rule wherever it comes from.
+   They come first in this file, so the classes below still win a tie. Guarded by tests/outside-styles.e2e.mjs. */
+@layer theme, base;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/preflight.css" layer(base);
+@import "tailwindcss/utilities.css" source(none);
 @source "../app";
 @source "../components";
 @source "../lib";
