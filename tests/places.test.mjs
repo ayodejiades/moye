@@ -9,8 +9,8 @@ import {frameGate,pixelBudget,sceneQuality,adaptiveBudget} from "../lib/scene-bu
 const require=createRequire(import.meta.url);
 const sharp=require(require.resolve("sharp",{paths:[require.resolve("next")]}));
 
-test("all ten settings are indexed 3D geometry with depth and valid cameras",()=>{
-  assert.equal(new Set(worlds).size,10);
+test("all nine settings are indexed 3D geometry with depth and valid cameras",()=>{
+  assert.equal(new Set(worlds).size,9);
   for(const id of worlds){
     const {mesh}=buildPlace(id);
     const g=mesh.geometry;
@@ -29,12 +29,12 @@ test("all ten settings are indexed 3D geometry with depth and valid cameras",()=
 });
 test("one local still per room and three extra views fit the shared art budget",async()=>{
   const names=readdirSync("public/scenes").filter(n=>!n.startsWith("."));
-  assert.equal(names.length,13);
+  assert.equal(names.length,12);
   let bytes=0;
   const files=new Set();
   for(const id of worlds){
     // Story rooms have a side view.
-    const extra=["pitch","sky","ridge"].includes(id)?["-turn"]:[];
+    const extra=["meadow","sky","ridge"].includes(id)?["-turn"]:[];
     for(const suffix of ["",...extra]){
       const p="public/scenes/"+id+suffix+".webp";
       const info=await sharp(p).metadata();
@@ -44,7 +44,7 @@ test("one local still per room and three extra views fit the shared art budget",
       files.add(readFileSync(p).toString("base64"));
     }
   }
-  assert.equal(files.size,13);
+  assert.equal(files.size,12);
   assert.ok(bytes<=220000);
 });
 test("no room renderer in ordinary entry, learning or adult views",()=>{

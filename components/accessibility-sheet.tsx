@@ -30,6 +30,8 @@ export function AccessibilitySheet({ lessonControls }: { lessonControls?: React.
     setLargeText,
     soundEnabled,
     setSoundEnabled,
+    sayChoices,
+    setSayChoices,
     speechSpeed,
     setSpeechSpeed,
     narrationLanguage,
@@ -127,6 +129,7 @@ export function AccessibilitySheet({ lessonControls }: { lessonControls?: React.
           )}
           <Switch label="Calm Motion" on={reducedMotion} set={setReducedMotion} />
           <Switch label="Extra Large Text" on={largeText} set={setLargeText} />
+          <Switch label="Say Answers When Tapped" on={sayChoices} set={setSayChoices} />
           <Switch label="Sound Feedback" on={soundEnabled} set={setSoundEnabled} />
 
           <label className="flex flex-col gap-2 text-base font-semibold">

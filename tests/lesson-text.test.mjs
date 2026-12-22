@@ -26,7 +26,7 @@ test("one of something is never written with a plural noun", () => {
   const notNouns = new Set(["plus", "minus", "is"]);
   for (const { where, texts } of rendered) {
     for (const text of texts) {
-      // The noun may sit behind one or two describing words, as in "1 gold football".
+      // The noun may sit behind one or two describing words, as in "1 gold acorn".
       for (const [, words] of text.matchAll(/\b1 ((?:[a-z]+ ?){1,3})/gi)) {
         const plural = words.trim().split(" ").find((w) => /[^s]s$/i.test(w) && !notNouns.has(w));
         assert.equal(plural, undefined, `${where}: "${text}"`);

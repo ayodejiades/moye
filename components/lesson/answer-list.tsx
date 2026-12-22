@@ -1,44 +1,49 @@
-import { CheckIcon, RetryIcon, SpeakerIcon } from "@/components/ui/svg-icons";
 import { answerMark } from "@/lib/fixture-mode";
-import type { Turn } from "@/lib/lesson-turn";
 
+/** Short answers, such as numbers and amounts, stand side by side as big tiles. Longer ones keep a line each. */
+const isShort = (text: string) => text.length <= 9 && text.split(" ").every((word) => word.length <= 6);
+
+/** Tapping a choice picks it, and the page says it out loud. Check marks it. */
 export function AnswerList({
   options,
-  turn,
-  onHear,
+  pickedId,
+  state,
+  reveal = false,
   onPick,
 }: {
   options: { id: string; text: string; isCorrect: boolean }[];
-  turn: Turn;
-  onHear: (text: string) => void;
+  pickedId: string | null;
+  state: "asking" | "almost" | "right";
+  /** Shows the right answer after a miss, and takes no more taps. */
+  reveal?: boolean;
   onPick: (optionId: string) => void;
 }) {
-  const pickedId = turn.phase === "almost" || turn.phase === "right" ? turn.optionId : null;
+  const tiles = options.every((o) => isShort(o.text));
+  const locked = state === "right" || (reveal && state === "almost");
   return (
-    <div role="group" aria-label="Choose one answer" className="grid gap-3">
+    <div
+      role="group"
+      aria-label="Choose one answer"
+      className={`grid w-full gap-3 ${tiles ? (options.length === 3 ? "answer-tiles" : "answer-tiles answer-tiles-wide") : ""}`}
+    >
       {options.map((option, i) => {
         const picked = pickedId === option.id;
-        const right = turn.phase === "right" && option.isCorrect;
-        const missed = turn.phase === "almost" && picked;
+        const right = option.isCorrect && locked;
         return (
-          <div key={option.id} className="flex gap-2">
-          <button
-            type="button"
-            data-answer
-            data-demo={answerMark(option.isCorrect)}
-            aria-pressed={picked}
-            aria-disabled={turn.phase === "right"}
-            aria-keyshortcuts={String(i + 1)}
-            onClick={() => { if (turn.phase !== "right") onPick(option.id); }}
-            className={`btn-3d flex-1 min-w-0 min-h-16 justify-start gap-3 text-left text-xl ${right ? "btn-3d-teal" : "btn-3d-card"} ${missed ? "selected" : ""}`}
-          >
-            <span className="min-w-0 flex-1">{option.text}</span>
-            {right && <CheckIcon size={24} />}
-            {missed && <RetryIcon size={24} />}
-          </button>
-          <button type="button" className="btn-3d btn-3d-card min-h-14 min-w-14 shrink-0 text-base" aria-label={`Hear choice ${i + 1}: ${option.text}`}
-            onClick={() => onHear(option.text)}><SpeakerIcon size={22} /></button>
-          </div>
+            <button
+              key={option.id}
+              type="button"
+              data-answer
+              data-tile={tiles || undefined}
+              data-demo={answerMark(option.isCorrect)}
+              aria-pressed={picked}
+              aria-disabled={locked}
+              aria-keyshortcuts={String(i + 1)}
+              onClick={() => { if (!locked) onPick(option.id); }}
+              className={`btn-3d min-h-16 min-w-0 gap-3 ${tiles ? "" : "justify-start!"} ${right ? "btn-3d-teal" : "btn-3d-card"} ${picked && !right ? "selected" : ""}`}
+            >
+              <span className={tiles ? "min-w-0" : "min-w-0 flex-1"}>{option.text}</span>
+            </button>
         );
       })}
     </div>

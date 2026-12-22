@@ -99,13 +99,13 @@ Focus Mode shows a single question with large answer targets and Moyo beside it.
 are structural, not stylistic, and each one has a test behind it:
 
 - **No timer, no countdown, no per-question clock.** There is no timing code on the lesson path.
-- **Read aloud on every question** from recordings in English, with the device voice as the fallback, at a speed the child sets.
+- **Read aloud on every question, every answer and any single word** from recordings in English, with the device voice as the fallback, at a speed the child sets.
 - **Difficulty adapts per skill.** After every answer the app updates what it believes the child
   knows and picks the next question from that.
 - **A worked example, then it fades.** One solved example per skill, read aloud, with the steps
   withdrawn as the child gets it.
 - **Review comes back gently.** A skill that slipped, or has been quiet for a week, is offered once
-  more. Missed days rest the Spark and never show guilt copy.
+  more. Each day of practice adds one to a count that never goes back down.
 - **Honey has a daily cap.** It exists to buy a hat for Moyo, not to make a child come back.
 - **Energy check-in and focus tools.** Breathe with Moyo, name a feeling, split work into chunks.
   Never graded.
@@ -134,7 +134,7 @@ Stopping is not punished and costs nothing:
 ## How Moye decides
 
 Everything that has to be right is a plain function. Which tier a question is, how much honey is
-awarded, whether a streak rests, whether a level unlocks: these are arithmetic in `lib/`, called
+awarded, how many days a child has practised, whether a level unlocks: these are arithmetic in `lib/`, called
 directly by the unit tests, never a prompt.
 
 ```mermaid
@@ -201,7 +201,7 @@ last energy check-in.
 
 - No account, no signup, no email address, no password, no ads.
 - No analytics, no trackers, no cookies, and no request to any third-party server.
-- No guilt copy. A Spark that cannot be kept simply rests, and Moyo says something kind.
+- No guilt copy. Days of practice are only ever added up. A missed day takes nothing away.
 - No label says a child failed. A wrong answer offers a hint, and a tired child is told they are done.
 - No quiet loss-framing, no fake scarcity, and no "come back or lose your streak".
 - Sound is off by default and remembered either way.
@@ -330,7 +330,8 @@ components/        mascot, Comfort sheet, lesson parts, focus tools
 lib/
   mastery.ts        Bayesian update and tier choice
   honey.ts          rewards and the daily cap
-  streak.ts         Spark streaks, freezes, rest days
+  streak.ts         Days of practice, which only ever go up
+  practice.ts       This week's practice days and new skills
   placement.ts      the six-question placement quiz
   review.ts         spaced review scheduling
   scaffolding.ts    worked example, then fade

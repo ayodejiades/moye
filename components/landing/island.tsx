@@ -1,7 +1,6 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { growthOf, type Piece } from "@/lib/landing-day";
 import { useLandingWorld } from "./landing-world";
 import { MoyoStill } from "./moyo-still";
@@ -77,12 +76,6 @@ export function Island() {
             );
           })}
         </ul>
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-          <Link href="/start" data-demo="start-island" className="btn-3d btn-3d-plum min-w-40 text-base">
-            Get Started
-          </Link>
-          <p className="text-base">Nothing here was saved or sent.</p>
-        </div>
       </div>
     </section>
   );

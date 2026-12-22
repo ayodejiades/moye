@@ -69,3 +69,13 @@ test("a record with wrong types is refused, not repaired", () => {
 test("fields this version does not know survive a read", () => {
   assert.equal(readSaved(JSON.stringify({ profiles: [child("p1", "Ada")], currentProfileId: "p1", later: { a: 1 } })).later.a, 1);
 });
+
+test("a learner who had chosen Football carries on in Meadow with everything they earned", () => {
+  const state = readSaved(JSON.stringify({
+    profiles: [{ ...child("p1", "Ada"), theme: "football", honeyBalance: 7 }, { ...child("p2", "Obi"), theme: "space" }],
+    currentProfileId: "p1", selectedTheme: "football", honeyBalance: 30, completedLevels: ["s1"],
+  }));
+  assert.equal(state.selectedTheme, "meadow");
+  assert.deepEqual(state.profiles.map((p) => p.theme), ["meadow", "space"]);
+  assert.deepEqual([state.honeyBalance, state.completedLevels, state.profiles[0].honeyBalance], [30, ["s1"], 7]);
+});

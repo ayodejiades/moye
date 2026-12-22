@@ -64,7 +64,7 @@ export default function OfflinePage() {
       <AppHeader home="/" />
       <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-4 px-4 py-6 sm:px-6">
         {missing && (
-          <section role="status" className="rounded-2xl border border-[var(--plum-700)] bg-white p-4 text-base">
+          <section role="status" className="rounded-2xl bg-[var(--plum-100)] p-4 text-base">
             <p className="font-semibold">That page is not saved on this device.</p>
             <p className="mt-1">Saved lessons still work.</p>
             <Link href="/learn" className="btn-3d btn-3d-plum mt-3 inline-flex text-base">Go to practice</Link>
@@ -125,7 +125,7 @@ export default function OfflinePage() {
               Save voices ({formatMegabytes(voice.bytes)})
             </button>
           )}
-          <Link href="/learn" className="btn-3d btn-3d-card text-base">Go to practice</Link>
+          <Link href="/learn" className="btn-3d btn-3d-plum text-base">Go to practice</Link>
         </div>
       </main>
       <LandFoot time="sunset" />

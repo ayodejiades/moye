@@ -20,11 +20,12 @@ type Props =
 export function ChildMoyo(props: Props) {
   const { state } = useMoyeStore();
   const inLesson = "lesson" in props;
-  const size = inLesson ? (props.lesson === "paused" ? 160 : 112) : props.size;
+  // In a lesson her size follows --moyo, set in globals.css, so she is small on a phone and big on a laptop.
+  const size = inLesson ? (props.lesson === "paused" ? "10rem" : "var(--moyo)") : `${props.size}px`;
   // Every picture leaves room for a hat. With no hat, the lesson takes that room back.
-  const spare = inLesson && props.lesson !== "paused" && !state.equippedHat ? -26 : 0;
+  const spare = inLesson && props.lesson !== "paused" && !state.equippedHat ? `calc(${size} * -0.23)` : 0;
   return (
-    <span aria-hidden="true" className="inline-flex shrink-0 items-end justify-center" style={{ width: inLesson ? size * 0.75 : size, height: size, marginTop: spare }}>
+    <span aria-hidden="true" className="inline-flex shrink-0 items-end justify-center" style={{ width: inLesson ? `calc(${size} * 0.75)` : size, height: size, marginTop: spare }}>
       <DressedMoyo look={state} pose={inLesson ? lessonPoses[props.lesson] : props.pose} idle={inLesson && props.lesson === "asking"} />
     </span>
   );

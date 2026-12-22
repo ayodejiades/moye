@@ -119,3 +119,10 @@ test("[restore] restoring into an empty device works", () => {
   const plan = planRestore(cur, file(learner("a")));
   assert.equal(restorePatch(cur, plan, "add").profiles.length, 1);
 });
+
+test("[restore] a copy saved with the old Football story opens in Meadow", () => {
+  const plan = planRestore(state([]), file(learner("k", { theme: "football" })));
+  assert.equal(plan.ok, true);
+  assert.equal(plan.learner.theme, "meadow");
+  assert.equal(plan.learner.honeyBalance, 12);
+});

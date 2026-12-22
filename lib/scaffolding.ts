@@ -141,7 +141,7 @@ export function exampleLines(prompt: string, steps: WorkedStep[], answer: string
  * child cannot do it alone.
  */
 export function exampleIntro(skillTitle: string, isFirst: boolean): string {
-  if (isFirst) return `Let us look at one together before you try. This is ${skillTitle}.`;
+  if (isFirst) return `${skillTitle}. Let us do one together.`;
   return "Here is one more worked through together.";
 }
 

@@ -22,6 +22,7 @@
   --honey-700: #8F5600;
   --teal-500: #2BB7A3;
   --teal-700: #12786B;
+  --teal-900: #0B4F47;
   --rose-400: #E88AA6;
   --paper: #FBF8FF;
 
@@ -41,6 +42,8 @@
   --font-body-size: 20px;
   --font-question-size: 28px;
   --font-letter-spacing: normal;
+  /* Each file only covers its own letters, so the order is safe. See app/fonts/lexend.ts. */
+  --font-lexend: var(--font-lexend-accents), var(--font-lexend-extended), var(--font-lexend-latin);
   --font-family: var(--font-lexend, system-ui, -apple-system, sans-serif);
 }
 
@@ -279,6 +282,9 @@ html.large-text-mode body {
   box-shadow: 0 0 0 transparent !important;
 }
 
+/* Waiting for something to be picked. */
+.btn-3d:disabled[data-demo="check-answer"] { color: var(--fg-muted); cursor: default; }
+
 /* Header buttons stay text-sm but keep a 44px hit area (fixes.md A7). */
 .btn-3d-sm,
 .btn-3d-header {
@@ -287,8 +293,11 @@ html.large-text-mode body {
   font-size: 0.875rem !important;
   font-weight: 600 !important;
   border-radius: 0.625rem !important;
-  box-shadow: 0 3px 0 var(--plum-900) !important;
+  box-shadow: 0 3px 0 #3E2670 !important;
 }
+/* An edge is always a darker step of its own button. */
+.btn-3d-card:is(.btn-3d-sm, .btn-3d-header) { box-shadow: 0 3px 0 var(--border) !important; }
+.btn-3d-teal:is(.btn-3d-sm, .btn-3d-header) { box-shadow: 0 3px 0 var(--teal-900) !important; }
 
 .btn-3d-sm:active:not(:disabled),
 .btn-3d-header:active:not(:disabled) {
@@ -299,7 +308,7 @@ html.large-text-mode body {
 .btn-3d-plum {
   background-color: var(--plum-700);
   color: #FFFFFF;
-  box-shadow: 0 4px 0 var(--plum-900);
+  box-shadow: 0 4px 0 #3E2670;
 }
 @media (hover: hover) {
 .btn-3d-plum:hover:not(:disabled) {
@@ -321,7 +330,7 @@ html.large-text-mode body {
 .btn-3d-teal {
   background-color: var(--teal-700);
   color: #FFFFFF;
-  box-shadow: 0 4px 0 var(--plum-900);
+  box-shadow: 0 4px 0 var(--teal-900);
 }
 @media (hover: hover) {
 .btn-3d-teal:hover:not(:disabled) {
@@ -555,7 +564,36 @@ html.large-text-mode body {
   transform: none !important;
 }
 
-/* Moyo and Hear it share the first row. The prompt always has a line of its own. */
+/* A lesson stands in the open. Moyo sits on the bubble on a phone and beside it on a wide screen, and what the
+   child works with follows underneath. The bubble is the only white block of words. */
+.lesson-stage { --moyo: 6.5rem; display: grid; width: 100%; align-content: start; overflow-wrap: anywhere; }
+.lesson-moyo { display: flex; align-items: center; gap: 1rem; padding-inline: 0.75rem; }
+.lesson-moyo > :first-child { align-self: flex-end; }
+.lesson-bubble { position: relative; min-width: 0; background-color: #FFFFFF; border-radius: 1.5rem; padding: 1rem; }
+/* On a phone the speaker sits beside Moyo, so the words get the whole width. */
+.lesson-hear { position: absolute; right: 0; bottom: calc(100% + 1rem); }
+.lesson-moyo { padding-right: 4.5rem; }
+.lesson-work { margin-top: 1rem; }
+.lesson-track { background-color: #FFFFFF; }
+@media (min-width: 48rem) {
+  .lesson-stage { --moyo: 12rem; grid-template-columns: auto minmax(0, 1fr); column-gap: 2rem; align-items: center; }
+  .lesson-moyo { flex-direction: column; gap: 0.5rem; padding: 0; max-width: 11rem; text-align: center; }
+  .lesson-moyo > :first-child { align-self: center; }
+  .lesson-bubble { display: flex; align-items: flex-start; gap: 1.5rem; padding: 1.5rem; }
+  .lesson-hear { position: relative; right: auto; bottom: auto; flex-shrink: 0; }
+  .lesson-bubble::before { content: ""; position: absolute; left: -0.6rem; top: 50%; width: 1.5rem; height: 1.5rem; margin-top: -0.75rem; border-radius: 0.25rem; background-color: inherit; transform: rotate(45deg); }
+  .lesson-work { grid-column: 1 / -1; margin-top: 1.5rem; }
+}
+/* What comes next stays at the bottom edge, unless the screen is too short to share. */
+.lesson-next { padding: 1rem; display: flex; background-color: inherit; }
+.result-bar[data-tone="right"] { background-color: color-mix(in srgb, var(--teal-500) 28%, white); }
+.result-bar[data-tone="almost"] { background-color: #DDD0F5; }
+@media (min-height: 34rem) {
+  .lesson-next, .result-bar { position: sticky; bottom: 0; }
+  .result-bar.result-bar-fixed { position: fixed; inset: auto 0 0; }
+  html:has(.result-bar) { scroll-padding-bottom: 14rem; }
+}
+
 .question-card h1 {
   font-size: max(var(--font-question-size), 1.75rem);
   line-height: 1.5;
@@ -568,14 +606,7 @@ html.large-text-mode body {
   min-width: 56px;
   font-size: 1rem;
 }
-.question-card { width: 100%; overflow-wrap: anywhere; }
-[data-demo="worked-example"] {
-  width: 100%;
-  max-width: 40rem;
-  margin-inline: auto;
-  overflow-wrap: anywhere;
-}
-.question-card [data-answer] {
+[data-answer] {
   white-space: normal;
   text-align: start;
   height: auto;
@@ -583,7 +614,12 @@ html.large-text-mode body {
   font-size: max(1.25rem, var(--font-body-size, 1.25rem));
   line-height: 1.5;
 }
-.question-card [data-answer]:focus-visible,
+[data-answer][data-tile] { min-height: 5.5rem; text-align: center; font-size: max(1.5rem, var(--font-body-size, 1.5rem)); line-height: 1.2; }
+@media (min-width: 40rem) { [data-answer][data-tile] { font-size: max(1.75rem, var(--font-body-size, 1.75rem)); } }
+/* Side by side when the words fit, and fewer to a row when they do not. */
+.answer-tiles { grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.5rem), 1fr)); }
+.answer-tiles-wide { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); }
+[data-answer]:focus-visible,
 .question-card button:focus-visible,
 [data-demo="worked-example"] button:focus-visible {
   outline: 3px solid var(--plum-900);
@@ -591,10 +627,6 @@ html.large-text-mode body {
 }
 [data-demo="worked-example"] button { min-height: 56px; font-size: 1rem; }
 [data-demo="worked-example"] ol { line-height: 1.6; }
-@media (max-width: 30rem) {
-  [data-demo="worked-example"] > :nth-child(2) { padding: 1rem; }
-  [data-demo="worked-example"] h1 { flex-basis: 100%; }
-}
 
 /* A deliberate change of angle uses two renders, never a scroll loop. */
 .place-angle { opacity: 0; }
@@ -632,29 +664,15 @@ html.large-text-mode body {
 .start-card { background-color: #FFFFFF; }
 :is(.dyslexic-mode, .tint-cream, .tint-peach, .tint-mint, .tint-sky) .start-card { background-color: var(--surface); }
 
-/* The lesson is one white sheet on the calm colour of the child's own world. No scenery behind a question. */
+/* The lesson stands on the calm colour of the child's own world. No scenery behind a question. */
 .lesson-page { background-color: var(--land-noon); }
 /* The learning path stands in the open, under the noon sky of the land at its foot. */
 .learn-page { background-color: color-mix(in srgb, var(--land-noon) 70%, white); }
 /* A level for later is a little faded. Its lock says the rest. */
 .path-later { filter: saturate(0.7) opacity(0.8); }
 .lesson-sheet { background-color: #FFFFFF; border-radius: 1.5rem; padding: 1rem; }
-.counting-tray { background-color: color-mix(in srgb, var(--land-noon) 55%, white); }
 @media (min-width: 640px) { .lesson-sheet { padding: 2rem; } }
 /* A tint chosen in Comfort settings wins over the world's colour. */
 :is(.dyslexic-mode, .tint-cream, .tint-peach, .tint-mint, .tint-sky) :is(.lesson-page, .learn-page) { background-color: var(--paper); }
-:is(.dyslexic-mode, .tint-cream, .tint-peach, .tint-mint, .tint-sky) .lesson-sheet { background-color: var(--surface); }
+:is(.dyslexic-mode, .tint-cream, .tint-peach, .tint-mint, .tint-sky) :is(.lesson-sheet, .lesson-bubble) { background-color: var(--surface); }
 
-/* Only the mascot gets a small scenic recess. The prompt and answers stay plain.
-   Backgrounds have no hit area, movement, counters or effects on line wrapping. */
-[data-lesson-place="library"] { --lesson-place: url("/scenes/library.webp"); }
-[data-lesson-place="lagoon"] { --lesson-place: url("/scenes/lagoon.webp"); }
-@media (min-width: 23rem) and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-  .question-window {
-    justify-content: center;
-    width: 8rem;
-    background: var(--lesson-place) center / cover no-repeat;
-    border-radius: 1rem;
-  }
-}
-.reduced-motion-mode [data-lesson-place] { --lesson-place: none; }

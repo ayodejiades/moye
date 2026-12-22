@@ -78,11 +78,16 @@ function Hive() {
         <HoneyCount amount={state.honeyBalance} />
       </AppHeader>
 
-      <main className={`hive-page mx-auto grid w-full max-w-5xl gap-x-10 gap-y-4 px-4 py-4 sm:px-6 lg:grid-cols-2 ${offer ? "hive-with-bar" : ""}`}>
+      <main className={`hive-page mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-4 sm:px-6 ${offer ? "hive-with-bar" : ""}`}>
+        {/* The room stays put while the shelves scroll. Anything that must never slide under it goes after this grid. */}
+        <div className="grid gap-x-10 gap-y-4 lg:grid-cols-2">
         <h1 className="text-3xl font-bold lg:col-span-2">Moyo&apos;s hive</h1>
 
         <section aria-label="Moyo" className="hive-stage flex min-w-0 flex-col gap-3 self-start">
           <FittingRoom look={look} cheers={cheers} flat={flat} onFlat={() => setFlat(true)} />
+          <button type="button" aria-pressed={flat} onClick={() => setFlat(!flat)} className="min-h-11 text-base font-semibold text-[var(--plum-700)] hover:underline">
+            {flat ? "Try the 3D view again" : "Use picture view"}
+          </button>
         </section>
 
         {offer && (
@@ -171,17 +176,17 @@ function Hive() {
             </ul>
           )}
         </section>
+        </div>
 
-        {/* Drawn on this device, never uploaded (features.md B7). Shows what Moyo owns and wears, never a preview. */}
-        <section aria-labelledby="picture-heading" className="flex flex-col items-center gap-2 rounded-3xl bg-[var(--plum-100)] p-4 text-center lg:col-span-2">
+        {/* Drawn on this device, never uploaded (features.md B7). It shows what is on screen, things being tried on too. */}
+        <section aria-labelledby="picture-heading" className="flex flex-col items-center gap-4 rounded-3xl bg-[var(--plum-100)] p-4 text-center sm:flex-row sm:justify-between sm:px-6 sm:text-left">
+          <div>
           <h2 id="picture-heading" className="text-xl font-bold">
             Keep a picture
           </h2>
           <p className="text-base text-[var(--fg-muted)]">Stays on this device.</p>
-          <HiveShareImage />
-          <button type="button" aria-pressed={flat} onClick={() => setFlat(!flat)} className="min-h-11 text-base font-semibold text-[var(--plum-700)] hover:underline">
-            {flat ? "Try the 3D view again" : "Use picture view"}
-          </button>
+          </div>
+          <HiveShareImage look={look} flat={flat} />
         </section>
       </main>
     </div>

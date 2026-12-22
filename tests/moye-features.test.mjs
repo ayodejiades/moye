@@ -35,29 +35,13 @@ test("Honey economy rewards deterministically and enforces daily cap", () => {
   assert.equal(atMax.capped, true);
 });
 
-test("Spark streak handles consecutive days, rest-day tokens, and guilt-free rests", () => {
-  // Consecutive day
-  const day2 = calculateStreakUpdate(
-    { sparkCount: 1, freezes: 1, restTokens: 1, lastActiveDate: "2026-10-01", message: "" },
-    "2026-10-02"
-  );
-  assert.equal(day2.sparkCount, 2);
-
-  // Missed 1 day with rest token
-  const protectedStreak = calculateStreakUpdate(
-    { sparkCount: 2, freezes: 0, restTokens: 1, lastActiveDate: "2026-10-01", message: "" },
-    "2026-10-03"
-  );
-  assert.equal(protectedStreak.sparkCount, 3);
-  assert.equal(protectedStreak.restTokens, 0, "Used up 1 rest token");
-
-  // Missed day with zero tokens -> calm reset with encouraging copy
-  const resetStreak = calculateStreakUpdate(
-    { sparkCount: 5, freezes: 0, restTokens: 0, lastActiveDate: "2026-10-01", message: "" },
-    "2026-10-05"
-  );
-  assert.equal(resetStreak.sparkCount, 1);
-  assert.match(resetStreak.message, /welcome back/i);
+test("Days of practice only ever go up", () => {
+  const saved = { sparkCount: 5, freezes: 0, restTokens: 0, lastActiveDate: "2026-10-01", message: "" };
+  assert.equal(calculateStreakUpdate(saved, "2026-10-02").sparkCount, 6);
+  assert.equal(calculateStreakUpdate(saved, "2026-10-01").sparkCount, 5);
+  const back = calculateStreakUpdate(saved, "2026-12-05");
+  assert.equal(back.sparkCount, 6);
+  assert.match(back.message, /welcome back/i);
 });
 
 test("Question templates render seamlessly across themes and locales", () => {
@@ -65,8 +49,8 @@ test("Question templates render seamlessly across themes and locales", () => {
   const dinoNG = renderQuestion(q, "dinosaurs", "en-NG");
   assert.match(dinoNG.prompt, /fossil stones/i);
 
-  const footUS = renderQuestion(q, "football", "en-US");
-  assert.match(footUS.prompt, /footballs/i);
+  const meadowUS = renderQuestion(q, "meadow", "en-US");
+  assert.match(meadowUS.prompt, /acorns/i);
 });
 
 test("Hive shop cosmetics catalogue is well-formed with unique items across all categories", () => {

@@ -264,7 +264,7 @@ test("[P0] D2 no raw emoji in UI source", () => {
 
 test("[P0] D3 every var(--x) used on the landing page is defined", () => {
   const defined = new Set([...css().matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1]));
-  ["--font-lexend"].forEach((n) => defined.add(n)); // injected by next/font in app/layout.tsx
+  ["latin", "extended", "accents"].forEach((n) => defined.add(`--font-lexend-${n}`)); // injected by next/font in app/fonts/lexend.ts
   const hits = scan(allVisual(), /var\((--[\w-]+)/g, (m) => !defined.has(m[1]));
   expectNone(hits, "Undefined CSS variable. The declaration is silently dropped (for example the border disappears). Use a real token such as --plum-100 or --border.");
 });

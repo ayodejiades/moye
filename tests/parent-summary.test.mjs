@@ -55,8 +55,8 @@ test("[B9] a missing measurement is left out, never guessed", () => {
 test("[B9] plurals read correctly", () => {
   assert.match(buildParentSummary({ ...base, focusMinutes: 1 }), /1 minute at a time/);
   assert.match(buildParentSummary({ ...base, focusMinutes: 5 }), /5 minutes at a time/);
-  assert.match(buildParentSummary({ ...base, sparks: 1 }), /1 day in a row/);
-  assert.match(buildParentSummary({ ...base, sparks: 3 }), /3 days in a row/);
+  assert.match(buildParentSummary({ ...base, sparks: 1 }), /practised on 1 day\b/);
+  assert.match(buildParentSummary({ ...base, sparks: 3 }), /practised on 3 days/);
 });
 
 test("[B9] a child with nothing recorded yet still gets kind copy", () => {

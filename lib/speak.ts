@@ -12,7 +12,7 @@ import { voiceKey } from "./voice-key";
 export type Speech =
   | { state: "quiet" }
   /** `word` is where the word being said starts in the first line, or null when not followed. */
-  | { state: "speaking"; source: "recording" | "device"; word: number | null };
+  | { state: "speaking"; source: "recording" | "device"; word: number | null; /** One tapped word or choice, not the page being read. */ tap: boolean };
 
 /** File name, then [character index, seconds] for each word. */
 type Recording = [string, [number, number][]];
@@ -48,6 +48,9 @@ function load(): Promise<void> {
   return loading;
 }
 
+/** Whether the current line is a tapped word or choice. */
+let tap = false;
+
 /** Goes up whenever the current line is no longer wanted. */
 let turn = 0;
 let player: HTMLAudioElement | null = null;
@@ -66,8 +69,14 @@ if (typeof window !== "undefined") {
   void load();
 }
 
+/** The part of a recording to play, in seconds. */
+interface Slice {
+  from: number;
+  to: number | null;
+}
+
 /** True when the recording played to its end or was stopped, false when it could not play. */
-function playRecording(mine: number, [file, words]: Recording, rate: number, follow: boolean): Promise<boolean> {
+function playRecording(mine: number, [file, words]: Recording, rate: number, follow: boolean, slice?: Slice): Promise<boolean> {
   // One element for the whole visit, so a phone that allowed the first line allows the rest.
   const audio = (player ??= new Audio());
   return new Promise((resolve) => {
@@ -82,9 +91,15 @@ function playRecording(mine: number, [file, words]: Recording, rate: number, fol
     audio.src = `/voice/${file}`;
     audio.preservesPitch = true;
     audio.playbackRate = rate;
-    set({ state: "speaking", source: "recording", word: null });
+    set({ state: "speaking", source: "recording", word: null, tap });
+    if (slice) audio.currentTime = slice.from;
     const track = () => {
       if (mine !== turn) return;
+      if (slice?.to && audio.currentTime >= slice.to) {
+        audio.onpause = null;
+        audio.pause();
+        return done(true);
+      }
       let at: number | null = null;
       for (const [index, seconds] of words) if (seconds <= audio.currentTime) at = index;
       if (speech.state === "speaking" && speech.word !== at) set({ ...speech, word: at });
@@ -96,12 +111,12 @@ function playRecording(mine: number, [file, words]: Recording, rate: number, fol
 }
 
 function playDevice(mine: number, line: string, language: VoiceLanguage, rate: number, follow: boolean): Promise<void> {
-  set({ state: "speaking", source: "device", word: null });
+  set({ state: "speaking", source: "device", word: null, tap });
   return new Promise((resolve) => {
     speakMultilingualText(line, language, rate, {
       cancelled: () => mine !== turn,
       onWordBoundary: follow
-        ? (word) => mine === turn && set({ state: "speaking", source: "device", word })
+        ? (word) => mine === turn && set({ state: "speaking", source: "device", word, tap })
         : undefined,
       onEnd: resolve,
       onError: () => resolve(),
@@ -112,10 +127,11 @@ function playDevice(mine: number, line: string, language: VoiceLanguage, rate: n
 /** Says one line, or several in order. Recordings are English, so other languages use the device. */
 export async function speak(
   lines: string | string[],
-  { language = "en", rate = 1, follow = false }: { language?: VoiceLanguage; rate?: number; follow?: boolean } = {},
+  { language = "en", rate = 1, follow = false, tapped = false }: { language?: VoiceLanguage; rate?: number; follow?: boolean; tapped?: boolean } = {},
 ): Promise<void> {
   if (typeof window === "undefined") return;
   stop();
+  tap = tapped;
   const mine = turn;
   const speed = Math.max(0.7, Math.min(1.4, rate));
   // No wait when the list is in, so the first line starts inside the tap that asked for it.
@@ -127,6 +143,29 @@ export async function speak(
     const played = recording ? await playRecording(mine, recording, speed, followed) : false;
     if (!played && mine === turn) await playDevice(mine, line, language, speed, followed);
   }
+  if (mine === turn) set(QUIET);
+}
+
+/** Says one word of a line, cut from the recording of that line. `index` is where the word starts. */
+export async function speakWord(
+  line: string,
+  index: number,
+  { language = "en", rate = 1 }: { language?: VoiceLanguage; rate?: number } = {},
+): Promise<void> {
+  if (typeof window === "undefined") return;
+  stop();
+  tap = true;
+  const mine = turn;
+  const speed = Math.max(0.7, Math.min(1.4, rate));
+  if (!manifest && language === "en") await load();
+  if (mine !== turn) return;
+  const recording = language === "en" ? manifest?.lines[voiceKey(line)] : undefined;
+  const at = recording?.[1].findIndex(([start]) => start === index) ?? -1;
+  const played =
+    recording && at !== -1
+      ? await playRecording(mine, recording, speed, true, { from: recording[1][at][1], to: recording[1][at + 1]?.[1] ?? null })
+      : false;
+  if (!played && mine === turn) await playDevice(mine, line.slice(index).split(/\s/)[0], language, speed, false);
   if (mine === turn) set(QUIET);
 }
 

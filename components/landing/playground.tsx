@@ -49,12 +49,12 @@ export function Playground() {
       <div className={`bg-[var(--land-sunset)] ${LAND}`}>
         <Island />
         <Reveal className="relative z-10 mx-auto max-w-6xl px-4 pt-3 sm:px-6 lg:pt-0">
-          <p className="text-center text-lg text-[var(--plum-900)]">
-            See what a weekly report could look like.{" "}
-            <Link href="/grownups?example=1" className="inline-flex min-h-11 items-center font-semibold text-[var(--plum-700)] underline underline-offset-4">
+          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-3 text-center">
+            <p className="text-lg text-[var(--plum-900)]">See what a weekly report could look like.</p>
+            <Link href="/grownups?example=1" className="btn-3d btn-3d-card text-base">
               View a sample report
             </Link>
-          </p>
+          </div>
         </Reveal>
       </div>
     </section>

@@ -255,8 +255,8 @@ export function disposeDress(stage: Group) {
   materials.forEach(m=>m.dispose());
 }
 
-export function studio(canvas: HTMLCanvasElement,detail:"full"|"light"="full") {
-  const renderer=new WebGLRenderer({canvas,alpha:false,antialias:false,failIfMajorPerformanceCaveat:true,powerPreference:"low-power"});
+/** The hive, lit and empty. */
+function room() {
   const scene=new Scene();
   const world=buildPlace("hive");
   scene.background=world.sky;
@@ -268,6 +268,41 @@ export function studio(canvas: HTMLCanvasElement,detail:"full"|"light"="full") {
   const edge=new DirectionalLight("#E0E3FF",1.15);
   edge.position.set(3,3,-3);
   scene.add(key,edge,new HemisphereLight("#fff","#E5DDF6",1.6));
+  return {scene,world,camera};
+}
+
+/** One large still of the hive for keeping, drawn once and thrown away. Throws where 3D cannot run. */
+export function snapshot(look: Look, side: number): HTMLCanvasElement {
+  const canvas=document.createElement("canvas");
+  const renderer=new WebGLRenderer({canvas,alpha:false,antialias:true,preserveDrawingBuffer:true,failIfMajorPerformanceCaveat:true});
+  const {scene,world,camera}=room();
+  const dressed=dress(look,8);
+  try {
+    scene.add(dressed.stage);
+    dressed.cheer(true);
+    renderer.setSize(side,side,false);
+    const half=Math.max(FRAME.halfHeight,FRAME.halfWidth);
+    camera.top=camera.right=half;camera.bottom=camera.left=-half;
+    camera.updateProjectionMatrix();
+    renderer.render(scene,camera);
+    if(renderer.getContext().isContextLost())throw Error("Use the picture version");
+    const still=document.createElement("canvas");
+    still.width=still.height=side;
+    still.getContext("2d")!.drawImage(canvas,0,0);
+    return still;
+  } finally {
+    disposeDress(dressed.stage);
+    world.mesh.geometry.dispose();
+    world.mesh.material.dispose();
+    renderer.dispose();
+    renderer.forceContextLoss();
+    scene.clear();
+  }
+}
+
+export function studio(canvas: HTMLCanvasElement,detail:"full"|"light"="full") {
+  const renderer=new WebGLRenderer({canvas,alpha:false,antialias:false,failIfMajorPerformanceCaveat:true,powerPreference:"low-power"});
+  const {scene,world,camera}=room();
   const budget=adaptiveBudget(detail);
   let current:ReturnType<typeof dress>|undefined;
   let last="",quality:Quality=detail;

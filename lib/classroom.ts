@@ -89,7 +89,7 @@ export function classroomSummaryLine(child: ClassChild): string {
     parts.push(`held focus for about ${focus} minute${focus === 1 ? "" : "s"} in one sitting`);
   }
   if (child.streakDays > 0) {
-    parts.push(`came back ${child.streakDays} day${child.streakDays === 1 ? "" : "s"} in a row`);
+    parts.push(`practised on ${child.streakDays} day${child.streakDays === 1 ? "" : "s"}`);
   }
   if (parts.length === 0) return `${child.name}: just getting started, which is completely fine.`;
   const who = child.name.trim() || "This child";

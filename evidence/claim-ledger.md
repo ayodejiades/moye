@@ -5,9 +5,9 @@ executing the shipped decision functions over the fixtures in `evidence/moye-cas
 If a threshold in `lib/` changes, this file fails to regenerate.
 
 - Result: **PASS**
-- Checks run: **40**, passed: **40**
-- Verified at: 2026-12-21T23:59:43.182Z
-- Ledger digest: `6d9074c8dadee2be`
+- Checks run: **37**, passed: **37**
+- Verified at: 2026-12-22T01:05:47.359Z
+- Ledger digest: `92bf931fa1eb61ca`
 
 ## What this does not verify
 
@@ -53,12 +53,9 @@ the product. These rows describe what the software does, not what a child achiev
 
 | Check | Claim | Expected | Verified | Why |
 |---|---|---|---|---|
-| streak-consecutive-day | Coming back the next day grows the streak | `2` | `2` | Consecutive days are counted, so the child sees the habit building. |
-| streak-consecutive-day-rest | Coming back the next day grows the streak (token spent) | `false` | `false` | Consecutive days are counted, so the child sees the habit building. |
-| streak-rest-token-holds | A rest token protects a missed day instead of breaking the streak | `3` | `3` | The token spends itself so the missed day still counts: the streak reaches 3 rather than being lost. |
-| streak-rest-token-holds-rest | A rest token protects a missed day instead of breaking the streak (token spent) | `true` | `true` | The token spends itself so the missed day still counts: the streak reaches 3 rather than being lost. |
-| streak-break-is-guilt-free | A missed day with no token restarts gently at one, not at zero | `1` | `1` | Without a token the streak restarts at 1. Starting again is never zero and never a punishment. |
-| streak-break-is-guilt-free-rest | A missed day with no token restarts gently at one, not at zero (token spent) | `false` | `false` | Without a token the streak restarts at 1. Starting again is never zero and never a punishment. |
+| practice-next-day | Coming back the next day adds a day | `2` | `2` | Each day with practice adds one, so the child sees the habit building. |
+| practice-day-off-costs-nothing | A day off costs nothing | `3` | `3` | The count is of days practised, so a missed day has nothing to break. |
+| practice-never-goes-back | A long break never lowers the count | `6` | `6` | Coming back after two months still adds a day to the five already practised. |
 
 ## Placement
 

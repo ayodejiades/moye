@@ -149,7 +149,12 @@ function ExampleReport() {
               {child.skills.map((s) => (
                 <tr key={s.id} className="border-b border-[var(--border)] align-top">
                   <th scope="row" className="py-3 pr-3 font-normal first-letter:uppercase">{s.name}</th>
-                  <td className="py-3 pr-3 font-bold">{s.pKnown >= SOLID ? "Solid" : "Getting there"}</td>
+                  <td className="py-3 pr-3 font-bold">
+                    {s.pKnown >= SOLID ? "Solid" : "Getting there"}
+                    <span aria-hidden="true" className="mt-1 block h-3 max-w-48 overflow-hidden rounded-md bg-[var(--plum-100)]">
+                      <span className={`block h-full rounded-md ${s.pKnown >= SOLID ? "bg-[var(--teal-500)]" : "bg-[var(--plum-500)]"}`} style={{ width: `${s.pKnown * 100}%` }} />
+                    </span>
+                  </td>
                   <td className="py-3 text-right text-[var(--fg-muted)]">{s.pKnown.toFixed(2)}</td>
                 </tr>
               ))}
@@ -361,7 +366,7 @@ function Report() {
       <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-4 sm:px-6 py-6">
         {example ? (
           <>
-            <p role="status" className="rounded-2xl border border-[var(--plum-700)] bg-white p-4 text-base font-semibold">
+            <p role="status" className="rounded-2xl bg-[var(--plum-100)] p-4 text-base font-semibold">
               Example. Not a real child.
             </p>
             <ExampleReport />

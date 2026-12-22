@@ -146,6 +146,18 @@ export const CONTENT_LOCALES: LocalePack[] = [
 
 export const CONTENT_THEMES: ThemeWordBank[] = [
   {
+    "id": "meadow",
+    "name": "Meadow",
+    "icon": "meadow",
+    "items": {
+      "hero": "Clover",
+      "item_plural": "acorns",
+      "item_singular": "acorn",
+      "collector": "gardener",
+      "habitat": "sunny meadow"
+    }
+  },
+  {
     "id": "dinosaurs",
     "name": "Dinosaurs",
     "icon": "dinosaurs",
@@ -155,18 +167,6 @@ export const CONTENT_THEMES: ThemeWordBank[] = [
       "item_singular": "fossil stone",
       "collector": "paleontologist",
       "habitat": "prehistoric valley"
-    }
-  },
-  {
-    "id": "football",
-    "name": "Football",
-    "icon": "football",
-    "items": {
-      "hero": "Striker Moyo",
-      "item_plural": "footballs",
-      "item_singular": "football",
-      "collector": "goalkeeper",
-      "habitat": "stadium pitch"
     }
   },
   {

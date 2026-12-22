@@ -5,16 +5,15 @@ import { rewardDay } from "../lib/honey.ts";
 import { applyAnswer } from "../lib/lesson-commit.ts";
 import { readSaved } from "../lib/moye-store.ts";
 
-test("a day of practice is one spark however many answers it holds, and a rest day costs nothing", () => {
+test("a day of practice counts once however many answers it holds, and a break never lowers the count", () => {
   const one = sparkAfterPractice(null, "2027-01-04");
   assert.equal(one.sparkCount, 1);
   assert.equal(sparkAfterPractice(one, "2027-01-04"), one);
   const two = sparkAfterPractice(one, "2027-01-05");
   assert.equal(two.sparkCount, 2);
-  const rested = sparkAfterPractice(two, "2027-01-07");
-  assert.equal(rested.sparkCount, 3);
-  assert.equal(rested.restTokens, two.restTokens - 1);
-  assert.equal(sparkLabel(1), "1 spark");
+  assert.equal(sparkAfterPractice(two, "2027-03-20").sparkCount, 3);
+  assert.equal(sparkAfterPractice(two, "2027-01-02"), two, "a clock that steps back adds nothing");
+  assert.equal(sparkLabel(1), "1 day of practice");
 });
 
 test("a clock that steps back over midnight keeps the day's cap, a clock that was far wrong does not block", () => {

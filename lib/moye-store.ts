@@ -1,5 +1,6 @@
 "use client";
 
+import { storyOf } from "./theme-world";
 import { levelsToUnlock, type PlacementResult } from "./placement";
 import { useCallback, useSyncExternalStore } from "react";
 import type { SparkStreakState } from "./streak";
@@ -119,7 +120,7 @@ const EMPTY_STATE: MoyeAppState = {
   userRole: "learner",
   userEmail: "",
   selectedCurriculum: "ng-ube",
-  selectedTheme: "football",
+  selectedTheme: "meadow",
   profiles: [],
   honeyBalance: 0,
   streakDays: 0,
@@ -274,12 +275,13 @@ export function readSaved(raw: string): MoyeAppState | null {
   const renamed = (id: string) => SAMPLE_IDS[id] ?? id;
   const activeId = typeof parsed.currentProfileId === "string" ? renamed(parsed.currentProfileId) : "";
   const state = { ...EMPTY_STATE, ...parsed, currentProfileId: activeId } as MoyeAppState;
+  state.selectedTheme = storyOf(state.selectedTheme);
   const used = (p: UserProfile) => {
     const own: Partial<ProfileProgress> = p.id === activeId ? state : p.progress ?? {};
     return Boolean(own.attemptLogs?.length || own.completedLevels?.length || own.ownedCosmetics?.length);
   };
   const profiles = (list as UserProfile[])
-    .map((p) => (renamed(p.id) === p.id ? p : { ...p, id: renamed(p.id) }))
+    .map((p) => (renamed(p.id) === p.id && storyOf(p.theme) === p.theme ? p : { ...p, id: renamed(p.id), theme: storyOf(p.theme) }))
     .filter((p, i, all) => all.findIndex((q) => q.id === p.id) === i)
     .filter((p) => !(p.id in SAMPLE_IDS) || used(p));
 

@@ -3,15 +3,20 @@
  *
  * Purpose: make the app work with the network switched off after one visit, which is
  * the product promise in docs/SPEC.md section 5. Strategy is deliberately simple:
- * cache first for our own GET requests, network only to fill the cache.
+ * built files carry a hash in their name, so a saved one is always right and comes first.
+ * Pages and pictures keep their names when they change, so the network comes first and the
+ * saved copy steps in when it is off or slow.
  *
  * There is no background sync and no push. Nothing leaves the device.
  */
 
-const VERSION = "moye-v7";
+const VERSION = "moye-v8";
 const CACHE = `${VERSION}`;
 /** Recordings, saved a level at a time by lib/speak.ts. Their names change when they do. */
 const VOICE = "moye-voice";
+
+/** How long a page or picture waits for the network before the saved copy is shown. */
+const SLOW_MS = 2000;
 
 /** The demo path and every screen a child or a teacher can reach. */
 const PRECACHE = [
@@ -23,19 +28,29 @@ const PRECACHE = [
   "/hive",
   "/grownups",
   "/proof",
-  "/manifest.webmanifest",
   "/voice/manifest.json",
+  "/manifest.webmanifest",
+  "/island/meadow.webp",
+  "/island/meadow-night.webp",
+  "/island/hill.webp",
+  "/island/hill-night.webp",
+  "/island/stones.webp",
+  "/island/stones-night.webp",
+  "/island/flowers.webp",
+  "/island/flowers-night.webp",
+  "/island/jar.webp",
+  "/island/jar-night.webp",
+  "/lands/stone-1.webp",
+  "/lands/stone-2.webp",
+  "/lands/stone-3.webp",
+  "/lands/stone-4.webp",
+  "/lands/stone-5.webp",
+  "/lands/bee.webp",
+  "/lands/butterfly.webp",
   "/moyo/meadow.webp",
   "/moyo/flower-rose.webp",
   "/moyo/flower-lilac.webp",
   "/moyo/flower-cream.webp",
-  "/forest/tree-deep.webp",
-  "/forest/tree-pale.webp",
-  "/forest/bush.webp",
-  "/forest/toadstools.webp",
-  "/forest/flowers.webp",
-  "/forest/tuft.webp",
-  "/forest/butterfly.webp",
   "/moyo/smile.webp",
   "/moyo/smile-beanie.webp",
   "/moyo/smile-crown.webp",
@@ -48,14 +63,20 @@ const PRECACHE = [
   "/moyo/cheer-wizard.webp",
   "/moyo/sleepy.webp",
   "/moyo/sleepy-beanie.webp",
-  "/moyo/sleepy-crown.webp",
-  "/moyo/sleepy-flowers.webp",
-  "/moyo/sleepy-wizard.webp",
   "/moyo-192.png",
   "/moyo-512.png",
   "/moyo-maskable-512.png",
   "/fonts/OpenDyslexic-Regular.otf",
   "/fonts/OpenDyslexic-Bold.otf",
+  "/scenes/meadow.webp",
+  "/scenes/ridge.webp",
+  "/scenes/sky.webp",
+  "/scenes/hive.webp",
+  "/scenes/night.webp",
+  "/first-steps",
+  "/offline",
+  "/moyo/think.webp",
+  "/moyo/wave.webp",
 ];
 
 self.addEventListener("install", (event) => {
@@ -68,6 +89,8 @@ self.addEventListener("install", (event) => {
           try {
             const res = await fetch(path, { cache: "reload" });
             if (res.ok) await cache.put(path, res);
+            // An unread reply keeps its connection, and six of those stop the whole install.
+            else await res.body?.cancel();
           } catch {
             /* offline during install is fine, the runtime handler will fill it */
           }
@@ -109,22 +132,20 @@ self.addEventListener("fetch", (event) => {
       const cache = await caches.open(CACHE);
       const hit = await cache.match(request, { ignoreSearch: true });
 
+      if (hit && (url.pathname.startsWith("/_next/static/") || !navigator.onLine)) return hit;
+
+      const fresh = fetch(request).then(async (res) => {
+        if (res.ok && res.type === "basic") await cache.put(request, res.clone());
+        return res;
+      });
       if (hit) {
-        // Refresh in the background so a redeploy is picked up on the next visit.
-        event.waitUntil(
-          fetch(request)
-            .then((res) => (res.ok ? cache.put(request, res.clone()) : undefined))
-            .catch(() => undefined),
-        );
-        return hit;
+        event.waitUntil(fresh.catch(() => undefined));
+        const slow = new Promise((resolve) => setTimeout(resolve, SLOW_MS, hit));
+        return Promise.race([fresh.then((res) => (res.ok ? res : hit)).catch(() => hit), slow]);
       }
 
       try {
-        const res = await fetch(request);
-        if (res.ok && res.type === "basic") {
-          await cache.put(request, res.clone());
-        }
-        return res;
+        return await fresh;
       } catch {
         // Offline and not cached: for a navigation, hand back the cached shell.
         if (request.mode === "navigate") {

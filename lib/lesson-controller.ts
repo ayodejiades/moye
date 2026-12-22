@@ -16,6 +16,7 @@ export interface LessonControl<Q extends { id: string; skillId: string }> {
 }
 
 export type LessonEvent<Q extends { id: string; skillId: string }> =
+  | { type: "choose"; optionId: string }
   | { type: "answered"; optionId: string; correct: boolean; reward: HoneyRewardResult; mastery: MasteryUpdateResult | null }
   | { type: "notSaved"; message: string }
   | { type: "example-read" }
@@ -47,6 +48,8 @@ export function canAdvance<Q extends { id: string; skillId: string }>(s: LessonC
 
 export function lessonReducer<Q extends { id: string; skillId: string }>(s: LessonControl<Q>, e: LessonEvent<Q>): LessonControl<Q> {
   switch (e.type) {
+    case "choose":
+      return canAnswer(s) ? { ...s, turn: nextTurn(s.turn, e) } : s;
     case "answered": {
       if (!canAnswer(s)) return s;
       return {

@@ -8,7 +8,6 @@ import { createHash } from "node:crypto";
 const output = resolve("out");
 const text = p => readFileSync(p, "utf8");
 const write = (p, value) => writeFileSync(join(stage, p), value);
-const localFont = process.env.MOYE_LEXEND_PATH;
 if (existsSync(output)) throw Error("Keep the existing out folder. Rename it before rebuilding.");
 const stage = mkdtempSync(join(tmpdir(), "moye-static-"));
 try {
@@ -23,15 +22,6 @@ try {
   const googleOn = process.env.NEXT_PUBLIC_ADULT_GOOGLE === "1" ? "1" : "0";
   // The switch is written into the build. Left unset, the bundler cannot tell it is off and ships the library.
   write("next.config.mjs", 'export default {output:"export",images:{unoptimized:true},poweredByHeader:false,env:{NEXT_PUBLIC_ADULT_GOOGLE:"' + googleOn + '"}};\n');
-  if (localFont) {
-    cpSync(localFont, join(stage, "app/lexend.woff2"));
-    const layout = text("app/layout.tsx");
-    if (!layout.includes("next/font/google") || !layout.includes("const lexend = Lexend(")) {
-      throw Error("Local font substitution only supports the original layout. Omit MOYE_LEXEND_PATH after vendoring.");
-    }
-    write("app/layout.tsx", layout.replace('import { Lexend } from "next/font/google";','import localFont from "next/font/local";')
-      .replace(/const lexend = Lexend\([\s\S]*?\}\);/, 'const lexend = localFont({src:"./lexend.woff2",weight:"400 700",variable:"--font-lexend"});'));
-  }
   execFileSync(process.execPath, [join(stage, "node_modules/next/dist/bin/next"), "build", "--webpack"], {
     cwd: stage, stdio: "inherit", env: { ...process.env, NEXT_TELEMETRY_DISABLED: "1", DEMO_MODE: "1" }
   });

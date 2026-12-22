@@ -84,11 +84,11 @@ test("[B6] the summary line only states measured things", () => {
   const withData = classroomSummaryLine(child());
   assert.match(withData, /about 5 minutes/);
   assert.match(withData, /in one sitting/);
-  assert.match(withData, /3 days in a row/);
+  assert.match(withData, /practised on 3 days/);
   // A single timestamp is not a span, so no focus claim at all.
   const noData = classroomSummaryLine(child({ attempts: [NOW] }));
   assert.doesNotMatch(noData, /focus/i);
-  assert.match(noData, /came back 3 days in a row/);
+  assert.match(noData, /practised on 3 days/);
   // Nothing measured at all falls back to the kind opening line.
   assert.match(
     classroomSummaryLine(child({ attempts: [], streakDays: 0 })),

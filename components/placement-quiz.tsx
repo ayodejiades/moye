@@ -1,20 +1,21 @@
 "use client";
 
-import { useCallback, useEffect, useReducer } from "react";
+import { useEffect, useEffectEvent, useReducer } from "react";
 import { renderQuestion, LENS_LOCALES } from "@/lib/theme-resolver";
 import { getPlacementQuestions, scorePlacement, placementHeadline, type PlacementResult } from "@/lib/placement";
-import { answerMark } from "@/lib/fixture-mode";
 import { arrangeOptions } from "@/lib/option-order";
 import { nextPlacementRun, placementIndex } from "@/lib/placement-run";
 import { useAccessibility } from "@/lib/accessibility-context";
 import { MoyoStill } from "@/components/landing/moyo-still";
 import { STORY_POSE } from "@/lib/story-art";
+import { AnswerList } from "@/components/lesson/answer-list";
+import { CheckButton, ResultBar } from "@/components/result-bar";
 import { MoyoScene, type Place } from "@/components/moyo-scene";
-import { CheckIcon, RetryIcon, SpeakerIcon } from "@/components/ui/svg-icons";
+import { SpeakerIcon } from "@/components/ui/svg-icons";
 import { saveForOffline, speak, stop } from "@/lib/speak";
 
 /** She waits in the story the child just picked. */
-const PLACE_OF: Record<string, Place> = { dinosaurs: "ridge", football: "pitch", space: "sky" };
+const PLACE_OF: Record<string, Place> = { meadow: "meadow", dinosaurs: "ridge", space: "sky" };
 
 /**
  * Six questions to find a real starting point (features.md A2, SPEC.md 6.2).
@@ -34,7 +35,7 @@ export function PlacementQuiz({
   onSkip: () => void;
 }) {
   const locale = LENS_LOCALES[lens] ?? "en-NG";
-  const { speechSpeed } = useAccessibility();
+  const { speechSpeed, sayChoices } = useAccessibility();
   const questions = getPlacementQuestions();
   const [run, send] = useReducer(nextPlacementRun, { at: "asking", answers: [] });
   const index = placementIndex(run);
@@ -42,30 +43,34 @@ export function PlacementQuiz({
 
   const wasRight = run.at === "answered" && run.answers[run.answers.length - 1].isCorrect;
   const total = questions.length;
-  const { answers } = run;
-  const goOn = useCallback(() => {
-    if (answers.length < total) return send({ type: "advance" });
-    onFinish(scorePlacement(answers));
-  }, [answers, total, onFinish]);
+  const goOn = () => {
+    if (run.answers.length < total) return send({ type: "advance" });
+    onFinish(scorePlacement(run.answers));
+  };
+  const goOnByItself = useEffectEvent(goOn);
 
   // A right answer has nothing left to read, so it moves on by itself. A hint stays until the child is ready.
   useEffect(() => {
     if (!wasRight) return;
-    const id = window.setTimeout(goOn, 900);
+    const id = window.setTimeout(() => goOnByItself(), 900);
     return () => window.clearTimeout(id);
-  }, [wasRight, goOn]);
+  }, [wasRight, index]);
 
   // Leaving the quiz or moving to the next question ends the line.
   useEffect(() => stop, [index]);
   useEffect(() => {
-    void saveForOffline(getPlacementQuestions().map((q) => renderQuestion(q, themeId, locale).prompt));
+    void saveForOffline(getPlacementQuestions().flatMap((q) => {
+      const r = renderQuestion(q, themeId, locale);
+      return [r.prompt, ...r.options.map((o) => o.text)];
+    }));
   }, [themeId, locale]);
 
   if (!question) return null;
 
   const rendered = renderQuestion(question, themeId, locale);
   const options = arrangeOptions(rendered.options, question.id, "placement");
-  const pickedId = run.at === "answered" ? run.optionId : null;
+  const choice = run.at === "asking" ? run.choice : undefined;
+  const pickedId = run.at === "answered" ? run.optionId : choice ?? null;
   const solved = rendered.options.some((o) => o.id === pickedId && o.isCorrect);
 
   return (
@@ -90,49 +95,52 @@ export function PlacementQuiz({
         <span>Hear it</span>
       </button>
 
-      <div className="grid w-full gap-3">
-        {options.map((option) => {
-          const isPicked = pickedId === option.id;
-          const showRight = run.at === "answered" && option.isCorrect;
-          const showMiss = isPicked && !option.isCorrect;
-          return (
-            <div key={option.id} className="flex gap-2">
-            <button
-              type="button"
-              data-demo={answerMark(option.isCorrect)}
-              aria-pressed={isPicked}
-              // aria-disabled, not disabled: the buttons keep their colour and focus while a second tap does nothing.
-              aria-disabled={run.at === "answered"}
-              onClick={() =>
-                send({
-                  type: "pick",
-                  optionId: option.id,
-                  answer: { questionId: question.id, skillId: question.skillId, tier: question.tier, isCorrect: option.isCorrect },
-                })
-              }
-              className={`btn-3d min-h-16 min-w-0 flex-1 justify-start gap-3 text-left text-lg ${showRight ? "btn-3d-teal" : "btn-3d-card"} ${showMiss ? "selected" : ""}`}
-            >
-              <span className="flex-1">{option.text}</span>
-              {showRight && <CheckIcon size={20} />}
-              {showMiss && <RetryIcon size={20} />}
-            </button>
-            <button type="button" aria-label={`Hear choice: ${option.text}`} onClick={() => void speak(option.text, { rate: speechSpeed })} className="btn-3d btn-3d-card min-w-14 shrink-0">
-              <SpeakerIcon size={22} />
-            </button>
-            </div>
-          );
-        })}
-      </div>
+      <AnswerList
+        options={options}
+        pickedId={pickedId}
+        state={run.at !== "answered" ? "asking" : solved ? "right" : "almost"}
+        reveal
+        onPick={(optionId) => {
+          send({ type: "choose", optionId });
+          if (sayChoices) void speak(options.find((o) => o.id === optionId)?.text ?? "", { rate: speechSpeed, tapped: true });
+        }}
+      />
 
       {/* A slip gets a hint, never a buzzer */}
-      <p role="status" className="min-h-8 text-center text-lg font-semibold">
-        {run.at === "answered" && (solved ? "Nice thinking!" : `Almost. ${rendered.hint}`)}
-      </p>
-
-      {run.at === "answered" && !wasRight && (
-        <button type="button" data-demo="placement-next" onClick={goOn} className="btn-3d btn-3d-plum w-full max-w-xs text-base">
-          Next
-        </button>
+      {run.at === "answered" ? (
+        <ResultBar
+          pinned="fixed"
+          tone={solved ? "right" : "almost"}
+          sentence={solved ? "Nice thinking!" : `Almost. ${rendered.hint}`}
+          action={
+            !wasRight && (
+              <button type="button" data-demo="placement-next" onClick={goOn} className="btn-3d btn-3d-plum w-full text-lg sm:w-48">
+                Continue
+              </button>
+            )
+          }
+        />
+      ) : (
+        <>
+          <div role="status" className="sr-only" />
+          <CheckButton
+            ready={!!choice}
+            onCheck={() => {
+              if (!choice) return;
+              stop();
+              send({
+                type: "pick",
+                optionId: choice,
+                answer: {
+                  questionId: question.id,
+                  skillId: question.skillId,
+                  tier: question.tier,
+                  isCorrect: options.some((o) => o.id === choice && o.isCorrect),
+                },
+              });
+            }}
+          />
+        </>
       )}
 
       <button type="button" onClick={onSkip} className="inline-flex min-h-11 items-center text-base font-semibold text-[var(--plum-700)] hover:underline">

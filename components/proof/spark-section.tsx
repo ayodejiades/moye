@@ -4,12 +4,12 @@ import { useState } from "react";
 import { calculateStreakUpdate } from "@/lib/streak";
 import { ProofSection } from "./section";
 
-const start = { sparkCount: 3, freezes: 1, restTokens: 1, lastActiveDate: "2026-10-01", message: "" };
+const start = { sparkCount: 3, freezes: 0, restTokens: 0, lastActiveDate: "2026-10-01", message: "" };
 
 const SCENARIOS = [
+  { id: "same", label: "Same day again", result: calculateStreakUpdate(start, "2026-10-01") },
   { id: "next", label: "Back the next day", result: calculateStreakUpdate(start, "2026-10-02") },
-  { id: "rest", label: "Missed one day", result: calculateStreakUpdate(start, "2026-10-03") },
-  { id: "reset", label: "No rest left", result: calculateStreakUpdate({ ...start, freezes: 0, restTokens: 0 }, "2026-10-04") },
+  { id: "break", label: "Back after a month", result: calculateStreakUpdate(start, "2026-11-01") },
 ];
 
 export function SparkSection() {
@@ -18,8 +18,8 @@ export function SparkSection() {
 
   return (
     <ProofSection
-      title="Days in a row"
-      body="No telling off for a missed day. Built and tested, but not used in the app yet."
+      title="Days of practice"
+      body="Starts at 3 here. A day off never takes one away."
       source="lib/streak.ts"
     >
       <div className="flex flex-col gap-4 rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-4">
@@ -33,7 +33,7 @@ export function SparkSection() {
         <div role="status" className="flex flex-col gap-1">
           <p className="text-2xl font-bold">{result.message}</p>
           <p className="text-base text-[var(--fg-muted)]">
-            Days in a row: {result.sparkCount}. Rest days left: {result.restTokens}.
+            Days practised: {result.sparkCount}
           </p>
         </div>
       </div>

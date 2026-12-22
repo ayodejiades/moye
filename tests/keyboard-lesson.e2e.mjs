@@ -148,8 +148,10 @@ for (let q = 0; q < QUESTIONS; q++) {
     break;
   }
 
-  // This lesson checks as soon as an answer is chosen, the same as a tap. So the
-  // number key answers, and Enter moves on.
+  // Choosing is not answering: nothing is marked until Enter checks it.
+  const early = await page.locator("[data-demo='hint'], [data-demo='honey-drop']").count();
+  if (early) fail(`question ${q + 1}: an answer was marked before it was checked`);
+  await page.keyboard.press("Enter");
   await page.waitForTimeout(450);
   // The lesson says "Nice thinking!" for a right answer and "Almost, let us look
   // again:" for a gentle retry, plus the honey reward line.

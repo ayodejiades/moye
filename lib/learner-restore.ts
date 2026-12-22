@@ -6,6 +6,7 @@
  * plain reason, never repaired by guessing. Nothing here touches storage: the caller shows the
  * summary, asks, and then applies the patch.
  */
+import { storyOf } from "./theme-world";
 import { CONTENT_LENSES, CONTENT_THEMES, ALL_CONTENT_QUESTIONS } from "./content.generated";
 import { HIVE_COSMETICS } from "./honey";
 import { SKILL_NODES } from "./levels";
@@ -144,12 +145,12 @@ export function planRestore(current: MoyeAppState, text: string): RestorePlan | 
   if (!isText(l.name, 30)) return refuse("The learner's name is missing or too long.");
   if (l.role !== "learner") return refuse("Only a learner can be restored.");
   if (typeof l.curriculum !== "string" || !CONTENT_LENSES.some((x) => x.id === l.curriculum)) return refuse("The course in this copy is not one this version offers.");
-  if (typeof l.theme !== "string" || !CONTENT_THEMES.some((x) => x.id === l.theme)) return refuse("The story in this copy is not one this version offers.");
+  if (typeof l.theme !== "string" || !CONTENT_THEMES.some((x) => x.id === storyOf(l.theme as string))) return refuse("The story in this copy is not one this version offers.");
   if (!isCount(l.honeyBalance, MAX_HONEY) || !isCount(l.streakDays, MAX_STREAK)) return refuse("The honey or streak number is out of range.");
   const progress = readProgress(l.progress);
   if (typeof progress === "string") return refuse(progress);
 
-  const learner = { id: l.id, name: l.name, role: "learner" as const, curriculum: l.curriculum, theme: l.theme, honeyBalance: l.honeyBalance, streakDays: l.streakDays, progress };
+  const learner = { id: l.id, name: l.name, role: "learner" as const, curriculum: l.curriculum, theme: storyOf(l.theme), honeyBalance: l.honeyBalance, streakDays: l.streakDays, progress };
   return {
     ok: true,
     learner,

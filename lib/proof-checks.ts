@@ -15,7 +15,7 @@ export function runProofChecks(): ProofCheck[] {
   const priors = Array.from({ length: 21 }, (_, i) => i / 20);
   const balances = Array.from({ length: DEFAULT_HONEY_CONFIG.dailyCap + 1 }, (_, i) => i);
   const seeds = Array.from({ length: 100 }, (_, i) => i);
-  const broken = calculateStreakUpdate(
+  const back = calculateStreakUpdate(
     { sparkCount: 3, freezes: 0, restTokens: 0, lastActiveDate: "2026-10-01", message: "" },
     "2026-10-04",
   );
@@ -43,8 +43,8 @@ export function runProofChecks(): ProofCheck[] {
     },
     {
       id: "spark",
-      label: "A broken spark starts again at 1, with a welcome.",
-      passed: broken.sparkCount === 1 && broken.message.startsWith("Welcome back"),
+      label: "A break never lowers the days practised.",
+      passed: back.sparkCount === 4 && back.message.startsWith("Welcome back"),
     },
     {
       id: "theme",

@@ -1,14 +1,8 @@
 import type { Metadata } from "next";
-import { Lexend } from "next/font/google";
+import { lexend } from "./fonts/lexend";
 import "./globals.css";
 import { ClientProviders } from "@/lib/client-providers";
 import { ServiceWorkerRegistrar } from "@/components/service-worker-registrar";
-
-const lexend = Lexend({
-  variable: "--font-lexend",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-});
 
 const title = "Moye: Calm Adaptive Learning with Moyo";
 const description =
@@ -35,7 +29,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${lexend.variable} h-full antialiased`}>
+    <html lang="en" className={`${lexend} h-full antialiased`}>
       <body className="min-h-full flex flex-col bg-[var(--paper)] text-[var(--plum-900)] selection:bg-[var(--plum-100)]">
         <ClientProviders>
           <ServiceWorkerRegistrar />

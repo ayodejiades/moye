@@ -46,7 +46,6 @@ export interface StreakCase {
   todayDate: string;
   expectedSparkCount: number;
   /** True when the streak is held by a token rather than broken. */
-  expectedHeldByRest: boolean;
   rationale: string;
 }
 
@@ -168,31 +167,28 @@ export const HONEY_CASES: HoneyCase[] = [
  */
 export const STREAK_CASES: StreakCase[] = [
   {
-    id: "streak-consecutive-day",
-    claim: "Coming back the next day grows the streak",
+    id: "practice-next-day",
+    claim: "Coming back the next day adds a day",
     current: { sparkCount: 1, freezes: 0, restTokens: 1, lastActiveDate: "2026-10-01", message: "" },
     todayDate: "2026-10-02",
     expectedSparkCount: 2,
-    expectedHeldByRest: false,
-    rationale: "Consecutive days are counted, so the child sees the habit building.",
+    rationale: "Each day with practice adds one, so the child sees the habit building.",
   },
   {
-    id: "streak-rest-token-holds",
-    claim: "A rest token protects a missed day instead of breaking the streak",
-    current: { sparkCount: 2, freezes: 0, restTokens: 1, lastActiveDate: "2026-10-01", message: "" },
+    id: "practice-day-off-costs-nothing",
+    claim: "A day off costs nothing",
+    current: { sparkCount: 2, freezes: 0, restTokens: 0, lastActiveDate: "2026-10-01", message: "" },
     todayDate: "2026-10-03",
     expectedSparkCount: 3,
-    expectedHeldByRest: true,
-    rationale: "The token spends itself so the missed day still counts: the streak reaches 3 rather than being lost.",
+    rationale: "The count is of days practised, so a missed day has nothing to break.",
   },
   {
-    id: "streak-break-is-guilt-free",
-    claim: "A missed day with no token restarts gently at one, not at zero",
+    id: "practice-never-goes-back",
+    claim: "A long break never lowers the count",
     current: { sparkCount: 5, freezes: 0, restTokens: 0, lastActiveDate: "2026-10-01", message: "" },
-    todayDate: "2026-10-05",
-    expectedSparkCount: 1,
-    expectedHeldByRest: false,
-    rationale: "Without a token the streak restarts at 1. Starting again is never zero and never a punishment.",
+    todayDate: "2026-12-05",
+    expectedSparkCount: 6,
+    rationale: "Coming back after two months still adds a day to the five already practised.",
   },
 ];
 

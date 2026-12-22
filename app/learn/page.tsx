@@ -15,6 +15,7 @@ import { ReviewCard } from "@/components/review-card";
 import { focusLevel, levelStatus } from "@/lib/level-status";
 import { worldOf } from "@/lib/theme-world";
 import { SKILL_NODES } from "@/lib/levels";
+import { sparkLabel } from "@/lib/streak";
 import { useMoyeStore } from "@/lib/moye-store";
 
 const TRAILS = ["Numbers", "Reading"] as const;
@@ -47,6 +48,7 @@ function LearnPath() {
         <div className="flex flex-col items-center gap-4 lg:flex-row lg:justify-between">
           <div className="min-w-0 max-w-full text-center lg:text-left">
             <h1 className="break-words text-3xl font-bold lg:text-4xl">{state.activeProfileName}&apos;s path</h1>
+            {state.streakDays > 0 && <p className="mt-1 text-lg">{sparkLabel(state.streakDays)}</p>}
             {levels.every((n) => completedLevels.includes(n.id)) && <p className="mt-1 text-lg">All done here. Play any island again.</p>}
           </div>
           <div role="group" aria-label="Choose a subject" className="grid w-full max-w-md grid-cols-2 gap-3 lg:w-80">

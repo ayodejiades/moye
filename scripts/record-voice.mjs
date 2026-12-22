@@ -25,6 +25,8 @@ for (const q of Object.values({ ...LEVEL_BANKS, ...READING_BANKS }).flat())
     for (const locale of Object.keys(LOCALES)) {
       const r = renderQuestion(q, theme, locale);
       lines.add(r.prompt);
+      // Said as the child picks it.
+      for (const o of r.options) lines.add(o.text);
       // Only an easy question is ever worked through as an example.
       if (!SUPPORTED_TIERS.includes(q.tier)) continue;
       const answer = r.options.find((o) => o.isCorrect).text;

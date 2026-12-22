@@ -86,8 +86,6 @@ for (const c of HONEY_CASES) {
 for (const c of STREAK_CASES) {
   const r = calculateStreakUpdate(c.current, c.todayDate);
   add("Streak", c.id, c.claim, c.expectedSparkCount, r.sparkCount, c.rationale);
-  const spentToken = c.current.restTokens > r.restTokens;
-  add("Streak", `${c.id}-rest`, `${c.claim} (token spent)`, c.expectedHeldByRest, spentToken, c.rationale);
 }
 
 // -------------------------------------------------------------- placement

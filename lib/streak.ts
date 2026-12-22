@@ -1,15 +1,11 @@
 /**
- * Spark Streaks (SPEC.md §5.4)
+ * Days of practice (SPEC.md §5.4)
  *
- * Rules:
- * - A Spark counts consecutive days of learning.
- * - Timezone-safe: calculates against the learner's local ISO date (YYYY-MM-DD).
- * - Includes streak freezes and rest-day tokens.
- * - If a day is missed:
- *     - If rest tokens > 0: auto-uses 1 token, Spark remains intact.
- *     - If streak freezes > 0: auto-uses 1 freeze, Spark remains intact.
- *     - If none left: Spark resets to 1 upon learning without any guilt copy!
- *       Moyo says: "Welcome back! Your spark is warm."
+ * - Every new day with practice adds one. Practising again on the same day changes nothing.
+ * - A day off costs nothing and the count never goes back down, so there is nothing to lose by resting.
+ * - Days are the learner's own local date (YYYY-MM-DD).
+ *
+ * `freezes` and `restTokens` are left from an older rule. They are kept so saved progress still opens.
  */
 
 export interface SparkStreakState {
@@ -40,14 +36,14 @@ export function calculateStreakUpdate(
       freezes: state.freezes,
       restTokens: state.restTokens,
       lastActiveDate: todayDate,
-      message: "Spark ignited! Great start.",
+      message: "1 day of practice. Great start.",
     };
   }
 
   if (state.lastActiveDate === todayDate) {
     return {
       ...state,
-      message: "You've already stoked your spark today!",
+      message: "Today is already counted.",
     };
   }
 
@@ -59,7 +55,7 @@ export function calculateStreakUpdate(
     // every future calculation, and resetting on it would punish the learner.
     return {
       ...state,
-      message: "Moyo could not read that date, so your spark is untouched.",
+      message: "Moyo could not read that date, so nothing changed.",
     };
   }
   const diffDays = Math.round((thisDate.getTime() - lastDate.getTime()) / (1000 * 60 * 60 * 24));
@@ -70,76 +66,29 @@ export function calculateStreakUpdate(
     // lastActiveDate backwards in time.
     return {
       ...state,
-      message: "That day is already behind you, so your spark is untouched.",
+      message: "That day is already behind you, so nothing changed.",
     };
   }
 
-  if (diffDays === 1) {
-    // Consecutive day
-    return {
-      sparkCount: state.sparkCount + 1,
-      freezes: state.freezes,
-      restTokens: state.restTokens,
-      lastActiveDate: todayDate,
-      message: `Spark grew! ${state.sparkCount + 1} days strong.`,
-    };
-  }
-
-  const missedDays = diffDays - 1;
-  let remainingFreezes = state.freezes;
-  let remainingTokens = state.restTokens;
-  let protectedDays = 0;
-
-  // Use rest tokens first, then freezes
-  for (let i = 0; i < missedDays; i++) {
-    if (remainingTokens > 0) {
-      remainingTokens--;
-      protectedDays++;
-    } else if (remainingFreezes > 0) {
-      remainingFreezes--;
-      protectedDays++;
-    } else {
-      break;
-    }
-  }
-
-  if (protectedDays >= missedDays) {
-    return {
-      sparkCount: state.sparkCount + 1,
-      freezes: remainingFreezes,
-      restTokens: remainingTokens,
-      lastActiveDate: todayDate,
-      message: "Rest token used to protect your spark while you recharged!",
-    };
-  }
-
-  // No guilt copy reset
+  const sparkCount = state.sparkCount + 1;
   return {
-    sparkCount: 1,
-    freezes: remainingFreezes,
-    restTokens: remainingTokens,
+    ...state,
+    sparkCount,
     lastActiveDate: todayDate,
-    message: "Welcome back! Your spark is warm.",
+    message: diffDays === 1 ? `${sparkLabel(sparkCount)}.` : `Welcome back! ${sparkLabel(sparkCount)}.`,
   };
 }
 
-const REST_DAYS = 2;
-
-/**
- * A learner's record after practising today. New learners start with two rest days, and every seventh
- * day of practice gives one back, up to two. Practising again on the same day changes nothing.
- */
+/** A learner's record after practising today. */
 export function sparkAfterPractice(current: SparkStreakState | null | undefined, day: string): SparkStreakState {
-  const before = current ?? { sparkCount: 0, freezes: 0, restTokens: REST_DAYS, lastActiveDate: "", message: "" };
+  const before = current ?? { sparkCount: 0, freezes: 0, restTokens: 0, lastActiveDate: "", message: "" };
   const next = calculateStreakUpdate(before, day);
-  if (next.lastActiveDate === before.lastActiveDate) return before;
-  const earned = next.sparkCount > 1 && next.sparkCount % 7 === 0 ? 1 : 0;
-  return { ...next, restTokens: Math.min(REST_DAYS, next.restTokens + earned) };
+  return next.lastActiveDate === before.lastActiveDate ? before : next;
 }
 
-/** How a learner sees it. A count of days practised, never a warning about losing them. */
+/** How a learner sees it. */
 export function sparkLabel(count: number): string {
-  return count === 1 ? "1 spark" : `${count} sparks`;
+  return count === 1 ? "1 day of practice" : `${count} days of practice`;
 }
 
 /** A count of sparks, freezes, or tokens is a finite, non-negative whole number. */

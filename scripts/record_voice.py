@@ -123,8 +123,13 @@ def record(model, voice, job, tmp):
     for seed in (7, 23, 101, 555, 901, 1234):
         audio, rate = synth(model, text, seed, **how)
         take = tmp / f"{job['key']}-{seed}.mp3"
-        encode(audio, rate, take)
-        score, marks = compare(job["words"], listen(take))
+        # A silent take leaves an empty file. Try the next one.
+        try:
+            encode(audio, rate, take)
+            score, marks = compare(job["words"], listen(take))
+        except (subprocess.CalledProcessError, RuntimeError) as error:
+            print(f"retry {text!r}: {str(error).splitlines()[0]}", flush=True)
+            continue
         seconds = len(audio) / rate
         # A take that babbles on is worse than one that misheard a word.
         if seconds > 2.5 + len(text) / 8:
@@ -136,6 +141,8 @@ def record(model, voice, job, tmp):
             best = (value, score, take, marks)
         if score >= 0.93 and drift < 0.25:
             break
+    if best is None:
+        raise RuntimeError(f"no usable take of {text!r}")
     return best[1:]
 
 

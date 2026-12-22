@@ -14,7 +14,7 @@ export function stillZoneAt(x: number, y: number): Zone {
 /** Every picture of her in public/moyo. The hero's hats exist for the first two, and the beanie for sleeping. */
 export type StillPose =
   | "smile" | "cheer" | "sleepy" | "think" | "wave" | "read" | "blink"
-  | "search" | "guard" | "packed" | "report" | "ball" | "explore" | "orbit" | "lost" | "oops";
+  | "search" | "guard" | "packed" | "report" | "acorn" | "explore" | "orbit" | "lost" | "oops";
 
 /**
  * A photograph of the 3D Moyo, so she looks the same where she cannot move: small corners, and

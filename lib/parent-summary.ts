@@ -16,7 +16,7 @@ export interface SummaryInput {
   growingSkills: string[];
   /** Whole minutes of focus, from measured attempt timestamps. Null when unmeasured. */
   focusMinutes: number | null;
-  /** Consecutive days. */
+  /** Days with any practice. */
   sparks: number;
   /** Curriculum the lessons follow. */
   curriculum: string;
@@ -56,7 +56,7 @@ export function buildParentSummary(input: SummaryInput): string {
     );
   }
   if (input.sparks > 0) {
-    measured.push(`came back ${input.sparks} day${input.sparks === 1 ? "" : "s"} in a row`);
+    measured.push(`practised on ${input.sparks} day${input.sparks === 1 ? "" : "s"}`);
   }
   if (measured.length) {
     lines.push(`${capitalise(measured.join(", and "))}.`);

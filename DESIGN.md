@@ -290,7 +290,7 @@ flowers and the share image. The second makes the poses, everything she wears an
 **She does something different on each page, and it says what the page is for.** Waves hello on Start and the learning path,
 reads through the worked example, thinks on a starting question, sleeps when the child is done, looks through a
 magnifying glass on How Moye decides, holds a padlock on Privacy, a chart on Grown ups, a suitcase on Offline and a map on a missing
-page. In a story she wears a sun hat, holds a football or wears a space helmet (`lib/story-art.ts`).
+page. In a story she wears a sun hat, holds an acorn or wears a space helmet (`lib/story-art.ts`).
 
 **The app icon is the letter m, not her face.** At 16 pixels a face is a blur. The m is cream with her honey stripe down
 the middle.

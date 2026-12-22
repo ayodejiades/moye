@@ -23,8 +23,8 @@ import { STORY_POSE, STORY_THING } from "@/lib/story-art";
 import { worldOf } from "@/lib/theme-world";
 
 const THEMES = [
+  { id: "meadow", name: "Meadow", place: "meadow" },
   { id: "dinosaurs", name: "Dinosaurs", place: "ridge" },
-  { id: "football", name: "Football", place: "pitch" },
   { id: "space", name: "Space", place: "sky" },
 ] as const;
 

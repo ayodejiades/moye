@@ -17,6 +17,8 @@ interface AccessibilityState {
   reducedMotion: boolean;
   largeText: boolean;
   soundEnabled: boolean;
+  /** A choice is said out loud as it is picked. */
+  sayChoices: boolean;
   speechSpeed: number;
   narrationLanguage: VoiceLanguage;
 }
@@ -30,6 +32,7 @@ interface AccessibilityContextType extends AccessibilityState {
   setReducedMotion: (val: boolean) => void;
   setLargeText: (val: boolean) => void;
   setSoundEnabled: (val: boolean) => void;
+  setSayChoices: (val: boolean) => void;
   setSpeechSpeed: (val: number) => void;
   setNarrationLanguage: (lang: VoiceLanguage) => void;
   panelOpen: boolean;
@@ -64,6 +67,8 @@ export function AccessibilityProvider({ children }: { children: ReactNode }) {
   // fastest way to lose a child who is sensitive to sound, and nothing in Moye needs to
   // make a sound to work. Read aloud is a separate, explicit control.
   const [soundEnabled, setSoundEnabled] = useState(false);
+  // On, because the child asks for it by tapping, and may know a word by ear before by eye.
+  const [sayChoices, setSayChoices] = useState(true);
   const [speechSpeed, setSpeechSpeed] = useState(1.0);
   const [narrationLanguage, setNarrationLanguage] = useState<VoiceLanguage>("en");
   const [hydrated, setHydrated] = useState(false);
@@ -88,6 +93,7 @@ export function AccessibilityProvider({ children }: { children: ReactNode }) {
       if (typeof s.reducedMotion === "boolean") setReducedMotion(s.reducedMotion);
       if (typeof s.largeText === "boolean") setLargeText(s.largeText);
       if (typeof s.soundEnabled === "boolean") setSoundEnabled(s.soundEnabled);
+      if (typeof s.sayChoices === "boolean") setSayChoices(s.sayChoices);
       if (typeof s.speechSpeed === "number") setSpeechSpeed(s.speechSpeed);
       if (["en", "pcm", "yo", "ha", "ig", "sw"].includes(s.narrationLanguage)) setNarrationLanguage(s.narrationLanguage);
     }
@@ -110,6 +116,7 @@ export function AccessibilityProvider({ children }: { children: ReactNode }) {
           reducedMotion,
           largeText,
           soundEnabled,
+          sayChoices,
           speechSpeed,
           narrationLanguage,
         })
@@ -127,6 +134,7 @@ export function AccessibilityProvider({ children }: { children: ReactNode }) {
     reducedMotion,
     largeText,
     soundEnabled,
+    sayChoices,
     speechSpeed,
     narrationLanguage,
   ]);
@@ -200,7 +208,9 @@ export function AccessibilityProvider({ children }: { children: ReactNode }) {
         setLargeText,
         soundEnabled,
         setSoundEnabled,
+        sayChoices,
         speechSpeed,
+        setSayChoices,
         setSpeechSpeed,
         narrationLanguage,
         setNarrationLanguage,

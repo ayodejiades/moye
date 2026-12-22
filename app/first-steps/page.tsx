@@ -60,13 +60,14 @@ export default function FirstSteps() {
   }
   const primary="btn-3d btn-3d-plum text-base w-full";
   const secondary="btn-3d btn-3d-card text-base min-w-14 min-h-14";
-  return <div className="flex min-h-screen flex-col bg-[var(--paper)]"><main className="mx-auto flex w-full max-w-lg flex-col gap-4 px-4 pb-8 text-center text-[var(--plum-900)]">
-    <header className="flex min-h-16 flex-wrap items-center justify-between gap-2">
+  return <div data-land="meadow" className="start-page flex min-h-screen flex-col items-center text-[var(--plum-900)]">
+    <header className="flex min-h-16 w-full max-w-5xl flex-wrap items-center justify-between gap-2 px-4">
       {model ? <button className="min-h-14 font-semibold text-base" disabled={busy} onClick={back}>Stop for now</button>
         : <Link href="/" className="inline-flex min-h-14 items-center font-semibold text-base">Home</Link>}
       {mode==="open" && <button className={secondary} onClick={()=>{window.speechSynthesis?.cancel();send({type:"pause"});}}>Pause</button>}
       <ComfortButton quiet/>
     </header>
+  <main className="relative z-10 w-full max-w-2xl px-4 pb-4"><div className="start-card flex w-full flex-col gap-4 rounded-3xl p-4 text-center sm:p-8">
     {mode==="done" || mode==="pause" || !model ? (
       <div className="mx-auto w-48 max-w-full">
         <MoyoScene place={!model?"porch":mode==="done"?"night":"garden"}>
@@ -104,7 +105,7 @@ export default function FirstSteps() {
         <button className={secondary+" flex-col"} key={c} disabled={save!=="idle"} onClick={()=>act(model.slot,c)}>
           <PictureLabel name={c}/></button>)}</div>
     </>}
-  </main>
+  </div></main>
   {!model && <LandFoot time="morning"/>}
   </div>;
 }

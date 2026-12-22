@@ -8,7 +8,7 @@ import {
 } from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 
-export const roomIds=["meadow","porch","pitch","lagoon","library","garden","ridge","sky","hive","night"] as const;
+export const roomIds=["meadow","porch","lagoon","library","garden","ridge","sky","hive","night"] as const;
 export const worlds=roomIds;
 export type World=typeof worlds[number];
 const cream="#fff5da", leaf="#408e80", lime="#88c992", teal="#358f87", sand="#ecc096",
@@ -110,28 +110,20 @@ export function buildPlace(id:World) {
       oval(i%2?cream:lilac,x,y,-2,size,size,size);
     }
   }
-  const ground:Record<string,string>={meadow:"#a8d99c",porch:sand,pitch:"#88cf96",lagoon:"#ffdaa9",garden:"#8fcab7",ridge:"#e8b995",sky:"#998cc7",hive:"#d9a370",library:"#dca482",night:"#7a70ab"};
+  const ground:Record<string,string>={meadow:"#a8d99c",porch:sand,lagoon:"#ffdaa9",garden:"#8fcab7",ridge:"#e8b995",sky:"#998cc7",hive:"#d9a370",library:"#dca482",night:"#7a70ab"};
   // A shallow stage with a floor. Keep the centre clear for the model.
   block(ground[id],0,-.28,1,18,.56,9);
-  if(id==="meadow"||id==="night"||id==="garden"||id==="pitch"){
+  if(id==="meadow"||id==="night"||id==="garden"){
     for(const s of [-1,1]){
       oval(night?"#534783":"#89c1a5",s*3.6,-.28,-3.5,4.3,1.99,1.5);
       oval(night?"#685e9f":"#6aac92",s*4.15,-.46,-2.9,3.22,1.87,1.34);
       if(id==="garden"||id==="meadow"||id==="night") tree(s*4.44,0,-1.5,s>0?3.6:4.12,night?"#534279":leaf);
-      if(id!=="pitch")bush(s*4.35,.2,1.65,1.38,night?"#847fc1":lime);
+      bush(s*4.35,.2,1.65,1.38,night?"#847fc1":lime);
       if(!night)cloud(s*2.75,3.15+s*.23,-3.74,.91);
     }
     if(id==="night"){
       oval(cream,2.72,3.55,-3.2,.63,.63,.63);
       for(let i=0;i<14;i++)oval(cream,(i%2?1:-1)*(2.35+i%5*.54),.54+i*.159,.71,.065,.065,.065);
-    }else if(id==="pitch"){
-      for(const s of [-1,1])block(light,-3.52+s*.96,1.02,-.48,.12,2.04,.17);
-      block(light,-3.52,2.01,-.48,2.05,.14,.17);
-      for(let i=0;i<6;i++)block(cream,-4.34+i*.33,.98,-.68,.031,1.96,.032);
-      for(let i=1;i<6;i++)block(cream,-3.52,i*.32,-.68,1.95,.03,.031);
-      drum(plum,4,1.38,-1,.055,2.76);
-      block(rose,4.51,2.44,-1,.99,.57,.12,-.08,-.3,true);
-      rim(light,0,.02,.85,3.15,.044,[Math.PI/2,0,0]);
     }else if(id==="garden"){
       sky="#c0e3e2";
       for(const s of [-1,1])for(let i=0;i<6;i++)oval(mint,s*(2.6+i*.34),.65,.6,.27,.78+i%3*.32,.26,-s*.41);

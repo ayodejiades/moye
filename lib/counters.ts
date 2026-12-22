@@ -3,7 +3,7 @@
  * same amounts as its question. tests/counters.test.mjs checks each one against the bank's own right answer.
  * No entry means no picture: the picture would give the answer away, or there is nothing to count.
  */
-export type Token = "coin" | "fossil-stone" | "football" | "star";
+export type Token = "coin" | "fossil-stone" | "acorn" | "star";
 export type Picture =
   | { kind: "join"; token: Token | "theme"; groups: readonly [number, number] }
   | { kind: "take"; token: Token | "theme"; start: number; gone: number }
@@ -51,5 +51,5 @@ export function countingSteps(p: Picture): number[] {
   }
 }
 
-const TOKENS: Record<string, Token> = { dinosaurs: "fossil-stone", football: "football", space: "star" };
+const TOKENS: Record<string, Token> = { meadow: "acorn", dinosaurs: "fossil-stone", space: "star" };
 export const tokenFor = (token: Token | "theme", theme: string): Token => (token === "theme" ? TOKENS[theme] ?? "star" : token);

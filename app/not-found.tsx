@@ -1,13 +1,15 @@
 // app/not-found.tsx - a dead link should still look like the product (features.md D3).
 import Link from "next/link";
+import { LandFoot } from "@/components/land-foot";
 import { MoyoStill } from "@/components/landing/moyo-still";
 
 export default function NotFound() {
   return (
-    <main className="min-h-screen flex flex-col items-center justify-center gap-6 bg-[var(--paper)] text-[var(--plum-900)] px-6 py-12 text-center">
+    <div className="flex min-h-screen flex-col bg-[var(--paper)] text-[var(--plum-900)]">
+    <main className="flex flex-1 flex-col items-center justify-center gap-4 px-6 py-8 text-center">
       <MoyoStill pose="lost" eager className="h-40 w-40" />
 
-      <h1 className="max-w-md text-2xl font-bold">This page is not here</h1>
+      <h1 className="max-w-md text-3xl font-bold">This page is not here</h1>
 
       <Link href="/learn" data-demo="notfound-learn" className="btn-3d btn-3d-plum text-base">
         See the learning path
@@ -16,5 +18,7 @@ export default function NotFound() {
         Back to the start
       </Link>
     </main>
+    <LandFoot time="noon" />
+    </div>
   );
 }

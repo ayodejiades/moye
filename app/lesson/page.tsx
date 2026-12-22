@@ -11,6 +11,9 @@ import { QuestionCard } from "@/components/lesson/question-card";
 import { useReadAloud } from "@/components/lesson/use-read-aloud";
 import { ChildMoyo } from "@/components/child-moyo";
 import { NeedsLearner } from "@/components/needs-learner";
+import { LandFoot } from "@/components/land-foot";
+import { MoyoStill } from "@/components/landing/moyo-still";
+import { CheckButton } from "@/components/result-bar";
 import { WorkedExamplePanel } from "@/components/worked-example";
 import { useAccessibility } from "@/lib/accessibility-context";
 import { playChime } from "@/lib/audio";
@@ -69,7 +72,7 @@ function LessonPlayerContent({ levelId }: { levelId: string }) {
   const tapSeq = useRef(0);
   // Known before the first question: a blocked or unreadable device must say so before any answer.
   const [storage] = useState(getStorageStatus);
-  const { speech, toggle: toggleSpeech, stop: stopSpeech } = useReadAloud();
+  const { speech, reading, toggle: toggleSpeech, sayChoice, sayWord, stop: stopSpeech } = useReadAloud();
 
   // The voices this device has, so the language note can say what the child will hear.
   const [deviceVoices, setDeviceVoices] = useState<SpeechSynthesisVoice[]>([]);
@@ -112,6 +115,8 @@ function LessonPlayerContent({ levelId }: { levelId: string }) {
   // The worked example is a DIFFERENT question of the same skill, never the one the child is
   // about to answer (that would show them the answer). No second question, no example.
   const exampleSource = pickExampleSource(levelQuestions, question);
+  // An example written by hand borrows the id of the question it is for, so it has no picture of its own.
+  const examplePicture = exampleSource && levelQuestions.includes(exampleSource) ? pictureFor(exampleSource.id) : null;
   const exampleRendered = exampleSource ? renderQuestion(exampleSource, theme, locale) : null;
   const exampleContent =
     exampleSource && exampleRendered
@@ -149,7 +154,7 @@ function LessonPlayerContent({ levelId }: { levelId: string }) {
       levelQuestions.flatMap((q) => {
         const r = renderQuestion(q, theme, locale);
         const answer = r.options.find((o) => o.isCorrect)?.text ?? "";
-        return exampleLines(r.prompt, buildSteps(r.hint), answer);
+        return [...exampleLines(r.prompt, buildSteps(r.hint), answer), ...r.options.map((o) => o.text)];
       }),
     );
   }, [levelQuestions, theme, locale]);
@@ -170,13 +175,26 @@ function LessonPlayerContent({ levelId }: { levelId: string }) {
   const finished = turn.phase === "right" && isLast;
   const doneHref = `/done?level=${levelId}`;
 
-  const pick = useCallback(
+  // Picked and heard, not checked. After a miss, picking again is how a retry starts.
+  const choice = turn.phase === "asking" || turn.phase === "almost" ? turn.choice : undefined;
+  const choose = useCallback(
+    (optionId: string) => {
+      const option = options.find((o) => o.id === optionId);
+      if (!option || !canAnswer(control)) return;
+      send({ type: "choose", optionId });
+      sayChoice(option.text);
+    },
+    [control, options, sayChoice],
+  );
+
+  const check = useCallback(
     (optionId: string) => {
       // No answers during the example. After a right answer only Continue moves on.
       // After a miss, another answer is a retry.
       if (!canAnswer(control) || solvedIndex.current === run.index) return;
       const option = options.find((o) => o.id === optionId);
       if (!option) return;
+      stopSpeech();
       playChime("tap", soundEnabled);
 
       // One committed change per tap. The store decides credit, mastery and completion from what is saved,
@@ -216,7 +234,7 @@ function LessonPlayerContent({ levelId }: { levelId: string }) {
       solvedIndex.current = run.index;
       playChime(isLast ? "complete" : "correct", soundEnabled);
     },
-    [control, options, soundEnabled, run, session.length, question, isLast, coversLevel, levelId, runId, openedProfile],
+    [control, options, soundEnabled, run, session.length, question, isLast, coversLevel, levelId, runId, openedProfile, stopSpeech],
   );
 
   // Every answer is already written to the store, so leaving has nothing to save.
@@ -255,14 +273,15 @@ function LessonPlayerContent({ levelId }: { levelId: string }) {
       const index = Math.max(["1", "2", "3", "4"].indexOf(key), ["a", "b", "c", "d"].indexOf(key));
       if (index !== -1) {
         const option = options[index];
-        if (option) pick(option.id);
+        if (option) choose(option.id);
       } else if (key === "enter" || key === " ") {
         const control = (e.target as Element).closest?.("button, a");
-        // A focused button does what a tap does. Only an answer already chosen moves on instead.
+        // A focused button does what a tap does. Only an answer already picked is checked, or moves on, instead.
         if (control && !control.hasAttribute("data-answer")) return;
         if (control && turn.phase !== "right" && control.getAttribute("aria-pressed") !== "true") return;
         e.preventDefault();
-        if (turn.phase === "right" || turn.phase === "almost") goOn();
+        if (choice) check(choice);
+        else if (turn.phase === "right" || turn.phase === "almost") goOn();
       } else if (key === "r") {
         e.preventDefault();
         toggleSpeech(heardText);
@@ -277,7 +296,7 @@ function LessonPlayerContent({ levelId }: { levelId: string }) {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [paused, options, pick, turn.phase, goOn, toggleSpeech, heardText, pause, panelOpen, leave]);
+  }, [paused, options, choose, check, choice, turn.phase, goOn, toggleSpeech, heardText, pause, panelOpen, leave]);
 
   const sentence =
     turn.phase === "right"
@@ -319,10 +338,9 @@ function LessonPlayerContent({ levelId }: { levelId: string }) {
         </div>
       )}
 
-      <main ref={mainRef} data-lesson-place={levelId.startsWith("r")?"library":"lagoon"} className="mx-auto flex w-full max-w-5xl flex-col px-4 py-4">
-        <div className="lesson-sheet">
+      <main ref={mainRef} className="mx-auto flex w-full max-w-4xl flex-1 flex-col px-4 py-4 sm:justify-center">
         {paused ? (
-          <section className="rest-panel">
+          <section className="lesson-sheet rest-panel">
           <div className="flex flex-col items-center gap-4 text-center">
             <ChildMoyo lesson="paused" />
             <h1 className="text-2xl font-bold">Lesson Paused</h1>
@@ -339,12 +357,9 @@ function LessonPlayerContent({ levelId }: { levelId: string }) {
           <WorkedExamplePanel
             example={example}
             skillTitle={SKILL_TITLES[question.skillId] ?? SKILL_NODES.find((n) => n.id === levelId)?.title ?? "new work"}
-            speaking={speech.state === "speaking"}
+            speaking={reading}
+            picture={examplePicture && <CountingTray picture={examplePicture} theme={theme} tier={1} solved />}
             onRead={() => toggleSpeech(heardText)}
-            onContinue={() => {
-              stopSpeech();
-              send({ type: "example-read" });
-            }}
           />
         ) : (
             <QuestionCard
@@ -352,7 +367,9 @@ function LessonPlayerContent({ levelId }: { levelId: string }) {
               phase={turn.phase}
               speech={speech}
               onRead={() => toggleSpeech(readText)}
+              onWord={(start) => sayWord(content.prompt, start)}
               ruler={readingRuler}
+              pace={mastery ? ZONE_WORDS[mastery.zone] : "Tap a word to hear it."}
               picture={picture && <CountingTray key={`${run.index}-${question.id}`} picture={picture} theme={theme} tier={question.tier} />}
               note={
                 <>
@@ -376,7 +393,12 @@ function LessonPlayerContent({ levelId }: { levelId: string }) {
                 </>
               }
             >
-              <AnswerList onHear={toggleSpeech} options={options} turn={turn} onPick={pick} />
+              <AnswerList
+                options={options}
+                pickedId={choice ?? (turn.phase === "almost" || turn.phase === "right" ? turn.optionId : null)}
+                state={choice || turn.phase === "example" ? "asking" : turn.phase}
+                onPick={choose}
+              />
               {stuck && (
                 <div role="group" aria-label="What next" className="flex flex-col gap-3">
                   <p className="text-base">This one is tricky. See how it works, or come back later.</p>
@@ -390,18 +412,34 @@ function LessonPlayerContent({ levelId }: { levelId: string }) {
                   </button>
                 </div>
               )}
-              <p data-demo="difficulty-indicator" className="text-center text-base text-[var(--fg-muted)]">
-                {mastery ? ZONE_WORDS[mastery.zone] : "Take your time."}
-              </p>
             </QuestionCard>
         )}
-        </div>
       </main>
 
       {saveProblem && !paused && (
         <p role="alert" className="mx-auto w-full max-w-2xl px-4 text-center text-base font-bold text-[var(--plum-700)]">{saveProblem}</p>
       )}
-      {!paused && (
+      {!paused && example && (
+        <div className="lesson-next">
+          <button
+            type="button"
+            data-demo="worked-example-continue"
+            onClick={() => {
+              stopSpeech();
+              send({ type: "example-read" });
+            }}
+            className="btn-3d btn-3d-plum mx-auto w-full max-w-sm text-lg"
+          >
+            Now I will try one
+          </button>
+        </div>
+      )}
+      {!paused && (turn.phase === "asking" || choice) && (
+        <div className="lesson-next">
+          <CheckButton ready={!!choice} onCheck={() => choice && check(choice)} />
+        </div>
+      )}
+      {!paused && !choice && (
         <FeedbackStrip retryHere={isLast && turn.phase === "almost"} turn={turn} sentence={sentence} balance={state.honeyBalance} finishHref={finished ? doneHref : null} onContinue={goOn} />
       )}
     </div>
@@ -416,12 +454,16 @@ function LockedLesson({ access }: { access: Exclude<LessonAccess, { kind: "open"
         ? "No questions are ready for this lesson yet."
         : "This lesson is not in Moye.";
   return (
+    <div className="flex min-h-dvh flex-col bg-[var(--paper)]">
     <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-center justify-center gap-4 px-4 py-6 text-center">
+      <MoyoStill pose="lost" eager className="h-40 w-40" />
       <h1 className="text-2xl font-bold text-[var(--plum-900)]">{text}</h1>
       <a href="/learn" className="btn-3d btn-3d-plum w-full max-w-xs text-base">
         Back to the learning map
       </a>
     </main>
+    <LandFoot time="noon" />
+    </div>
   );
 }
 

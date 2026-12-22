@@ -117,12 +117,13 @@ export function FittingRoom({ look, cheers, flat, onFlat }: { look: Look; cheers
       >
         <div aria-hidden="true">
           {!show && (
-            <div className="absolute inset-0 flex items-end justify-center pb-4">
-              <span className="block h-60 max-h-full">
+            <div className="absolute inset-0 flex items-end justify-center pb-[4%]">
+              {/* As big as she is in 3D, sitting on the rug. */}
+              <span className="block h-[86%]">
                 <DressedMoyo look={look} pose={cheering ? "cheer" : "smile"} />
               </span>
               {look.equippedDecor && (
-                <Image data-cosmetic={look.equippedDecor} src={`/shelf/${look.equippedDecor}.webp`} alt="" width={320} height={320} unoptimized className="absolute bottom-4 left-4 h-auto w-20" />
+                <Image data-cosmetic={look.equippedDecor} src={`/shelf/${look.equippedDecor}.webp`} alt="" width={320} height={320} unoptimized className="absolute bottom-[6%] left-[4%] h-[24%] w-auto" />
               )}
             </div>
           )}
@@ -139,7 +140,7 @@ export function FittingRoom({ look, cheers, flat, onFlat }: { look: Look; cheers
           ))}
         </div>
       ) : (
-        <p className="text-base text-[var(--fg-muted)]">Picture view</p>
+        <p className="sr-only">Picture view</p>
       )}
     </>
   );

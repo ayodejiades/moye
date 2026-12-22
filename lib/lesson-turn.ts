@@ -3,12 +3,14 @@ import type { HoneyRewardResult } from "./honey";
 
 export type Turn =
   | { phase: "example" }
-  | { phase: "asking" }
-  | { phase: "almost"; optionId: string }
+  /** `choice` is picked and heard, and not checked yet. */
+  | { phase: "asking"; choice?: string }
+  | { phase: "almost"; optionId: string; choice?: string }
   | { phase: "right"; optionId: string; reward: HoneyRewardResult };
 
 export type TurnEvent =
   | { type: "example-read" }
+  | { type: "choose"; optionId: string }
   | { type: "missed"; optionId: string }
   | { type: "solved"; optionId: string; reward: HoneyRewardResult }
   | { type: "next"; hasExample: boolean }
@@ -27,6 +29,8 @@ export function nextTurn(turn: Turn, event: TurnEvent): Turn {
   switch (event.type) {
     case "example-read":
       return turn;
+    case "choose":
+      return { ...turn, choice: event.optionId };
     case "missed":
       return { phase: "almost", optionId: event.optionId };
     case "solved":

@@ -35,31 +35,61 @@
     {
       "say": "Answering question 1 of 6 during placement",
       "click": "[data-demo='answer-right']",
+      "waitMs": 900
+    },
+    {
+      "say": "Checking the answer",
+      "click": "[data-demo='check-answer']",
       "waitMs": 3000
     },
     {
       "say": "Answering question 2 of 6 during placement",
       "click": "[data-demo='answer-right']",
+      "waitMs": 900
+    },
+    {
+      "say": "Checking the answer",
+      "click": "[data-demo='check-answer']",
       "waitMs": 3000
     },
     {
       "say": "Answering question 3 of 6 during placement",
       "click": "[data-demo='answer-right']",
+      "waitMs": 900
+    },
+    {
+      "say": "Checking the answer",
+      "click": "[data-demo='check-answer']",
       "waitMs": 3000
     },
     {
       "say": "Answering question 4 of 6 during placement",
       "click": "[data-demo='answer-right']",
+      "waitMs": 900
+    },
+    {
+      "say": "Checking the answer",
+      "click": "[data-demo='check-answer']",
       "waitMs": 3000
     },
     {
       "say": "Answering question 5 of 6 during placement",
       "click": "[data-demo='answer-right']",
+      "waitMs": 900
+    },
+    {
+      "say": "Checking the answer",
+      "click": "[data-demo='check-answer']",
       "waitMs": 3000
     },
     {
       "say": "Answering question 6 of 6 during placement",
       "click": "[data-demo='answer-right']",
+      "waitMs": 900
+    },
+    {
+      "say": "Checking the answer",
+      "click": "[data-demo='check-answer']",
       "waitMs": 3000
     },
     {
@@ -87,12 +117,22 @@
     {
       "say": "A wrong answer gets a hint, never shame",
       "click": "[data-demo='answer-wrong']",
+      "waitMs": 900
+    },
+    {
+      "say": "Checking the answer",
+      "click": "[data-demo='check-answer']",
       "waitFor": "[data-demo='hint']",
       "waitMs": 3000
     },
     {
       "say": "The right answer earns honey",
       "click": "[data-demo='answer-right']",
+      "waitMs": 900
+    },
+    {
+      "say": "Checking the answer",
+      "click": "[data-demo='check-answer']",
       "waitFor": "[data-demo='honey-drop']",
       "waitMs": 3000
     },

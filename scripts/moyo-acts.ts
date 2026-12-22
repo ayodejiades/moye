@@ -14,7 +14,7 @@ import { add, ball, C, star, type Kit } from "../components/landing/stage/kit";
 import { dress } from "../components/hive/fitting-stage";
 import { HIVE_COSMETICS } from "../lib/honey";
 import { egg } from "./land-scenes";
-import { football } from "./land-places";
+import { acorn } from "./land-places";
 
 type Moyo = ReturnType<typeof dress>["parts"];
 interface Pose { head?: [x: number, y: number, z: number]; left?: [number, number, number]; right?: [number, number, number]; lift?: [number, number]; eyes?: "open" | "happy" | "sleep"; /** Moves a shoulder in, so a short arm reaches her chin. */ leftAt?: [number, number, number]; rightAt?: [number, number, number]; /** Only her eyes close. */ still?: boolean }
@@ -157,9 +157,10 @@ const ACTS: Record<string, { pose: Pose; look?: Record<string, string | null>; b
       [0.28, 0.46, 0.64].forEach((h, i) => add(g, new RoundedBoxGeometry(0.2, h, 0.1, 4, 0.04), shiny([C.rose, C.plum500, C.teal][i]), [-0.32 + i * 0.32, -0.42 + h / 2, 0.12]));
     },
   },
-  ball: {
+  acorn: {
     pose: { eyes: "happy", lift: [0.2, 0.2] },
-    build: (_m, kit, stage) => { football(hold(stage, 0, 0.42, 1.42, 0.7, [0.3, 0.4, 0]), kit); },
+    look: { ...bare, equippedHat: "hat-flower-wreath" },
+    build: (_m, kit, stage) => { acorn(hold(stage, 0, 0.62, 1.5, 0.54, [0.12, 0.4, 0.12]), kit); },
   },
   explore: {
     pose: { lift: [0.2, 0.2], eyes: "happy" },

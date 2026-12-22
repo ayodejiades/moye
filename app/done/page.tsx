@@ -5,11 +5,11 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ChildMoyo } from "@/components/child-moyo";
 import { ComfortButton } from "@/components/comfort-button";
+import { PracticeWeek } from "@/components/practice-week";
 import { NeedsLearner } from "@/components/needs-learner";
 import { Scene } from "@/components/landing/lands";
 import { HoneyDropIcon } from "@/components/ui/svg-icons";
 import { SKILL_NODES } from "@/lib/levels";
-import { sparkLabel } from "@/lib/streak";
 import { worldOf } from "@/lib/theme-world";
 import { useMoyeStore } from "@/lib/moye-store";
 
@@ -41,9 +41,7 @@ function DoneContent() {
               : `${level.title} will wait for you.`}
           </p>
           <p className="flex items-center gap-2 text-lg font-bold text-[#FFCB6B]"><HoneyDropIcon size={24} />{state.honeyBalance} honey in your jar</p>
-          {state.streakDays > 0 && (
-            <p data-demo="spark-count" className="text-base text-[var(--plum-100)]">{sparkLabel(state.streakDays)}. Rest days are fine.</p>
-          )}
+          <PracticeWeek />
 
           <Link href="/learn" className="btn-3d btn-3d-plum btn-3d-night w-full max-w-xs text-base">
             Back to the path

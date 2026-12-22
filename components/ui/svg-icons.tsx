@@ -206,3 +206,20 @@ export function CloseIcon({ className = "", size = 18 }: IconProps) {
   );
 }
 
+
+export function PauseIcon({ className = "", size = 24 }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" width={size} height={size} fill="currentColor" className={className} aria-hidden="true">
+      <rect x="5" y="4" width="5" height="16" rx="2" />
+      <rect x="14" y="4" width="5" height="16" rx="2" />
+    </svg>
+  );
+}
+
+export function PlayIcon({ className = "", size = 24 }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" width={size} height={size} fill="currentColor" className={className} aria-hidden="true">
+      <path d="M7 5.2c0-1.2 1.3-1.9 2.3-1.3l10 6.8c.9.6.9 2 0 2.600l-10 6.800c-1 .6-2.300-.1-2.300-1.300z" />
+    </svg>
+  );
+}

@@ -19,7 +19,7 @@ import { honeyMaterial } from "../components/landing/stage/honey";
 import { flower, mushroom } from "../components/landing/stage/worlds";
 import { dress } from "../components/hive/fitting-stage";
 import { HIVE_COSMETICS } from "../lib/honey";
-import { at, boat, bush, cattail, cloud, egg, ground, lantern, noise, planet, planetTree, rocket, skep, sheet, smooth, sow, sunflower, tuft, WORLDS } from "./land-scenes";
+import { at, boat, bush, cattail, cloud, egg, ground, lantern, noise, planet, rocket, skep, sheet, smooth, sow, sunflower, tuft, WORLDS } from "./land-scenes";
 import { alien, buggy, duck, hedgehog, pterosaur, rabbit, stegosaurus, triceratops } from "./land-animals";
 
 interface Air { sky: string | null; haze?: [number, number]; sun: [color: string, power: number, x: number, y: number, z: number]; fill: [sky: string, bounce: string, power: number]; room: number; reach?: number }
@@ -81,7 +81,7 @@ function trim(s: ReturnType<typeof sheet>) {
 
 /* ------------------------------------------------------------------ places */
 
-type Plan = { air?: Partial<Air>; ground: [string, string]; blades: string[] | null; far?: (o: Object3D, kit: Kit, r: () => number) => void; near: (put: (x: number, z: number, s?: number, turn?: number) => Group, kit: Kit, scene: Group, r: () => number) => void; clear?: string; hills?: number; water?: string };
+type Plan = { air?: Partial<Air>; trees?: number; gap?: number; ground: [string, string]; blades: string[] | null; far?: (o: Object3D, kit: Kit, r: () => number) => void; near: (put: (x: number, z: number, s?: number, turn?: number) => Group, kit: Kit, scene: Group, r: () => number) => void; clear?: string; hills?: number; water?: string };
 
 const hillNoise = noise(41);
 const height = (hills: number) => (x: number, z: number) => hillNoise(x * 0.12, z * 0.12) * 0.25 * smooth(Math.hypot(x, z), 2.5, 7) + smooth(-z, 5, 22) * hills * (0.72 + 0.28 * Math.sin(x * 0.22 + 0.8)) + smooth(Math.abs(x), 5, 13) * 0.7;
@@ -91,15 +91,17 @@ const M = WORLDS.meadow, D = WORLDS.dinosaurs, X = WORLDS.space;
 const meadowTrees = (o: Object3D, kit: Kit, r: () => number) => M.tall(o, kit, r, "morning");
 
 const PLACES: Record<string, Plan> = {
+  // Clover the rabbit, her friends and what fell from the oak: this is where a child counts acorns.
   meadow: {
-    ground: M.ground.morning, blades: M.blades.morning, far: meadowTrees,
+    ground: M.ground.morning, blades: M.blades.morning, far: meadowTrees, trees: 30, gap: 5.2, hills: 3,
     near(put, kit, scene, r) {
-      M.tall(put(-4.6, -1.6, 1.15), kit, r, "noon"); M.tall(put(4.9, -2, 1.1), kit, r, "noon");
-      bush(put(-3.4, 0.2, 0.8), kit, "#4FA98C", "#7CC49E"); bush(put(5.2, 0.6, 0.8), kit, "#4FA98C", "#7CC49E");
-      mushroom(put(3.3, 0.9, 0.8), kit, C.rose); mushroom(put(3.9, 1.3, 0.5), kit, C.rose);
-      rabbit(put(-2.6, 1.5, 0.62, -0.3), kit);
-      for (let i = 0; i < 22; i++) { const x = (r() - 0.5) * 11, z = 2.4 - r() * 4; if (Math.abs(x) > 1.9) flower(put(x, z, 0.5 + r() * 0.25, r()), kit, [C.rose, "#FFFFFF", C.lilac][i % 3]); }
-      cloud(at(scene, -5, 6.6, -16, 0.9)); cloud(at(scene, 5.8, 7.2, -18, 1));
+      for (const [x, z, k] of [[-5.3, -2.4, 1.6], [5.6, -2.8, 1.5]]) M.tall(put(x, z, k), kit, r, "noon");
+      skep(put(3.5, -0.9, 1.15), kit); bush(put(-3.9, -0.7, 0.9), kit, "#4FA98C", "#7CC49E"); bush(put(5.3, 0.3, 0.85), kit, "#4FA98C", "#7CC49E");
+      rabbit(put(-3.1, 0.9, 0.95, -0.35), kit); rabbit(put(-4.5, 1.2, 0.6, 0.2), kit, "#D9B99C"); hedgehog(put(3.4, 1.1, 0.75, Math.PI + 0.5), kit);
+      mushroom(put(4.6, 1.2, 0.85), kit, C.rose); mushroom(put(5.1, 1.5, 0.5), kit, C.rose);
+      for (const [x, z, t] of [[-2.35, 1.9, 1.15], [-1.75, 1.6, -0.35], [2.3, 1.9, -1.1]]) { const o = put(x, z, 0.33); o.position.y += 0.34; o.rotation.set(0.15, 0, t); acorn(o, kit); }
+      for (let i = 0; i < 34; i++) { const x = (r() - 0.5) * 12, z = 2.2 - r() * 6; if (Math.abs(x) > 1.9) flower(put(x, z, 0.5 + r() * 0.3, r()), kit, [C.rose, "#FFFFFF", C.lilac][i % 3]); }
+      cloud(at(scene, -3.6, 6.9, -16, 1)); cloud(at(scene, 4.4, 7.3, -18, 1.2));
     },
   },
   garden: {
@@ -156,37 +158,34 @@ const PLACES: Record<string, Plan> = {
       for (let i = 0; i < 14; i++) { const x = (r() - 0.5) * 12, z = 2.3 - r() * 1.4; if (Math.abs(x) > 2) flower(put(x, z, 0.5, r()), kit, ["#FFFFFF", C.rose][i % 2]); }
     },
   },
-  pitch: {
-    ground: ["#93D49C", "#7CC98F"], blades: M.blades.noon, far: meadowTrees, clear: "#86CF95",
-    near(put, kit, scene) {
-      const goal = put(-3.4, -2.4, 1, 0.42), post = kit.mat("#FFFFFF", 0.4);
-      for (const s of [-1, 1]) { add(goal, new CylinderGeometry(0.08, 0.08, 2.2, 16), post, [s * 1.7, 1.1, 0]); add(goal, new TubeGeometry(new CatmullRomCurve3([new Vector3(s * 1.7, 2.2, 0), new Vector3(s * 1.7, 1.9, -0.6), new Vector3(s * 1.7, 0, -1.1)]), 16, 0.045, 8), post); }
-      add(goal, new CylinderGeometry(0.08, 0.08, 3.5, 16), post, [0, 2.2, 0], [1, 1, 1], [0, 0, Math.PI / 2]);
-      const net = kit.mat("#F3F6FF", 0.9);
-      for (let i = -7; i <= 7; i++) add(goal, new CylinderGeometry(0.013, 0.013, 2.42, 5), net, [i * 0.235, 1.1, -0.55], [1, 1, 1], [0.46, 0, 0]);
-      for (let i = 0; i < 9; i++) add(goal, new CylinderGeometry(0.013, 0.013, 3.4, 5), net, [0, 0.12 + i * 0.25, -1.06 + i * 0.122], [1, 1, 1], [0, 0, Math.PI / 2]);
-      football(put(2.7, 1.2, 0.62), kit);
-      const flag = put(4.3, -1.2); add(flag, new CylinderGeometry(0.05, 0.05, 2.5, 12), kit.mat(C.cream, 0.5), [0, 1.25, 0]); add(flag, pennant(), kit.mat(C.rose, 0.7), [0.04, 2.1, 0]);
-      M.tall(put(6.2, -3, 1.2), kit, random(4), "noon"); cloud(at(scene, 4.8, 6.8, -18, 1)); cloud(at(scene, -5.4, 7.2, -18, 0.8));
-    },
-  },
+  // The same blue morning, pink volcanoes and palms as the land's own shore.
   ridge: {
-    air: { sky: "#FBDCCB" }, ground: D.ground.morning, blades: D.blades.morning, far: (o, kit, r) => D.tall(o, kit, r, "morning"), hills: 2,
+    air: { sky: "#D6F0E8" }, ground: D.ground.noon, blades: D.blades.noon, far: (o, kit, r) => D.tall(o, kit, r, "noon"), hills: 1.2, trees: 26, gap: 4.6,
     near(put, kit, scene, r) {
-      triceratops(put(3.6, -1, 0.92, Math.PI + 0.5), kit); D.tall(put(-4.6, -1.6, 0.95), kit, r, "noon"); D.bushy(put(-3.3, 0.2, 0.6), kit, r, "noon"); D.bushy(put(5.4, 0.8, 0.6), kit, r, "noon");
-      D.small(put(-2.6, 1.3, 0.75, 0.3), kit, 0); D.small(put(-3.4, 1.5, 0.6, 1), kit, 1);
-      const o = at(scene, -3.4, 5.1, -9, 0.8); o.rotation.set(0.75, 0.35, 0.25); pterosaur(o, kit);
-      const v = at(scene, 5, 1.2, -19, 1.35); add(v, turned([[0, 3.2], [0.6, 3.2], [0.85, 3.42], [1.05, 3.28], [1.5, 2.2], [2.3, 0.9], [3.4, -0.4]]), kit.mat("#C99BC0", 1)); add(v, new TorusGeometry(0.85, 0.2, 14, 40), kit.mat(C.rose, 0.6), [0, 3.38, 0], [1, 1, 1], [Math.PI / 2, 0, 0]);
-      cloud(at(scene, 5.9, 7.7, -20, 0.8));
+      const volcano = (x: number, z: number, k: number, rock: string, lava: string) => {
+        const v = at(scene, x, -0.4, z, k);
+        add(v, turned([[3.6, -0.3], [2.2, 1], [1.45, 2.3], [1.05, 3.3], [0.82, 3.42], [0.6, 3.15], [0, 3.1]]), new MeshStandardMaterial({ color: rock, roughness: 1 }));
+        add(v, new TorusGeometry(0.86, 0.2, 16, 44), kit.mat(lava, 0.6), [0, 3.38, 0], [1, 1, 1], [Math.PI / 2, 0, 0]);
+        for (const [a, d] of [[0.3, 0.9], [1.1, 0.6], [2, 1.05]]) add(v, new CapsuleGeometry(0.15, d, 8, 16), kit.mat(lava, 0.6), [Math.cos(a) * 1.18, 3.05 - d * 0.38, Math.sin(a) * 1.18], [1, 1, 1], [Math.sin(a) * -0.32, 0, Math.cos(a) * 0.32]);
+      };
+      volcano(-2.7, -13, 1.62, "#E7A6BD", "#E9707F"); volcano(7.6, -17, 1.6, "#D9A0C4", "#E9707F");
+      for (const [x, y, k] of [[-2.9, 5.9, 0.42], [-2.2, 6.5, 0.6]]) cloud(at(scene, x, y, -13, k));
+      triceratops(put(3.75, -0.7, 0.95, Math.PI + 0.5), kit); stegosaurus(put(-3.8, -1.2, 0.9, 0.35), kit);
+      D.tall(put(-6.2, -3, 1.05), kit, r, "noon"); D.tall(put(6.3, -3.4, 1.05), kit, r, "noon");
+      D.bushy(put(-5.3, 0.8, 0.6), kit, r, "noon"); D.bushy(put(5.5, 0.9, 0.6), kit, r, "noon");
+      D.small(put(-2.5, 1.5, 0.72, 0.3), kit, 0); D.small(put(-3.25, 1.7, 0.58, 1), kit, 1);
+      const o = at(scene, 2.5, 4.75, -5, 0.68); o.rotation.set(0.75, 0.35, 0.25); pterosaur(o, kit);
     },
   },
+  // One giant planet and open ground, so Moyo is the busiest thing here.
   sky: {
-    air: { sky: "#CDBEF3" }, ground: X.ground.morning, blades: X.blades.morning, far: (o, kit, r) => X.tall(o, kit, r, "morning"),
+    air: { sky: "#C3B1F1", haze: [22, 60] }, ground: X.ground.morning, blades: X.blades.morning, far: (o, kit, r) => X.tall(o, kit, r, "morning"), hills: 1.6, trees: 20, gap: 5,
     near(put, kit, scene, r) {
-      rocket(put(-3.6, -1.4, 1.05, 0.3), kit); alien(put(3, 0.7, 0.85, -1.9), kit); alien(put(4, 0.2, 0.6, -1.8), kit, "#F3A9C8", "#8FE3D8"); planetTree(put(5.4, -1.8, 1), kit, C.rose, "#BDEDE4");
-      X.bushy(put(-5.2, 0.7, 0.6), kit, r, "morning"); planet(at(scene, 3.7, 6.3, -14, 1), "#F2A7C0", "#F9C9D6", "#FBE3D6"); planet(at(scene, -7.6, 7, -16, 0.6), "#8FD8D0", "#B4E8E1");
+      planet(at(scene, 3.4, 5, -17, 2.2), "#F2A7C0", "#F9C9D6", "#FBE3D6"); planet(at(scene, -5.6, 7.3, -17, 0.75), "#8FD8D0", "#B4E8E1");
+      rocket(put(-3.7, -1.1, 1.25, 0.3), kit); alien(put(3.1, 0.8, 0.9, -1.9), kit); alien(put(4.15, 0.2, 0.62, -1.8), kit, "#F3A9C8", "#8FE3D8"); buggy(put(5, -2.6, 0.85, -0.6), kit);
+      X.bushy(put(-5.3, 0.8, 0.65), kit, r, "morning"); X.bushy(put(5.7, 0.9, 0.55), kit, r, "morning");
       const dot = new MeshStandardMaterial({ color: "#FFFFFF", emissive: "#FFFFFF", emissiveIntensity: 1, fog: false });
-      for (let i = 0; i < 34; i++) add(scene, ball(0.035 + r() * 0.04, 8), dot, [(r() - 0.5) * 22, 4 + r() * 6, -16]).castShadow = false;
+      for (let i = 0; i < 46; i++) add(scene, ball(0.035 + r() * 0.05, 8), dot, [(r() - 0.5) * 24, 3.6 + r() * 6.4, -20]).castShadow = false;
     },
   },
   night: {
@@ -207,6 +206,17 @@ function pennant() {
   return new ExtrudeGeometry(s, { depth: 0.05, bevelEnabled: true, bevelSize: 0.03, bevelThickness: 0.03, bevelSegments: 4 });
 }
 
+export function acorn(o: Object3D, kit: Kit) {
+  add(o, turned([[0, -1.02], [0.06, -0.98], [0.12, -0.86], [0.42, -0.66], [0.66, -0.28], [0.72, 0.1], [0.66, 0.36], [0, 0.4]]), new MeshPhysicalMaterial({ color: "#C98258", roughness: 0.34, clearcoat: 0.6 }));
+  const cap = kit.mat("#8A5A41", 0.95);
+  add(o, turned([[0.72, 0.16], [0.83, 0.2], [0.86, 0.34], [0.76, 0.6], [0.5, 0.82], [0.16, 0.92], [0, 0.93]]), cap);
+  for (let row = 0; row < 4; row++) for (let i = 0, n = 17 - row * 4; i < n; i++) {
+    const a = ((i + (row % 2) / 2) / n) * Math.PI * 2, [r, y] = [[0.84, 0.3], [0.77, 0.52], [0.58, 0.72], [0.32, 0.86]][row];
+    add(o, ball(0.13, 12), cap, [Math.cos(a) * r, y, Math.sin(a) * r], [1, 0.8, 1]);
+  }
+  add(o, new CapsuleGeometry(0.075, 0.26, 6, 12), kit.mat(C.bark, 0.8), [0.03, 1.08, 0], [1, 1, 1], [0, 0, -0.2]);
+}
+
 export function football(o: Object3D, kit: Kit) {
   add(o, ball(0.62, 48), kit.mat("#FFFFFF", 0.45), [0, 0.62, 0]);
   const g = (1 + Math.sqrt(5)) / 2;
@@ -217,7 +227,7 @@ export function football(o: Object3D, kit: Kit) {
   }
 }
 
-export const TURNS = ["pitch", "ridge", "sky"];
+export const TURNS = ["meadow", "ridge", "sky"];
 export const placeNames = Object.keys(PLACES);
 
 export function place(name: string, turned: boolean) {
@@ -227,7 +237,8 @@ export function place(name: string, turned: boolean) {
   camera.position.set(turned ? 2.6 : 0, 3.5, 13.2);
   camera.lookAt(0, 2.25, 0);
   camera.updateMatrixWorld();
-  const lift = height(plan.hills ?? 3.4);
+  const hills = plan.hills ?? 3.4;
+  const lift = height(hills);
   const land = plan.water ? (x: number, z: number) => lift(x, z) - smooth(-z, 0.9, 1.8) * 1.2 + smooth(-z, 13, 17) * (1.9 + Math.sin(x * 0.3) * 0.5) : lift;
   const s = photo((scene, kit) => {
     const v = noise(12);
@@ -244,7 +255,7 @@ export function place(name: string, turned: boolean) {
     });
     const r = random(17);
     const put = (x: number, z: number, k = 1, turn = 0) => at(scene, x, land(x, z) - 0.03, z, k, turn);
-    if (plan.far) for (let i = 0; i < 54; i++) { const x = (r() - 0.5) * 38, z = -7 - r() * 15; plan.far(put(x, z, 0.85 + r() * 0.5, r() * 6), kit, r); }
+    if (plan.far) for (let i = 0; i < (plan.trees ?? 54); i++) { const side = (r() - 0.5) * 38, x = side + Math.sign(side) * (plan.gap ?? 0), z = -7 - r() * 15; plan.far(put(x, z, 0.85 + r() * 0.5, r() * 6), kit, r); }
     plan.near(put, kit, scene, r);
   }, camera, 640, 360, air);
   // Moyo is set down here by the page. Her shadow waits for her.
@@ -437,6 +448,7 @@ export const counters = () => ({
     add(o, new TubeGeometry(new CatmullRomCurve3(line), 160, 0.075, 12), kit.mat("#FFF3E0", 0.8));
   }, 260, 0.12, 0.3),
   football: small((o, kit) => football(o, kit), 260),
+  acorn: small((o, kit) => acorn(o, kit), 260, 0.18, 0.4),
   star: small((o) => { add(o, star(1, 0.3), new MeshPhysicalMaterial({ color: "#8A6FD8", roughness: 0.35, clearcoat: 0.7 })); }, 260, 0.15, 0.3),
   block: small((o) => { add(o, new RoundedBoxGeometry(1, 1, 1, 6, 0.13), new MeshPhysicalMaterial({ color: "#F0957F", roughness: 0.45, clearcoat: 0.4 })); }, 240, 0.42, 0.55),
   rod: small((o) => { for (let i = 0; i < 10; i++) add(o, new RoundedBoxGeometry(1, 0.98, 1, 6, 0.13), new MeshPhysicalMaterial({ color: "#7C5CC4", roughness: 0.45, clearcoat: 0.4 }), [0, i, 0]); }, 900, 0.42, 0.55),

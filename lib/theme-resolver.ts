@@ -14,16 +14,16 @@ export const DINOSAURS_THEME: ThemeWordBank = {
   },
 };
 
-export const FOOTBALL_THEME: ThemeWordBank = {
-  id: "football",
-  name: "Football",
-  icon: "football",
+export const MEADOW_THEME: ThemeWordBank = {
+  id: "meadow",
+  name: "Meadow",
+  icon: "meadow",
   items: {
-    hero: "Striker Moyo",
-    item_plural: "footballs",
-    item_singular: "football",
-    collector: "goalkeeper",
-    habitat: "stadium pitch",
+    hero: "Clover",
+    item_plural: "acorns",
+    item_singular: "acorn",
+    collector: "gardener",
+    habitat: "sunny meadow",
   },
 };
 
@@ -41,8 +41,8 @@ export const SPACE_THEME: ThemeWordBank = {
 };
 
 export const THEMES: Record<string, ThemeWordBank> = {
+  meadow: MEADOW_THEME,
   dinosaurs: DINOSAURS_THEME,
-  football: FOOTBALL_THEME,
   space: SPACE_THEME,
 };
 
@@ -98,7 +98,7 @@ export const LENS_LOCALES: Record<string, string> = {
 };
 
 /** The theme ids, in the order the demo switcher shows them. */
-export const THEME_ORDER = ["dinosaurs", "football", "space"] as const;
+export const THEME_ORDER = ["meadow", "dinosaurs", "space"] as const;
 
 /**
  * Kid names that appear inside question stories. Rendered through the
@@ -149,7 +149,7 @@ export function renderQuestion(
 
   const replaceSlots = (text: string) => {
     return text
-      // A count in front picks the noun: "1 football", "8 footballs", "3 gold stars".
+      // A count in front picks the noun: "1 acorn", "8 acorns", "3 gold stars".
       .replace(/\b(\d+) ((?:[a-z]+ )?){theme_items}/g, (_, count: string, word: string) =>
         `${count} ${word}${nounFor(Number(count), theme.items.item_singular, theme.items.item_plural)}`,
       )

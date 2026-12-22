@@ -10,7 +10,7 @@ export function MoyoScene({ place, quiet = false, children }: {
   quiet?: boolean;
   children?: ReactNode;
 }) {
-  const alternate=["pitch","ridge","sky"].includes(place);
+  const alternate=["meadow","ridge","sky"].includes(place);
   return (
     <div aria-hidden="true" className="moyo-room pointer-events-none relative aspect-video w-full overflow-hidden rounded-2xl bg-[var(--plum-100)]">
       {!quiet && <Image unoptimized src={`/scenes/${place}.webp`} alt="" width={640} height={360}
