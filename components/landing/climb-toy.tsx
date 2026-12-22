@@ -36,12 +36,12 @@ const LEDGE: Record<Tier, string> = { 1: "Gentle start", 2: "Just right", 3: "Fr
 const loadScene = () => import("@/components/landing/stage/climb").then((m) => m.createClimbScene);
 
 /** One value holds the whole game. The note and Moyo's face are read from `last`. */
-type Climb = { p: number; tier: Tier; turn: number; last: { kind: "none" } | { kind: "right"; moved: boolean } | { kind: "almost"; was: number; moved: boolean } };
+type Climb = { p: number; tier: Tier; turn: number; last: { kind: "none" } | { kind: "right"; moved: boolean } | { kind: "almost"; was: string; moved: boolean } };
 
 function noteFor({ last }: Climb) {
   if (last.kind === "none") return "Pick an answer and watch Moyo.";
   if (last.kind === "right") return last.moved ? "Nice thinking! Up you go, to something new." : "Nice thinking! Here is another.";
-  return `Almost. It was ${last.was}. ${last.moved ? "Let's try a gentler one." : "Let's look at another."}`;
+  return `Almost. ${last.was}. ${last.moved ? "Here is a gentler one." : "Here is another."}`;
 }
 
 /** A real question, scored by the real mastery function the lessons use (lib/mastery.ts). */
@@ -63,7 +63,7 @@ export function ClimbToy() {
     const right = n === total;
     const { newPKnown, recommendedTier } = updatePKnown(climb.p, right);
     const moved = recommendedTier !== tier;
-    setClimb({ p: newPKnown, tier: recommendedTier, turn: turn + 1, last: right ? { kind: "right", moved } : { kind: "almost", was: total, moved } });
+    setClimb({ p: newPKnown, tier: recommendedTier, turn: turn + 1, last: right ? { kind: "right", moved } : { kind: "almost", was: `${sum.a} + ${sum.b} = ${total}`, moved } });
     tell({ type: "sum", right });
     playNote(right ? 3 + recommendedTier * 2 : 1, soundEnabled);
   };
@@ -75,9 +75,9 @@ export function ClimbToy() {
       title="It moves to meet you."
       body="Miss one, and the next is kinder."
     >
-      <div className="grid items-center gap-6 lg:grid-cols-5 lg:gap-10">
+      <div className="grid items-center gap-4 lg:grid-cols-5 lg:gap-10">
         <div className="-mx-4 sm:mx-0 lg:col-span-3">
-          <div ref={boxRef} aria-hidden="true" data-inview="false" className="relative aspect-[4/3] sm:aspect-[8/5]">
+          <div ref={boxRef} aria-hidden="true" data-inview="false" className="relative aspect-[4/3] sm:aspect-[7/4]">
             <canvas ref={canvasRef} className={`absolute inset-0 h-full w-full ${status === "live" ? "" : "invisible"}`} />
             {status !== "live" && <ClimbDrawing tier={tier} happy={last.kind === "right"} />}
           </div>
@@ -101,7 +101,7 @@ export function ClimbToy() {
               </button>
             ))}
           </div>
-          <p role="status" aria-live="polite" className="min-h-12 text-base font-semibold">
+          <p role="status" aria-live="polite" className="flex min-h-12 items-center justify-center text-balance text-base font-semibold">
             {noteFor(climb)}
           </p>
         </div>

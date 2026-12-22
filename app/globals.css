@@ -634,14 +634,15 @@ html.large-text-mode body {
 
 /* The lesson is one white sheet on the calm colour of the child's own world. No scenery behind a question. */
 .lesson-page { background-color: var(--land-noon); }
-.path-trail { background-color: color-mix(in srgb, var(--land-noon) 70%, white); }
-/* A level for later keeps its shape and loses most of its colour. */
-.path-later { filter: saturate(0.45) opacity(0.6); }
+/* The learning path stands in the open, under the noon sky of the land at its foot. */
+.learn-page { background-color: color-mix(in srgb, var(--land-noon) 70%, white); }
+/* A level for later is a little faded. Its lock says the rest. */
+.path-later { filter: saturate(0.7) opacity(0.8); }
 .lesson-sheet { background-color: #FFFFFF; border-radius: 1.5rem; padding: 1rem; }
 .counting-tray { background-color: color-mix(in srgb, var(--land-noon) 55%, white); }
 @media (min-width: 640px) { .lesson-sheet { padding: 2rem; } }
 /* A tint chosen in Comfort settings wins over the world's colour. */
-:is(.dyslexic-mode, .tint-cream, .tint-peach, .tint-mint, .tint-sky) .lesson-page { background-color: var(--paper); }
+:is(.dyslexic-mode, .tint-cream, .tint-peach, .tint-mint, .tint-sky) :is(.lesson-page, .learn-page) { background-color: var(--paper); }
 :is(.dyslexic-mode, .tint-cream, .tint-peach, .tint-mint, .tint-sky) .lesson-sheet { background-color: var(--surface); }
 
 /* Only the mascot gets a small scenic recess. The prompt and answers stay plain.

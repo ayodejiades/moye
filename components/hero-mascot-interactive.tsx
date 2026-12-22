@@ -341,7 +341,7 @@ export function HeroMascotInteractive({ children }: { children: ReactNode }) {
           })}
         </div>
 
-        <div className="relative z-10 mx-auto flex max-w-md flex-col items-center gap-4 px-4 pt-6 pb-10">
+        <div className="relative z-10 mx-auto flex max-w-md flex-col items-center gap-3 px-4 pt-4 pb-4">
           <div className="flex min-h-16 w-full items-center gap-2 rounded-2xl bg-white py-2 pl-6 pr-2 shadow-[0_4px_0_rgba(42,27,77,0.16)]">
             <p
               key={line ?? "hint"}

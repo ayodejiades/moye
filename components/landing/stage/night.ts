@@ -136,7 +136,7 @@ export function createNightScene(canvas: HTMLCanvasElement, onLost: () => void):
     resize(w, h) {
       base.size(w, h);
       const scale = w < 640 ? 62 : 82;
-      const below = w < 640 ? 190 : 150; // Room for the links, in pixels, under Moyo's feet.
+      const below = w < 640 ? 158 : 150; // Room for the links, in pixels, under Moyo's feet.
       view = { w, h, height: h / scale, y: (h / 2 - below) / scale };
       base.frame(w, h, view.height, 0, view.y, 1.5);
       if (w < 640) {

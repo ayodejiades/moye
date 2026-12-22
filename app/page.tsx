@@ -12,9 +12,9 @@ import { FrameworkFlag } from "@/components/ui/framework-flag";
 const step = (i: number) => ({ "--i": i }) as CSSProperties;
 
 const FRAMEWORKS = [
-  { name: "Nigeria (UBE)", flag: "ng" },
-  { name: "England (NC)", flag: "uk" },
-  { name: "US (Common Core)", flag: "us" },
+  { name: "Nigeria", course: "UBE", flag: "ng" },
+  { name: "England", course: "NC", flag: "uk" },
+  { name: "US", course: "Common Core", flag: "us" },
 ] as const;
 
 export default function LandingPage() {
@@ -84,8 +84,8 @@ export default function LandingPage() {
             role="group"
             aria-label="Available course examples"
           >
-            <div className="mx-auto max-w-6xl flex flex-wrap justify-center items-center gap-4">
-              <span className="text-sm font-bold text-[var(--plum-900)] shrink-0">Available courses</span>
+            <div className="mx-auto max-w-6xl flex flex-wrap justify-center items-center gap-x-4 gap-y-1">
+              <span className="text-base font-bold text-center text-[var(--plum-900)]">Numbers and reading for</span>
               <div className="flex flex-wrap justify-center items-center gap-4 text-base font-semibold text-[var(--plum-900)]">
                 {FRAMEWORKS.map((f) => (
                   <span
@@ -93,7 +93,10 @@ export default function LandingPage() {
                     className="inline-flex items-center gap-2 shrink-0"
                   >
                     <FrameworkFlag flag={f.flag} />
-                    <span>{f.name}</span>
+                    <span>
+                      {f.name}
+                      <span className="hidden sm:inline"> ({f.course})</span>
+                    </span>
                   </span>
                 ))}
               </div>

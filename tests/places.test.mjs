@@ -27,14 +27,14 @@ test("all ten settings are indexed 3D geometry with depth and valid cameras",()=
     g.dispose();mesh.material.dispose();
   }
 });
-test("one local still per room and five extra views fit the shared art budget",async()=>{
+test("one local still per room and three extra views fit the shared art budget",async()=>{
   const names=readdirSync("public/scenes").filter(n=>!n.startsWith("."));
-  assert.equal(names.length,15);
+  assert.equal(names.length,13);
   let bytes=0;
   const files=new Set();
   for(const id of worlds){
-    // Story rooms have a side view. The two lesson rooms have one with nobody in it, for the learning path.
-    const extra=["pitch","sky","ridge"].includes(id)?["-turn"]:["library","lagoon"].includes(id)?["-empty"]:[];
+    // Story rooms have a side view.
+    const extra=["pitch","sky","ridge"].includes(id)?["-turn"]:[];
     for(const suffix of ["",...extra]){
       const p="public/scenes/"+id+suffix+".webp";
       const info=await sharp(p).metadata();
@@ -44,7 +44,7 @@ test("one local still per room and five extra views fit the shared art budget",a
       files.add(readFileSync(p).toString("base64"));
     }
   }
-  assert.equal(files.size,15);
+  assert.equal(files.size,13);
   assert.ok(bytes<=220000);
 });
 test("no room renderer in ordinary entry, learning or adult views",()=>{

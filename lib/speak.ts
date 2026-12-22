@@ -138,10 +138,12 @@ export async function saveForOffline(lines: string[]): Promise<void> {
   if (typeof window === "undefined" || !("serviceWorker" in navigator)) return;
   await navigator.serviceWorker.ready;
   await load();
-  for (const line of new Set(lines)) {
-    const file = manifest?.lines[voiceKey(line)]?.[0];
+  const files = [...new Set(lines)].flatMap((line) => manifest?.lines[voiceKey(line)]?.[0] ?? []);
+  // Six at once, so a short visit still keeps the whole lesson.
+  for (let i = 0; i < files.length; i += 6) {
     // No network: the device voice reads what was not saved.
-    if (file) await fetch(`/voice/${file}`).catch(() => undefined);
+    if (!navigator.onLine) return;
+    await Promise.all(files.slice(i, i + 6).map((file) => fetch(`/voice/${file}`).catch(() => undefined)));
   }
 }
 

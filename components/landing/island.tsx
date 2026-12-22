@@ -79,7 +79,7 @@ export function Island() {
         </ul>
         <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
           <Link href="/start" data-demo="start-island" className="btn-3d btn-3d-plum min-w-40 text-base">
-            Start learning
+            Get Started
           </Link>
           <p className="text-base">Nothing here was saved or sent.</p>
         </div>

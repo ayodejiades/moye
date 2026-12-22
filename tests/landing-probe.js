@@ -103,12 +103,10 @@
   window.scrollTo(0, 0);
 
   // R15 the hero mascot never overlaps the buttons above it
-  const heroBtns = [...document.querySelectorAll("main a")].filter((a) => /Get Started|How Moye Decides/.test(a.textContent)).slice(0, 2);
+  const heroBtn = document.querySelector("main [data-demo='start']");
   const moy = document.querySelector("button[aria-label*='Moyo']");
-  if (moy && heroBtns.length) {
-    const lowest = Math.max(...heroBtns.map((b) => b.getBoundingClientRect().bottom));
-    add("R15 hero mascot sits below the buttons, never over them", "P0", moy.getBoundingClientRect().top >= lowest, `mascot top ${Math.round(moy.getBoundingClientRect().top)} vs buttons bottom ${Math.round(lowest)}`);
-  }
+  const top = moy?.getBoundingClientRect().top, lowest = heroBtn?.getBoundingClientRect().bottom;
+  add("R15 hero mascot sits below the buttons, never over them", "P0", top >= lowest, `mascot top ${Math.round(top)} vs button bottom ${Math.round(lowest)}`);
 
   const failed = out.filter((r) => !r.pass);
   console.table(out.map((r) => ({ id: r.id, pri: r.pri, result: r.pass ? "PASS" : "FAIL", detail: r.detail })));

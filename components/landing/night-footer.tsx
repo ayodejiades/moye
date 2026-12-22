@@ -70,12 +70,12 @@ export function NightFooter() {
           </Link>
         </div>
 
-        <div className="relative flex h-[500px] flex-col items-center justify-end sm:h-[540px]">
+        <div className="relative flex h-[468px] flex-col items-center justify-end sm:h-[540px]">
           <button
             type="button"
             onClick={tap}
             aria-label={mood === "asleep" ? "Wake Moyo up" : "Let Moyo go back to sleep"}
-            className="absolute bottom-40 flex h-60 w-52 max-w-full items-end justify-center rounded-3xl focus:outline-none focus-visible:ring-4 focus-visible:ring-white sm:bottom-32 sm:h-80 sm:w-72"
+            className="absolute bottom-32 flex h-60 w-52 max-w-full items-end justify-center rounded-3xl focus:outline-none focus-visible:ring-4 focus-visible:ring-white sm:bottom-32 sm:h-80 sm:w-72"
           >
             {status !== "live" && (
               <span data-inview="false" className="block w-full">
@@ -83,7 +83,7 @@ export function NightFooter() {
               </span>
             )}
           </button>
-          <p role="status" aria-live="polite" className="relative z-10 mx-4 mb-16 rounded-2xl bg-white px-6 py-3 text-center text-lg font-bold text-[var(--plum-900)] sm:mb-10">
+          <p role="status" aria-live="polite" className="relative z-10 mx-4 mb-8 rounded-2xl bg-white px-6 py-3 text-center text-lg font-bold text-[var(--plum-900)] sm:mb-10">
             {LINES[mood]}
           </p>
         </div>

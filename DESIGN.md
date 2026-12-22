@@ -510,15 +510,16 @@ Goal: one obvious thing to do, which is start the next level.
 1. The path is the hero: small 3D islands in the child's own world, alternating left and right. Each one carries
    what its level is about (an abacus, coins, a bundle of ten). Steps run between the rows, never behind a word.
 2. Moyo stands on the island to do next, beside the one plum button, "Start". Finished islands get a tick and can be
-   played again, and the steps behind them turn plum. Later ones fade, with a lock and the word "Later".
+   played again, and the steps behind them turn plum. Later ones carry a lock and are a little faded.
    Islands and objects: `node scripts/place-stills.mjs trail`.
 3. Remove: the percentage and bar (the trail shows it), the "Quick Stats" card (a repeat), the "No rush,
    no timers" card (the app should act it out), and the "Visit Hive" button on the outfit card. Make the
    outfit card itself the link to the hive.
-4. Keep in this order under the trail: review card when something is due, energy check in, focus and
-   feelings, install prompt. Show the first two only. Put the last two inside one quiet
-   `<details>` named "More for today".
-5. State: `energyAsked` is one boolean by itself. Leave it.
+4. The trail stands in the open under the land's own sky: no box, no picture above it, so Start is in view at once.
+   On a phone it winds down. From 1024px it runs left to right and the whole way fits one screen.
+   Under it: the review card when something is due, then three tiles (energy, a moment, dress up Moyo), then the
+   install button when the browser offers one.
+5. State: `open` is `"energy" | "moment" | null`, so only one tile is ever open.
 6. Compute each level once: `type LevelStatus = "done" | "now" | "later"`. Replace `isCompleted`,
    `isUnlocked` and `isActive` with it, in `lib/level-status.ts`, with a test.
 7. No 3D here. A child may open this page many times a day on an old phone.

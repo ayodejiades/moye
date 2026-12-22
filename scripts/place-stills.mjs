@@ -40,8 +40,6 @@ if (wants("places")) for (const name of await page.evaluate(() => window.places.
   save(await page.evaluate((n) => window.places.place(n, false), name), `scenes/${name}.webp`, 14.3);
   if (await page.evaluate((n) => window.places.TURNS.includes(n), name)) save(await page.evaluate((n) => window.places.place(n, true), name), `scenes/${name}-turn.webp`, 14.3);
 }
-// The learning path shows these two with nobody in them, so no shadow is waiting there.
-if (wants("empty")) for (const name of ["lagoon", "library"]) save(await page.evaluate((n) => window.places.place(n, false, true), name), `scenes/${name}-empty.webp`, 14.3);
 if (wants("island")) {
   const { bases, pieces, moyo } = await page.evaluate(() => window.places.island());
   for (const [name, url] of Object.entries(bases)) save(url, `island/${name}.webp`, 110);
@@ -52,7 +50,7 @@ if (wants("island")) {
 if (wants("counters")) for (const [name, url] of Object.entries(await page.evaluate(() => window.places.counters()))) save(url, `counters/${name.replaceAll(" ", "-")}.webp`, 12);
 if (wants("shelf")) for (const [name, url] of Object.entries(await page.evaluate(() => window.places.shelf()))) save(url, `shelf/${name}.webp`, 12);
 if (wants("trail")) {
-  for (const [name, url] of Object.entries(await page.evaluate(() => window.places.trailBases()))) save(url, `trail/${name}.webp`, 14);
+  for (const [name, url] of Object.entries(await page.evaluate(() => window.places.trailBases()))) save(url, `trail/${name}.webp`, 26);
   for (const [name, url] of Object.entries(await page.evaluate(() => window.places.trailThings()))) save(url, `trail/${name}.webp`, 9);
 }
 await browser.close();

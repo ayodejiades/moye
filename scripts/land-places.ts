@@ -220,7 +220,7 @@ export function football(o: Object3D, kit: Kit) {
 export const TURNS = ["pitch", "ridge", "sky"];
 export const placeNames = Object.keys(PLACES);
 
-export function place(name: string, turned: boolean, empty = false) {
+export function place(name: string, turned: boolean) {
   const plan = PLACES[name];
   const air: Air = { ...DAY, ...plan.air };
   const camera = new PerspectiveCamera(27, 640 / 360, 0.5, 90);
@@ -247,7 +247,6 @@ export function place(name: string, turned: boolean, empty = false) {
     if (plan.far) for (let i = 0; i < 54; i++) { const x = (r() - 0.5) * 38, z = -7 - r() * 15; plan.far(put(x, z, 0.85 + r() * 0.5, r() * 6), kit, r); }
     plan.near(put, kit, scene, r);
   }, camera, 640, 360, air);
-  if (empty) return s.c.toDataURL("image/png");
   // Moyo is set down here by the page. Her shadow waits for her.
   const g = s.g;
   g.save();
@@ -465,8 +464,10 @@ export function shelf() {
 
 /** A small island to stand a level on, one per world. The page sets the level's own thing, or Moyo, on its middle. */
 export const trailBases = () => Object.fromEntries(Object.entries(WORLDS).map(([name, w]) => {
-  const W = 360, H = 250, wide = 2.5;
-  const camera = new PerspectiveCamera(17.4, W / H, 0.5, 60);
+  // Drawn on a 540 by 375 picture with room above it for a tree.
+  const W = 540, FULL = 375, UP = 145, H = FULL + UP, wide = 2.5;
+  const camera = new PerspectiveCamera(17.4, W / FULL, 0.5, 60);
+  camera.setViewOffset(W, FULL, 0, -UP, W, H);
   camera.position.set(0, 5, 12.4);
   camera.lookAt(0, -0.45, 0);
   camera.updateMatrixWorld();
@@ -484,9 +485,10 @@ export const trailBases = () => Object.fromEntries(Object.entries(WORLDS).map(([
     for (let i = 0; i < 16; i++) { const a = r() * 6.28, y = -0.6 - r() * 0.6; add(scene, blob(0.12 + r() * 0.16, 0.14, 3), kit.mat(i % 2 ? soil[1] : w.sand, 1), [Math.cos(a) * wide * 0.9 * (1 + (y + 0.42) * 0.3), y, Math.sin(a) * wide * 0.9 * (1 + (y + 0.42) * 0.3)]); }
     sow(scene, tuft(), 5200, 6, w.blades.morning, (rr) => { const a = rr() * 6.28, k = Math.sqrt(rr()) * edge(a); const x = Math.cos(a) * k, z = Math.sin(a) * k; return rr() < 1.5 - Math.hypot(x / 1.25, z) ? null : { x, y: top(x, z) - 0.02, z, s: 0.14 + rr() * 0.1 }; });
     for (const [i, x, z] of [[0, -1.95, 0.75], [1, 1.95, 0.6], [2, -1.6, -1.2], [3, 1.5, -1.35]]) w.bloom(at(scene, x, top(x, z), z, 0.42, i), kit, i);
+    w.tall(at(scene, -1.75, top(-1.75, -0.7), -0.7, 0.42, 1), kit, random(5), "morning");
   }, camera, W, H, { ...STUDIO, reach: 4 });
   const middle = new Vector3(0, 0, 0.1).project(camera);
-  const g = s.g; g.save(); g.translate(W / 2, ((1 - middle.y) / 2) * H); g.scale(84, 26);
+  const g = s.g; g.save(); g.translate(W / 2, ((1 - middle.y) / 2) * H); g.scale(126, 39);
   const shade = g.createRadialGradient(0, 0, 0, 0, 0, 1);
   shade.addColorStop(0, "rgba(42,27,77,0.26)"); shade.addColorStop(0.6, "rgba(42,27,77,0.13)"); shade.addColorStop(1, "rgba(42,27,77,0)");
   g.fillStyle = shade; g.fillRect(-1, -1, 2, 2); g.restore();
