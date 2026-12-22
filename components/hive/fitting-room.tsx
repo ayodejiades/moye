@@ -45,12 +45,12 @@ export function FittingRoom({ look, cheers, flat, onFlat }: { look: Look; cheers
     const quality = sceneQuality(reducedMotion || media.matches, Boolean(nav.connection?.saveData), nav.deviceMemory, nav.hardwareConcurrency);
     if (!canvas || flat || quality === "picture" || !("ResizeObserver" in window) || !("IntersectionObserver" in window) || !canRun3D()) return;
 
-    let gone = false;
     let visible = false;
-    let loading = false;
-    let api: ReturnType<typeof studio> | undefined;
+    /** The 3D room is in exactly one of these. "gone" is final. */
+    let room: { at: "waiting" | "loading" | "gone" } | { at: "ready"; api: ReturnType<typeof studio> } = { at: "waiting" };
+    const inSight = () => visible && !document.hidden;
     const lost = () => {
-      if (gone) return;
+      if (room.at === "gone") return;
       setShown("picture");
       giveUp.current();
     };
@@ -58,10 +58,10 @@ export function FittingRoom({ look, cheers, flat, onFlat }: { look: Look; cheers
       (cb) => requestAnimationFrame(cb),
       (id) => cancelAnimationFrame(id),
       () => {
-        if (!api || gone || !visible || document.hidden) return;
+        if (room.at !== "ready" || !inSight()) return;
         const now = latest.current;
         try {
-          api.draw(now.look, ANGLES[now.view], now.cheering);
+          room.api.draw(now.look, ANGLES[now.view], now.cheering);
           setShown("3d");
         } catch {
           lost();
@@ -71,15 +71,18 @@ export function FittingRoom({ look, cheers, flat, onFlat }: { look: Look; cheers
     scheduler.show(false);
     frames.current = scheduler;
     const reconcile = () => {
-      const allowed = visible && !document.hidden && !gone;
-      scheduler.show(allowed);
-      if (!allowed || loading || api) return;
-      loading = true;
+      scheduler.show(inSight());
+      if (!inSight() || room.at !== "waiting") return;
+      room = { at: "loading" };
       import("@/components/hive/fitting-stage")
         .then(({ studio }) => {
-          loading = false;
-          if (gone || !visible || document.hidden) return;
-          api = studio(canvas, quality);
+          if (room.at !== "loading") return;
+          // Scrolled away meanwhile: wait to be seen again.
+          if (!inSight()) {
+            room = { at: "waiting" };
+            return;
+          }
+          room = { at: "ready", api: studio(canvas, quality) };
           scheduler.invalidate();
         })
         .catch(lost);
@@ -95,7 +98,8 @@ export function FittingRoom({ look, cheers, flat, onFlat }: { look: Look; cheers
     canvas.addEventListener("webglcontextlost", lost);
     media.addEventListener("change", lost);
     return () => {
-      gone = true;
+      if (room.at === "ready") room.api.dispose();
+      room = { at: "gone" };
       setShown("picture");
       frames.current = null;
       scheduler.dispose();
@@ -104,7 +108,6 @@ export function FittingRoom({ look, cheers, flat, onFlat }: { look: Look; cheers
       document.removeEventListener("visibilitychange", reconcile);
       canvas.removeEventListener("webglcontextlost", lost);
       media.removeEventListener("change", lost);
-      api?.dispose();
     };
   }, [flat, reducedMotion]);
 

@@ -7,7 +7,7 @@ const placement = { startingLevelId: "s2" };
 const events = [
   { type: "typed", name: "Bo" },
   { type: "place", curriculum: "england-nc" },
-  { type: "next" },
+  { type: "saved" },
   { type: "theme", theme: "space" },
   { type: "scored", placement },
   { type: "back" },
@@ -17,10 +17,12 @@ const events = [
 const draft = firstStart(null).draft;
 // For each screen, the events that move on and where they lead. Everything else is ignored.
 const moves = [
-  [{ at: "name", draft }, { typed: "name", place: "theme", next: "theme", "have-profile": "profiles" }],
+  [{ at: "name", draft }, { typed: "name", place: "theme", "have-profile": "profiles" }],
   [{ at: "theme", draft }, { theme: "quiz", back: "name" }],
-  [{ at: "quiz", draft }, { scored: "result", back: "theme" }],
-  [{ at: "result", draft, placement }, { back: "theme" }],
+  [{ at: "quiz", draft }, { scored: "result", back: "theme", saved: "leaving" }],
+  [{ at: "result", draft, placement }, { back: "theme", saved: "leaving" }],
+  // Once a profile is saved nothing can save a second one.
+  [{ at: "leaving", draft }, {}],
   [{ at: "profiles" }, { "new-here": "name" }],
 ];
 
@@ -42,7 +44,7 @@ test("the profiles link opens the saved profiles", () => {
 
 test("answers are kept and the typed name survives going back", () => {
   const named = nextStart(firstStart(null), { type: "typed", name: "Bo" });
-  const back = nextStart(nextStart(named, { type: "next" }), { type: "back" });
+  const back = nextStart(nextStart(named, { type: "place", curriculum: "england-nc" }), { type: "back" });
   assert.equal(back.draft.name, "Bo");
 });
 

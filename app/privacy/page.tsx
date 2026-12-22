@@ -53,6 +53,10 @@ export default function PrivacyPage() {
                 what: "Your last energy check in",
                 detail: "Your last answer. Stored as moye_energy_checkin.",
               },
+              {
+                what: "Pages and voices",
+                detail: "Copies of Moye's pages, pictures and recorded voices, so it works offline.",
+              },
             ].map((item) => (
               <li key={item.what} className="p-4 rounded-2xl bg-[var(--surface)] border border-[var(--border)]">
                 <span className="block font-bold text-[var(--plum-900)]">{item.what}</span>

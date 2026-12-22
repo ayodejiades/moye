@@ -12,7 +12,7 @@ import {
 import { speak } from "@/lib/speak";
 import { CloseIcon } from "@/components/ui/svg-icons";
 
-export function AccessibilitySheet({ lessonControls }: { lessonControls?: React.ReactNode } = {}) {
+export function AccessibilitySheet() {
   const {
     dyslexicFont,
     setDyslexicFont,
@@ -80,11 +80,9 @@ export function AccessibilitySheet({ lessonControls }: { lessonControls?: React.
     <dialog ref={dialog} aria-label="Accessibility settings"
       onCancel={(event) => { event.preventDefault(); setPanelOpen(false); }}
       className="m-auto w-full max-w-lg bg-transparent p-4 backdrop:bg-black/40">
-      <div className="w-full max-w-lg rounded-2xl bg-white p-4 sm:p-6 shadow-2xl border-2 border-[var(--border)] text-[var(--plum-900)] max-h-[90vh] overflow-y-auto">
-        <div className="flex items-center justify-between pb-4 border-b border-[var(--border)]">
-          <div>
-            <h2 className="text-xl font-bold">Comfort</h2>
-          </div>
+      <div className="w-full max-w-lg flex max-h-[90vh] flex-col rounded-2xl border-2 border-[var(--border)] bg-white text-[var(--plum-900)] shadow-2xl">
+        <div className="flex items-center justify-between border-b border-[var(--border)] px-4 py-2 sm:px-6">
+          <h2 className="text-xl font-bold">Comfort</h2>
           <button
             type="button"
             onClick={() => setPanelOpen(false)}
@@ -95,8 +93,7 @@ export function AccessibilitySheet({ lessonControls }: { lessonControls?: React.
           </button>
         </div>
 
-        <div className="flex flex-col gap-4 pt-4">
-          {lessonControls}
+        <div className="flex min-h-0 flex-col gap-4 overflow-y-auto p-4 sm:px-6">
           <Switch label="Reading friendly spacing" on={dyslexicFont} set={setDyslexicFont} demo="a11y-dyslexia" />
           {dyslexicFont && (
             <div className="flex flex-col gap-4 rounded-2xl bg-[var(--plum-100)] p-4">
@@ -123,14 +120,14 @@ export function AccessibilitySheet({ lessonControls }: { lessonControls?: React.
                   ))}
                 </div>
               </div>
-              <Switch label="Reading ruler" on={readingRuler} set={setReadingRuler} />
               <Switch label="Word highlighting" on={wordHighlight} set={setWordHighlight} />
             </div>
           )}
-          <Switch label="Calm Motion" on={reducedMotion} set={setReducedMotion} />
-          <Switch label="Extra Large Text" on={largeText} set={setLargeText} />
-          <Switch label="Say Answers When Tapped" on={sayChoices} set={setSayChoices} />
-          <Switch label="Sound Feedback" on={soundEnabled} set={setSoundEnabled} />
+          <Switch label="Reading ruler" on={readingRuler} set={setReadingRuler} />
+          <Switch label="Calm motion" on={reducedMotion} set={setReducedMotion} />
+          <Switch label="Extra large text" on={largeText} set={setLargeText} />
+          <Switch label="Say answers when tapped" on={sayChoices} set={setSayChoices} />
+          <Switch label="Sound feedback" on={soundEnabled} set={setSoundEnabled} />
 
           <label className="flex flex-col gap-2 text-base font-semibold">
             <span className="flex justify-between">
@@ -194,16 +191,6 @@ export function AccessibilitySheet({ lessonControls }: { lessonControls?: React.
               ))}
             </dl>
           </details>
-        </div>
-
-        <div className="mt-4 pt-4 border-t border-[var(--border)]">
-          <button
-            type="button"
-            onClick={() => setPanelOpen(false)}
-            className="w-full btn-3d btn-3d-plum text-base"
-          >
-            Done
-          </button>
         </div>
       </div>
     </dialog>

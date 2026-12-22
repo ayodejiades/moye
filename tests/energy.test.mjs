@@ -111,4 +111,7 @@ test("only today's check in counts", () => {
   assert.equal(todaysEnergy(saved("asleep", now), now), null);
   assert.equal(todaysEnergy("not json", now), null);
   assert.equal(todaysEnergy(null, now), null);
+  const mine = JSON.stringify({ energy: "tired", at: now.getTime(), profile: "ada" });
+  assert.equal(todaysEnergy(mine, now, "ada"), "tired");
+  assert.equal(todaysEnergy(mine, now, "tobi"), null, "one child's tiredness never shortens another's lesson");
 });

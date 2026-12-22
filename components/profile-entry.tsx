@@ -33,6 +33,7 @@ const FLAGS: Record<string, string> = { "ng-ube": "ng", "england-nc": "uk", "com
 /** What Moyo says while she sits on the card. She uses the name as it is typed. */
 function hello(start: Start): string | null {
   if (start.at === "profiles") return "Good to see you.";
+  if (start.at === "leaving") return "Here we go!";
   const name = start.draft.name.trim();
   if (start.at === "name") return name ? `Hello, ${name}!` : "Hello! What should I call you?";
   return start.at === "theme" ? (name ? `Where shall we go, ${name}?` : "Where shall we go?") : null;
@@ -111,23 +112,21 @@ function StartJourney({ entry }: { entry?: "signin"|"signup" }) {
   }, [start.at]);
 
   /** Skipping placement is a first class choice, not a failure: start at level one. */
-  const saving = useRef(false);
   const begin = (draft: Draft, placement?: PlacementResult) => {
-    if (!mounted || saving.current) return;
-    saving.current = true;
+    if (!mounted) return;
     const name = draft.name.trim() || `Learner ${state.profiles.length+1}`;
     if (!createProfile({ ...draft, name, role: "learner", placement })) {
-      saving.current = false;
       tell({ type: "say", notice: "Not saved. This device is full. Free some space, then try again." });
       return;
     }
+    send({ type: "saved" });
     router.push(`/lesson?level=${placement?.startingLevelId ?? "s1"}`);
   };
 
   const scored = useCallback((placement: PlacementResult) => send({ type: "scored", placement }), []);
 
   if (!mounted) return <p role="status">Opening your profiles…</p>;
-  const world = start.at === "quiz" || start.at === "result" ? worldOf(start.draft.theme) : "meadow";
+  const world = start.at === "quiz" || start.at === "result" || start.at === "leaving" ? worldOf(start.draft.theme) : "meadow";
   const says = hello(start);
   return (
     <div data-land={world} className="start-page flex min-h-screen flex-col items-center text-[var(--plum-900)]">
@@ -144,14 +143,14 @@ function StartJourney({ entry }: { entry?: "signin"|"signup" }) {
         <ComfortButton quiet />
       </header>
 
-      <main ref={boxRef} className={`relative z-10 w-full px-4 ${start.at === "theme" ? "max-w-4xl" : "max-w-2xl"}`}>
+      <main ref={boxRef} className={`relative z-10 w-full flex-1 px-4 ${start.at === "theme" ? "max-w-4xl" : "max-w-2xl"}`}>
         {says && (
           <div className="flex items-end justify-center gap-3">
-            <MoyoStill pose={start.at === "theme" ? "cheer" : "wave"} eager className="-mb-1 h-36 w-[108px] shrink-0 sm:h-44 sm:w-[132px]" />
+            <MoyoStill pose={start.at === "theme" || start.at === "leaving" ? "cheer" : "wave"} eager className="-mb-1 h-36 w-[108px] shrink-0 sm:h-44 sm:w-[132px]" />
             <p data-demo="moyo-says" className="mb-12 min-w-0 max-w-64 break-words rounded-2xl bg-white px-4 py-3 text-lg font-semibold sm:text-xl">{says}</p>
           </div>
         )}
-        <div className="start-card flex w-full flex-col items-center gap-4 rounded-3xl p-4 sm:p-8">
+        <div className={`start-card w-full flex-col items-center gap-4 rounded-3xl p-4 sm:p-8 ${start.at === "leaving" ? "hidden" : "flex"}`}>
         {start.at === "name" && (
           <>
             <h1 tabIndex={-1} className="text-center text-3xl font-bold">Create a profile</h1>
@@ -230,7 +229,7 @@ function StartJourney({ entry }: { entry?: "signin"|"signup" }) {
         {start.at === "profiles" && (
           <>
             <h1 tabIndex={-1} className="text-center text-3xl font-bold outline-none">
-              Choose your profile
+              {state.profiles.length > 0 ? "Choose your profile" : "No profiles here yet"}
             </h1>
             {state.profiles.length > 0 ? (
               <div className="flex w-full flex-col gap-3">
@@ -273,7 +272,9 @@ function StartJourney({ entry }: { entry?: "signin"|"signup" }) {
                 })}
               </div>
             ) : (
-              <p className="text-center text-lg">No profiles are saved on this device yet.</p>
+              <button type="button" onClick={() => send({ type: "new-here" })} className="btn-3d btn-3d-plum w-full max-w-xs text-lg">
+                Create a profile
+              </button>
             )}
 
             <p role="status" className="-my-4 min-h-6 text-center text-base">{notice}</p>
@@ -319,9 +320,11 @@ function StartJourney({ entry }: { entry?: "signin"|"signup" }) {
             </div>
 
             <div className="flex flex-wrap items-center justify-center gap-x-8">
-              <button type="button" onClick={() => send({ type: "new-here" })} className={textLink}>
-                Create a profile
-              </button>
+              {state.profiles.length > 0 && (
+                <button type="button" onClick={() => send({ type: "new-here" })} className={textLink}>
+                  Create a profile
+                </button>
+              )}
               <Link href="/grownups" className={textLink}>
                 Grown ups report
               </Link>

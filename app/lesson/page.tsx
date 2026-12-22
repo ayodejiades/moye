@@ -1,6 +1,7 @@
 "use client";
 
 import { Suspense, useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
+import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { AccessibilitySheet } from "@/components/accessibility-sheet";
 import { CountingTray } from "@/components/lesson/counting-tray";
@@ -17,7 +18,7 @@ import { CheckButton } from "@/components/result-bar";
 import { WorkedExamplePanel } from "@/components/worked-example";
 import { useAccessibility } from "@/lib/accessibility-context";
 import { playChime } from "@/lib/audio";
-import { ENERGY_KEY, sessionQuestions, todaysEnergy, type EnergyLevel } from "@/lib/energy";
+import { sessionQuestions, storedEnergy } from "@/lib/energy";
 import { LOCALE_BY_LENS } from "@/lib/content.generated";
 import { getQuestionsForLevel, SKILL_TITLES, TOTAL_QUESTION_COUNT } from "@/lib/lesson-bank";
 import { pictureFor } from "@/lib/counters";
@@ -50,18 +51,10 @@ type Question = ReturnType<typeof getQuestionsForLevel>[number];
 /** What the estimate says, in words. */
 const ZONE_WORDS = { remedial: "Still new", "just-right": "Getting there", mastered: "Solid" } as const;
 
-/** Today's check in, read once as the lesson opens so it cannot change halfway. */
-function storedEnergy(): EnergyLevel | null {
-  try {
-    return todaysEnergy(window.localStorage.getItem(ENERGY_KEY));
-  } catch {
-    return null;
-  }
-}
 
 function LessonPlayerContent({ levelId }: { levelId: string }) {
   const router = useRouter();
-  const { panelOpen, setPanelOpen, readingRuler, setReadingRuler, soundEnabled, narrationLanguage } = useAccessibility();
+  const { panelOpen, setPanelOpen, readingRuler, soundEnabled, narrationLanguage } = useAccessibility();
   const { state } = useMoyeStore();
   // The learner this lesson opened for. A different active profile refuses every answer.
   const [openedProfile] = useState(() => state.currentProfileId);
@@ -85,7 +78,8 @@ function LessonPlayerContent({ levelId }: { levelId: string }) {
   }, []);
 
   const levelQuestions = getQuestionsForLevel(levelId);
-  const [energy] = useState(storedEnergy);
+  // Today's check in, read once as the lesson opens so it cannot change halfway.
+  const [energy] = useState(() => storedEnergy(openedProfile));
   // Questions answered wrong last time come first (lib/due-review.ts). The session length does not change.
   const [session] = useState(() => reviewFirst(sessionQuestions(levelQuestions, energy), levelQuestions, state.attemptLogs));
   // A tired child's three questions end kindly, but the level waits for a fuller day.
@@ -98,8 +92,6 @@ function LessonPlayerContent({ levelId }: { levelId: string }) {
     () => startLesson(firstQueue, needsExample(levelQuestions, firstQueue[0], [])),
   );
   const { run, turn, paused, skillsWithExample, mastery, saveProblem } = control;
-  // The question index this child answered right on. Stale taps after it are ignored and never logged.
-  const solvedIndex = useRef<number | null>(null);
 
   const question = run.queue[run.index] ?? session[0];
   const theme = state.selectedTheme;
@@ -159,9 +151,9 @@ function LessonPlayerContent({ levelId }: { levelId: string }) {
     );
   }, [levelQuestions, theme, locale]);
 
-  // A new question or example takes the keyboard and the screen reader with it.
+  // A new question, an example or a rest takes the keyboard and the screen reader with it.
   const mainRef = useRef<HTMLElement>(null);
-  const view = `${run.index} ${turn.phase === "example" ? "example" : "question"}`;
+  const view = paused ? "rest" : `${run.index} ${turn.phase === "example" ? "example" : "question"}`;
   const shownView = useRef(view);
   useEffect(() => {
     if (shownView.current === view) return;
@@ -191,7 +183,7 @@ function LessonPlayerContent({ levelId }: { levelId: string }) {
     (optionId: string) => {
       // No answers during the example. After a right answer only Continue moves on.
       // After a miss, another answer is a retry.
-      if (!canAnswer(control) || solvedIndex.current === run.index) return;
+      if (!canAnswer(control)) return;
       const option = options.find((o) => o.id === optionId);
       if (!option) return;
       stopSpeech();
@@ -231,7 +223,6 @@ function LessonPlayerContent({ levelId }: { levelId: string }) {
         playChime("retry", soundEnabled);
         return;
       }
-      solvedIndex.current = run.index;
       playChime(isLast ? "complete" : "correct", soundEnabled);
     },
     [control, options, soundEnabled, run, session.length, question, isLast, coversLevel, levelId, runId, openedProfile, stopSpeech],
@@ -305,18 +296,10 @@ function LessonPlayerContent({ levelId }: { levelId: string }) {
         : getEncouragementPhrase("correct", narrationLanguage, run.index)
       : `${narrationLanguage === "en" ? "Almost." : getEncouragementPhrase("retry", narrationLanguage, run.index)} ${content.hint}`;
 
-  const menu = (
-    <div className="flex flex-col gap-3 sm:flex-row">
-      <button type="button" onClick={() => setReadingRuler(!readingRuler)} aria-pressed={readingRuler} className={`btn-3d btn-3d-card flex-1 text-base ${readingRuler ? "selected" : ""}`}>
-        {readingRuler ? "Reading ruler on" : "Reading ruler off"}
-      </button>
-    </div>
-  );
-
   return (
     <div data-land={worldOf(theme)} className="lesson-page flex min-h-dvh flex-col text-[var(--plum-900)]">
-      <AccessibilitySheet lessonControls={menu} />
-      <LessonHeader done={run.mastered.length} total={session.length} onLeave={leave} paused={paused} onPause={() => pause(!paused)} onMenu={() => setPanelOpen(true)} />
+      <AccessibilitySheet />
+      <LessonHeader done={run.mastered.length} total={session.length} onLeave={leave} paused={paused} onPause={() => pause(true)} onMenu={() => setPanelOpen(true)} />
 
       {storage === "unavailable" && (
         <p role="alert" className="mx-auto w-full max-w-2xl px-4 pt-4 text-base text-[var(--plum-700)]">
@@ -343,7 +326,7 @@ function LessonPlayerContent({ levelId }: { levelId: string }) {
           <section className="lesson-sheet rest-panel">
           <div className="flex flex-col items-center gap-4 text-center">
             <ChildMoyo lesson="paused" />
-            <h1 className="text-2xl font-bold">Lesson Paused</h1>
+            <h1 tabIndex={-1} className="text-2xl font-bold outline-none">Lesson paused</h1>
             <p className="text-lg text-[var(--fg-muted)]">Come back when you are ready.</p>
             <button type="button" onClick={() => pause(false)} className="btn-3d btn-3d-plum w-full max-w-xs text-base">
               Resume
@@ -458,9 +441,9 @@ function LockedLesson({ access }: { access: Exclude<LessonAccess, { kind: "open"
     <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-center justify-center gap-4 px-4 py-6 text-center">
       <MoyoStill pose="lost" eager className="h-40 w-40" />
       <h1 className="text-2xl font-bold text-[var(--plum-900)]">{text}</h1>
-      <a href="/learn" className="btn-3d btn-3d-plum w-full max-w-xs text-base">
-        Back to the learning map
-      </a>
+      <Link href="/learn" className="btn-3d btn-3d-plum w-full max-w-xs text-base">
+        Back to the path
+      </Link>
     </main>
     <LandFoot time="noon" />
     </div>

@@ -2,52 +2,30 @@
 
 import { useState } from "react";
 import { useMoyeStore } from "@/lib/moye-store";
-import {
-  ENERGY_KEY,
-  ENERGY_LEVELS,
-  energyGreeting,
-  type EnergyLevel,
-} from "@/lib/energy";
-import { ChildMoyo } from "@/components/child-moyo";
+import { ENERGY_LEVELS, energyGreeting, storeEnergy, storedEnergy, type EnergyLevel } from "@/lib/energy";
 
 /**
  * How is your energy right now? (features.md B10)
  *
- * Three buttons, no score, no timer, and it can be skipped. Nothing leaves the device.
+ * Three buttons, no score, no timer, and the button above closes it again. Nothing leaves the device.
+ * A tap keeps the answer, and opening this again the same day shows it.
  * The answer sets today's lesson length (sessionQuestions in lib/energy.ts).
  */
-export function EnergyCheckIn({ onStart }: { onStart: (energy: EnergyLevel) => void }) {
+export function EnergyCheckIn({ onDone }: { onDone: () => void }) {
   const { state } = useMoyeStore();
-  const [chosen, setChosen] = useState<EnergyLevel | null>(null);
+  const [chosen, setChosen] = useState<EnergyLevel | null>(() => storedEnergy(state.currentProfileId));
 
-  function begin() {
-    if (!chosen) return;
-    try {
-      window.localStorage.setItem(ENERGY_KEY, JSON.stringify({ energy: chosen, at: Date.now() }));
-    } catch {
-      // Storage is a bonus here: the session works without remembering the answer.
-    }
-    onStart(chosen);
+  function choose(energy: EnergyLevel) {
+    setChosen(energy);
+    storeEnergy(state.currentProfileId, energy);
   }
 
   return (
     <section
-      aria-labelledby="energy-heading"
+      aria-label="How is your energy?"
       data-demo="energy-checkin"
-      className="w-full max-w-2xl bg-white rounded-3xl p-6 flex flex-col gap-4"
+      className="w-full max-w-2xl bg-white rounded-3xl p-4 sm:p-6 flex flex-col gap-4"
     >
-      <div className="flex items-center gap-4">
-        <ChildMoyo pose={!chosen ? "think" : chosen === "tired" ? "sleepy" : "cheer"} size={88} />
-        <div>
-          <h2 id="energy-heading" className="text-lg font-bold text-[var(--plum-900)]">
-            How is your energy?
-          </h2>
-          <p className="text-base text-[var(--fg-muted)] mt-1">
-            Stays on this device.
-          </p>
-        </div>
-      </div>
-
       <div className="flex flex-col gap-2">
         {ENERGY_LEVELS.map((level) => {
           const selected = chosen === level.id;
@@ -57,7 +35,7 @@ export function EnergyCheckIn({ onStart }: { onStart: (energy: EnergyLevel) => v
               type="button"
               data-demo={`energy-${level.id}`}
               aria-pressed={selected}
-              onClick={() => setChosen(level.id)}
+              onClick={() => choose(level.id)}
               className={`text-left rounded-xl border-2 p-3 transition-colors ${
                 selected
                   ? "bg-[var(--plum-100)] border-[var(--plum-700)]"
@@ -71,30 +49,14 @@ export function EnergyCheckIn({ onStart }: { onStart: (energy: EnergyLevel) => v
         })}
       </div>
 
+      <p role="status" className="text-base font-semibold text-[var(--plum-900)]">
+        {chosen ? energyGreeting(state.activeProfileName, chosen) : "Stays on this device."}
+      </p>
       {chosen && (
-        <p className="text-base text-[var(--plum-900)] font-semibold">
-          {energyGreeting(state.activeProfileName, chosen)}
-        </p>
-      )}
-
-      <div className="flex flex-wrap items-center gap-3">
-        <button
-          type="button"
-          data-demo="energy-continue"
-          disabled={!chosen}
-          onClick={begin}
-          className={`btn-3d btn-3d-plum text-base ${chosen ? "" : "opacity-50 cursor-not-allowed"}`}
-        >
+        <button type="button" data-demo="energy-continue" onClick={onDone} className="btn-3d btn-3d-plum self-start text-base">
           Done
         </button>
-        <button
-          type="button"
-          onClick={() => onStart("okay")}
-          className="text-base font-semibold text-[var(--plum-700)] hover:underline min-h-11 inline-flex items-center"
-        >
-          Not now
-        </button>
-      </div>
+      )}
     </section>
   );
 }

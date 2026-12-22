@@ -26,18 +26,23 @@ const NOISE = [
 
 const ANSWER = 8;
 
+/** The question can only be answered once the noise is gone, so a pick exists only in the quiet. */
+type Room = { at: "noisy"; gone: number[] } | { at: "quiet"; pick: number | null };
+
 export function NoiseToy() {
   const { soundEnabled } = useAccessibility();
   const { tell } = useLandingWorld();
-  const [gone, setGone] = useState<number[]>([]);
-  const [pick, setPick] = useState<number | null>(null);
+  const [room, setRoom] = useState<Room>({ at: "noisy", gone: [] });
   const area = useRef<HTMLDivElement>(null);
-  const quiet = gone.length === NOISE.length;
+  const quiet = room.at === "quiet";
+  const pick = quiet ? room.pick : null;
+  const left = quiet ? 0 : NOISE.length - room.gone.length;
   const right = pick === ANSWER;
 
   const clear = (i: number, e: MouseEvent) => {
-    const next = [...gone, i];
-    setGone(next);
+    if (room.at === "quiet") return;
+    const next = [...room.gone, i];
+    setRoom(next.length === NOISE.length ? { at: "quiet", pick: null } : { at: "noisy", gone: next });
     playNote(NOISE.length - next.length, soundEnabled);
     // Keyboard users keep their place: focus moves to the next noisy tile.
     if (e.detail === 0) {
@@ -47,7 +52,7 @@ export function NoiseToy() {
   };
 
   const answer = (n: number) => {
-    setPick(n);
+    setRoom({ at: "quiet", pick: n });
     if (n === ANSWER) tell({ type: "found-eight" });
     playNote(n === ANSWER ? 7 : 1, soundEnabled);
   };
@@ -85,7 +90,7 @@ export function NoiseToy() {
             ))}
           </div>
           <p role="status" aria-live="polite" className="flex min-h-8 items-center gap-2 text-balance text-base font-semibold text-[var(--plum-900)]">
-            {!quiet && <span className="sr-only">{`${NOISE.length - gone.length} noisy things left`}</span>}
+            {!quiet && <span className="sr-only">{`${left} noisy things left`}</span>}
             {quiet && pick === null && "Ah. Quiet. Take your time."}
             {quiet && right && (
               <>
@@ -103,7 +108,7 @@ export function NoiseToy() {
         </div>
 
         {NOISE.map((n, i) => {
-          const cleared = gone.includes(i);
+          const cleared = room.at === "quiet" || room.gone.includes(i);
           return (
             <button
               key={n.text}

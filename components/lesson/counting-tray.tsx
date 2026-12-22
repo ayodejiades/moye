@@ -21,15 +21,15 @@ const Art = ({ name, tall = false }: { name: string; tall?: boolean }) => (
  */
 export function CountingTray({ picture, theme, tier, solved = false }: { picture: Picture; theme: string; tier: number; /** In a worked example it is already counted and takes no taps. */ solved?: boolean }) {
   // New ideas come with their picture. Once a child knows them, it waits behind a button.
-  const [open, setOpen] = useState(tier === 1);
   const steps = countingSteps(picture);
-  const [lit, setLit] = useState(solved ? steps.length : 0);
+  /** How many are counted, or null while the picture is still put away. */
+  const [lit, setLit] = useState<number | null>(solved ? steps.length : tier === 1 ? 0 : null);
   const token = picture.kind === "join" || picture.kind === "take" ? tokenFor(picture.token, theme) : null;
   const things = token ? NAMES[token] : picture.kind === "shape" ? SHAPE_WORDS[picture.count] : "blocks";
 
-  if (!open && !solved) {
+  if (lit === null) {
     return (
-      <button type="button" data-demo="count-open" onClick={() => setOpen(true)} className="btn-3d btn-3d-card btn-3d-header self-start">
+      <button type="button" data-demo="count-open" onClick={() => setLit(0)} className="btn-3d btn-3d-card btn-3d-header self-start">
         {picture.kind === "shape" ? "Show me the shape" : `Show me with ${things}`}
       </button>
     );

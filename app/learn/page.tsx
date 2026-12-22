@@ -87,7 +87,7 @@ function LearnPath() {
             </button>
             {open === "energy" && (
               <div className={PANEL}>
-                <EnergyCheckIn onStart={() => setOpen(null)} />
+                <EnergyCheckIn onDone={() => setOpen(null)} />
               </div>
             )}
             {/* Ungraded, optional, never a score (features.md B2) */}

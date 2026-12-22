@@ -646,14 +646,14 @@ html.large-text-mode body {
   content: "";
   position: absolute;
   pointer-events: none;
-  inset: 0 0 auto;
-  width: min(100%, 22rem);
+  inset: 1rem 0 auto;
+  width: min(100% - 2rem, 22rem);
   height: 12rem;
   margin-inline: auto;
   border-radius: 1rem;
   background: url("/scenes/garden.webp") center / cover no-repeat;
 }
-.rest-panel > div > :first-child { position: relative; margin-bottom: 2rem; }
+.rest-panel > div > :first-child { position: relative; margin-block: 1rem 2rem; }
 @media (forced-colors: active), print {
   .rest-panel::before { display: none; }
 }

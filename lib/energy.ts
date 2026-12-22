@@ -92,15 +92,33 @@ export function planForEnergy(
   };
 }
 
-/** Today's answer from storage, or null. Yesterday's tiredness says nothing about today. */
-export function todaysEnergy(raw: string | null, now: Date = new Date()): EnergyLevel | null {
+/** Today's answer from storage, or null. Yesterday's tiredness says nothing about today, and one child's nothing about another's. */
+export function todaysEnergy(raw: string | null, now: Date = new Date(), profileId?: string): EnergyLevel | null {
   try {
-    const saved = JSON.parse(raw ?? "null") as { energy?: unknown; at?: unknown } | null;
+    const saved = JSON.parse(raw ?? "null") as { energy?: unknown; at?: unknown; profile?: unknown } | null;
     const known = ENERGY_LEVELS.find((level) => level.id === saved?.energy);
     if (!known || typeof saved?.at !== "number") return null;
+    if (saved.profile !== undefined && saved.profile !== profileId) return null;
     return localDay(new Date(saved.at)) === localDay(now) ? known.id : null;
   } catch {
     return null;
+  }
+}
+
+/** What this child said today on this device. A device that will not read storage has no answer. */
+export function storedEnergy(profileId: string): EnergyLevel | null {
+  try {
+    return todaysEnergy(window.localStorage.getItem(ENERGY_KEY), new Date(), profileId);
+  } catch {
+    return null;
+  }
+}
+
+export function storeEnergy(profileId: string, energy: EnergyLevel): void {
+  try {
+    window.localStorage.setItem(ENERGY_KEY, JSON.stringify({ energy, at: Date.now(), profile: profileId }));
+  } catch {
+    // Storage is a bonus here: the session works without remembering the answer.
   }
 }
 

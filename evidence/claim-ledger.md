@@ -6,7 +6,7 @@ If a threshold in `lib/` changes, this file fails to regenerate.
 
 - Result: **PASS**
 - Checks run: **37**, passed: **37**
-- Verified at: 2026-12-22T01:05:47.359Z
+- Verified at: 2026-12-22T01:49:58.985Z
 - Ledger digest: `92bf931fa1eb61ca`
 
 ## What this does not verify

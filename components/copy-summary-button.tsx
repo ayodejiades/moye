@@ -11,16 +11,15 @@ import { CheckIcon } from "@/components/ui/svg-icons";
  * The grown up decides where it goes.
  */
 export function CopySummaryButton({ summary }: { summary: SummaryInput }) {
-  const [last, setLast] = useState<"none" | "copied" | "failed">("none");
-  /** Counts presses, so a second copy gets its own full time on screen. */
-  const [press, setPress] = useState(0);
-  const copied = last === "copied";
+  /** How the last press went, or null. Each press is a new object, so a second copy gets its own full time on screen. */
+  const [last, setLast] = useState<{ copied: boolean } | null>(null);
+  const copied = last?.copied === true;
 
   useEffect(() => {
-    if (last === "none") return;
-    const id = window.setTimeout(() => setLast("none"), last === "copied" ? 2500 : 4000);
+    if (!last) return;
+    const id = window.setTimeout(() => setLast(null), last.copied ? 2500 : 4000);
     return () => window.clearTimeout(id);
-  }, [last, press]);
+  }, [last]);
 
   async function copy() {
     const text = buildParentSummary(summary);
@@ -40,11 +39,10 @@ export function CopySummaryButton({ summary }: { summary: SummaryInput }) {
         document.body.removeChild(area);
         if (!worked) throw new Error("copy refused");
       }
-      setLast("copied");
+      setLast({ copied: true });
     } catch {
-      setLast("failed");
+      setLast({ copied: false });
     }
-    setPress((n) => n + 1);
   }
 
   return (
@@ -58,8 +56,8 @@ export function CopySummaryButton({ summary }: { summary: SummaryInput }) {
         {copied ? <CheckIcon size={16} /> : null}
         <span>{copied ? "Copied" : "Copy summary"}</span>
       </button>
-      {last === "failed" && (
-        <p className="text-base text-[var(--fg-muted)]">
+      {last && !copied && (
+        <p role="status" className="text-base text-[var(--fg-muted)]">
           Copy did not work in this browser. Select the words above and copy them.
         </p>
       )}

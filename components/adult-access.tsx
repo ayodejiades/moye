@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 
 export type Intent = "signin"|"signup";
@@ -11,22 +11,20 @@ type Begin = (intent: Intent) => Promise<void>;
 export function AdultAccess({begin,initial}: {begin?:Begin;initial:Intent}) {
   const [intent,setIntent]=useState(initial);
   const [status,setStatus]=useState<"ready"|"opening"|"failed"|"offline">("ready");
-  const lock=useRef(false);
   // Pressing Back from Google can restore this page exactly as it was left, mid opening.
   useEffect(()=>{
-    const restored=(e:PageTransitionEvent)=>{if (e.persisted) {lock.current=false;setStatus("ready");}};
+    const restored=(e:PageTransitionEvent)=>{if (e.persisted) setStatus("ready");};
     window.addEventListener("pageshow",restored);
     return ()=>window.removeEventListener("pageshow",restored);
   },[]);
   const joining=intent==="signup";
   const title=joining?"Sign up with Google":"Sign in with Google";
   const start=async()=>{
-    if (!begin || lock.current) return;
+    if (!begin || status==="opening") return;
     if (!navigator.onLine) {setStatus("offline");return;}
-    lock.current=true;
     setStatus("opening");
     try { await begin(intent); }
-    catch {lock.current=false;setStatus("failed");}
+    catch {setStatus("failed");}
   };
   return (
     <details className="w-full rounded-2xl border border-[var(--border)] bg-white px-4 py-1">

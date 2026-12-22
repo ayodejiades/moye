@@ -16,7 +16,19 @@ import {
 } from "@/lib/focus-feelings";
 import { ChildMoyo } from "@/components/child-moyo";
 
-type Mode = "choose" | "breathe" | "feelings" | "break";
+/** What the panel shows. Each view carries its own choice, so a feeling cannot linger behind a break. */
+type View =
+  | { at: "choose" }
+  | { at: "breathe" }
+  | { at: "feelings"; feeling: string | null }
+  | { at: "break"; minutes: number };
+
+const CHOOSE: View = { at: "choose" };
+const OPTIONS: { label: string; view: View }[] = [
+  { label: "Breathe with Moyo", view: { at: "breathe" } },
+  { label: "What am I feeling?", view: { at: "feelings", feeling: null } },
+  { label: "Plan a break", view: { at: "break", minutes: 15 } },
+];
 
 /**
  * Focus and feelings (features.md B2). Ungraded and optional: there is no score, no
@@ -25,39 +37,26 @@ type Mode = "choose" | "breathe" | "feelings" | "break";
 export function FocusAndFeelings() {
   const { state } = useMoyeStore();
   const { reducedMotion } = useAccessibility();
-  const [mode, setMode] = useState<Mode>("choose");
-  const [feeling, setFeeling] = useState<string | null>(null);
-  const [minutes, setMinutes] = useState(15);
+  const [view, show] = useState<View>(CHOOSE);
 
   const cycle = breathingTotalSeconds();
 
   return (
     <section
-      aria-labelledby="focus-feelings-heading"
+      aria-label="Need a moment?"
       data-demo="focus-feelings"
       className="w-full max-w-2xl bg-white border-2 border-[var(--border)] rounded-2xl p-4 flex flex-col gap-4"
     >
-      {mode === "choose" && (
+      {view.at === "choose" && (
         <>
-          <div>
-            <h2 id="focus-feelings-heading" className="text-lg font-bold text-[var(--plum-900)]">
-              Need a moment?
-            </h2>
-            <p className="text-base text-[var(--fg-muted)] mt-1">
-              {focusOpeningLine(state.activeProfileName)}
-            </p>
-          </div>
+          <p className="text-base text-[var(--fg-muted)]">{focusOpeningLine(state.activeProfileName)}</p>
           <div className="flex flex-col gap-2">
-            {[
-              { id: "breathe" as const, label: "Breathe with Moyo" },
-              { id: "feelings" as const, label: "What am I feeling?" },
-              { id: "break" as const, label: "Plan a break" },
-            ].map((option) => (
+            {OPTIONS.map((option) => (
               <button
-                key={option.id}
+                key={option.view.at}
                 type="button"
-                data-demo={`focus-${option.id}`}
-                onClick={() => setMode(option.id)}
+                data-demo={`focus-${option.view.at}`}
+                onClick={() => show(option.view)}
                 className="text-left rounded-xl border-2 border-[var(--border)] bg-white p-3 transition-colors hover:bg-[var(--paper)]"
               >
                 <span className="block text-base font-bold text-[var(--plum-900)]">{option.label}</span>
@@ -67,27 +66,27 @@ export function FocusAndFeelings() {
         </>
       )}
 
-      {mode === "breathe" && (
+      {view.at === "breathe" && (
         <BreathingView
           cycleSeconds={cycle}
           reducedMotion={reducedMotion}
-          onDone={() => setMode("choose")}
+          onDone={() => show(CHOOSE)}
         />
       )}
 
-      {mode === "feelings" && (
+      {view.at === "feelings" && (
         <div className="flex flex-col gap-3">
-          <h3 id="focus-feelings-heading" className="text-lg font-bold text-[var(--plum-900)]">What am I feeling?</h3>
+          <h2 className="text-lg font-bold text-[var(--plum-900)]">What am I feeling?</h2>
           <div className="flex flex-wrap gap-2">
             {FEELINGS.map((option) => (
               <button
                 key={option.id}
                 type="button"
                 data-demo={`feeling-${option.id}`}
-                aria-pressed={feeling === option.id}
-                onClick={() => setFeeling(option.id)}
+                aria-pressed={view.feeling === option.id}
+                onClick={() => show({ at: "feelings", feeling: option.id })}
                 className={`text-base font-semibold px-3 min-h-11 inline-flex items-center rounded-lg border transition-colors ${
-                  feeling === option.id
+                  view.feeling === option.id
                     ? "bg-[var(--plum-700)] text-white border-[var(--plum-700)]"
                     : "bg-[var(--paper)] text-[var(--plum-900)] border-[var(--border)]"
                 }`}
@@ -98,15 +97,15 @@ export function FocusAndFeelings() {
           </div>
           {/* Announced, and never a verdict. */}
           <p aria-live="polite" className="text-base text-[var(--plum-900)] font-semibold min-h-12">
-            {feeling ? feelingById(feeling)?.suggestion : "Pick the closest word."}
+            {view.feeling ? feelingById(view.feeling)?.suggestion : "Pick the closest word."}
           </p>
-          <BackButton onClick={() => setMode("choose")} />
+          <BackButton onClick={() => show(CHOOSE)} />
         </div>
       )}
 
-      {mode === "break" && (
+      {view.at === "break" && (
         <div className="flex flex-col gap-3">
-          <h3 id="focus-feelings-heading" className="text-lg font-bold text-[var(--plum-900)]">Plan a break</h3>
+          <h2 className="text-lg font-bold text-[var(--plum-900)]">Plan a break</h2>
           <p className="text-base text-[var(--fg-muted)]">How much is there to do?</p>
           <div className="flex flex-wrap gap-2">
             {[5, 10, 15, 20, 30].map((value) => (
@@ -114,10 +113,10 @@ export function FocusAndFeelings() {
                 key={value}
                 type="button"
                 data-demo={`break-${value}`}
-                aria-pressed={minutes === value}
-                onClick={() => setMinutes(value)}
+                aria-pressed={view.minutes === value}
+                onClick={() => show({ at: "break", minutes: value })}
                 className={`text-base font-semibold px-3 min-h-11 inline-flex items-center rounded-lg border transition-colors ${
-                  minutes === value
+                  view.minutes === value
                     ? "bg-[var(--plum-700)] text-white border-[var(--plum-700)]"
                     : "bg-[var(--paper)] text-[var(--plum-900)] border-[var(--border)]"
                 }`}
@@ -127,7 +126,7 @@ export function FocusAndFeelings() {
             ))}
           </div>
           <ol className="flex flex-col gap-1">
-            {buildBreakPlan(minutes, 5).map((step, i) => (
+            {buildBreakPlan(view.minutes, 5).map((step, i) => (
               <li
                 key={`${step.label}-${i}`}
                 className={`text-base px-3 py-2 rounded-lg border ${
@@ -140,7 +139,7 @@ export function FocusAndFeelings() {
               </li>
             ))}
           </ol>
-          <BackButton onClick={() => setMode("choose")} />
+          <BackButton onClick={() => show(CHOOSE)} />
         </div>
       )}
     </section>
@@ -204,7 +203,7 @@ function BreathingView({
 
   return (
     <div className="flex flex-col gap-3">
-      <h3 id="focus-feelings-heading" className="text-lg font-bold text-[var(--plum-900)]">Breathe with Moyo</h3>
+      <h2 className="text-lg font-bold text-[var(--plum-900)]">Breathe with Moyo</h2>
 
       <div className="flex items-center gap-4">
         <ChildMoyo pose={pose} size={88} />

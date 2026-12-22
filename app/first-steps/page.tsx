@@ -24,18 +24,17 @@ export default function FirstSteps() {
   const mode=screen.at;
   const model=screen.at==="pictures" ? null : screen.model;
   const busy=save==="busy";
-  const lock=useRef(false);
   const heading=useRef<HTMLHeadingElement>(null);
   const {panelOpen,speechSpeed}=useAccessibility();
   const q=model ? task(model) : null;
   const back=()=>{window.speechSynthesis?.cancel();send({type:"leave"});};
   useEffect(()=>{
     function key(e:KeyboardEvent) {
-      if (e.key==="Escape" && !panelOpen && !lock.current) back();
+      if (e.key==="Escape" && !panelOpen && !busy) back();
     }
     window.addEventListener("keydown",key);
     return ()=>{window.removeEventListener("keydown",key);window.speechSynthesis?.cancel();};
-  },[panelOpen]);
+  },[panelOpen,busy]);
   useEffect(()=>{heading.current?.focus();},[mode,model]);
   function hear(line:string) {
     const engine=window.speechSynthesis;
@@ -49,14 +48,14 @@ export default function FirstSteps() {
     engine.speak(utterance);
   }
   async function act(slot:Picture,choice?:string) {
-    if (lock.current) return;
-    lock.current=true;send({type:"saving"});window.speechSynthesis?.cancel();
+    if (busy) return;
+    send({type:"saving"});window.speechSynthesis?.cancel();
     try {
       const result=await localSession(slot,choice && model ? {expected:model.sequence,choice,day:localDay()}:undefined);
       send(choice ? {type:"answered",model:result,lastInSession:result.index%sessionSize===0} : {type:"opened",model:result});
     } catch {
       send({type:"failed"});
-    } finally {lock.current=false;}
+    }
   }
   const primary="btn-3d btn-3d-plum text-base w-full";
   const secondary="btn-3d btn-3d-card text-base min-w-14 min-h-14";
