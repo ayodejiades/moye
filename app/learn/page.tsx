@@ -12,7 +12,7 @@ import { LandFoot } from "@/components/land-foot";
 import { InstallPrompt } from "@/components/install-prompt";
 import { PathTrail } from "@/components/path-trail";
 import { ReviewCard } from "@/components/review-card";
-import { focusLevel, levelStatus } from "@/lib/level-status";
+import { focusLevel, isSkippable, levelStatus } from "@/lib/level-status";
 import { worldOf } from "@/lib/theme-world";
 import { SKILL_NODES } from "@/lib/levels";
 import { sparkLabel } from "@/lib/streak";
@@ -71,6 +71,7 @@ function LearnPath() {
           world={world}
           levels={levels}
           statusOf={(id) => levelStatus(id, completedLevels, unlockedLevels)}
+          canSkip={(id) => isSkippable(id, levels.map((n) => n.id), completedLevels, unlockedLevels, focusId)}
           focusId={focusId}
         />
 

@@ -18,11 +18,12 @@ const w = (share: number) => `calc(var(--w) * ${share})`;
  * stands on the one to do next. On a phone it winds down the page. On a wide screen it runs across, so the whole
  * way and the Start button are in view at once. Steps run between islands, never behind a word.
  */
-export function PathTrail({ title, world, levels, statusOf, focusId }: {
+export function PathTrail({ title, world, levels, statusOf, canSkip, focusId }: {
   title: string;
   world: World;
   levels: Level[];
   statusOf: (id: string) => LevelStatus;
+  canSkip: (id: string) => boolean;
   focusId: string | null;
 }) {
   return (
@@ -35,6 +36,7 @@ export function PathTrail({ title, world, levels, statusOf, focusId }: {
             world={world}
             status={statusOf(level.id)}
             focus={level.id === focusId}
+            skippable={canSkip(level.id)}
             left={i % 2 === 0}
             last={i === levels.length - 1}
           />
@@ -44,11 +46,12 @@ export function PathTrail({ title, world, levels, statusOf, focusId }: {
   );
 }
 
-function Stop({ level, world, status, focus, left, last }: {
+function Stop({ level, world, status, focus, skippable, left, last }: {
   level: Level;
   world: World;
   status: LevelStatus;
   focus: boolean;
+  skippable: boolean;
   left: boolean;
   last: boolean;
 }) {
@@ -83,6 +86,7 @@ function Stop({ level, world, status, focus, left, last }: {
     <span className={`flex min-w-0 max-w-full flex-col gap-1 text-balance break-words lg:items-center lg:text-center ${left ? "text-left" : "items-end text-right"}`}>
       <span className="text-lg font-bold leading-snug xl:text-xl">{level.title}</span>
       <span className="text-base">{level.subtitle}</span>
+      {skippable && <span className="text-base font-semibold text-[var(--plum-700)]">You can skip this</span>}
       {status !== "now" && <span className="sr-only">{later ? "Opens later." : "Finished. Play again."}</span>}
     </span>
   );

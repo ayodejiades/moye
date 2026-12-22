@@ -64,7 +64,7 @@ function Hive() {
     const result = commitWardrobe({ profileId: counter.profile, itemId: counter.id, action: offer.action, after: offer.after });
     if (result.status === "done") {
       if (result.action !== "remove") setCheers((n) => n + 1);
-      close(`${result.action === "remove" ? "Put away" : "Now showing"} ${result.name}. You have ${result.balance} honey.`);
+      close(`${result.action === "remove" ? "Put away" : "Now showing"} ${result.name}.`);
     } else if (result.status === "not-saved") {
       close("That did not save. No honey was used.");
     } else {
@@ -81,7 +81,13 @@ function Hive() {
       <main className={`hive-page mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-4 sm:px-6 ${offer ? "hive-with-bar" : ""}`}>
         {/* The room stays put while the shelves scroll. Anything that must never slide under it goes after this grid. */}
         <div className="grid gap-x-10 gap-y-4 lg:grid-cols-2">
-        <h1 className="text-3xl font-bold lg:col-span-2">Moyo&apos;s hive</h1>
+        <div className="flex min-h-10 flex-wrap items-center justify-between gap-x-6 gap-y-1 lg:col-span-2">
+          <h1 className="text-3xl font-bold">Moyo&apos;s hive</h1>
+          {/* Up here it has room. On a wide screen no card moves when it comes and goes. */}
+          <p role="status" className="text-lg font-semibold">
+            {counter.at === "looking" ? counter.notice : ""}
+          </p>
+        </div>
 
         <section aria-label="Moyo" className="hive-stage flex min-w-0 flex-col gap-3 self-start">
           <FittingRoom look={look} cheers={cheers} flat={flat} onFlat={() => setFlat(true)} />
@@ -123,17 +129,13 @@ function Hive() {
           <h2 id="shelf-heading" className="sr-only">
             Choose something to try
           </h2>
-          <div role="group" aria-label="Shelves" className="grid grid-cols-3 gap-2">
+          <div role="group" aria-label="Shelves" className="grid grid-cols-3 gap-3">
             {SHELVES.map((s) => (
               <button key={s.id} type="button" aria-pressed={shelf === s.id} onClick={() => setShelf(s.id)} className={`btn-3d btn-3d-card text-base ${shelf === s.id ? "selected" : ""}`}>
                 {s.label}
               </button>
             ))}
           </div>
-          <p role="status" className="-my-4 min-h-6 text-base font-semibold">
-            {counter.at === "looking" ? counter.notice : ""}
-          </p>
-
           {items.length === 0 ? (
             <p className="text-lg">Nothing here yet.</p>
           ) : (
@@ -149,7 +151,7 @@ function Hive() {
                       data-demo={owned ? "owned" : item.id === "hat-cozy-beanie" ? "buy-hat" : undefined}
                       aria-pressed={trying}
                       onClick={(e) => tryOn(item, e.currentTarget)}
-                      className={`btn-3d btn-3d-card h-auto min-h-40 w-full flex-col gap-2 text-center text-base ${trying ? "selected" : ""}`}
+                      className={`btn-3d btn-3d-card h-auto min-h-40 w-full flex-col justify-start! gap-2 text-center text-base ${trying ? "selected" : ""}`}
                     >
                       {on && (
                         <span className="absolute right-2 top-2 text-[var(--teal-700)]">
@@ -162,9 +164,9 @@ function Hive() {
                       </span>
                       <span className="max-w-full break-words leading-tight">{item.name}</span>
                       {owned ? (
-                        <span className="font-normal text-[var(--fg-muted)]">{on ? "Wearing" : "Yours"}</span>
+                        <span className="mt-auto font-normal text-[var(--fg-muted)]">{on ? "Wearing" : "Yours"}</span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 text-[var(--honey-700)]">
+                        <span className="mt-auto inline-flex items-center gap-1 text-[var(--honey-700)]">
                           <HoneyDropIcon size={16} />
                           {item.cost} honey
                         </span>

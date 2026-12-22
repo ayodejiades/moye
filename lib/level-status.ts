@@ -14,3 +14,9 @@ export function focusLevel(ids: string[], completed: string[], unlocked: string[
   const open = ids.filter((id) => levelStatus(id, completed, unlocked) === "now");
   return open.includes(currentId) ? currentId : (open.at(-1) ?? null);
 }
+
+/** An open level the quiz passed over: it sits before the Start button and was never finished. */
+export function isSkippable(id: string, ids: string[], completed: string[], unlocked: string[], focusId: string | null): boolean {
+  if (focusId === null || levelStatus(id, completed, unlocked) !== "now") return false;
+  return ids.indexOf(id) < ids.indexOf(focusId);
+}
