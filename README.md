@@ -116,7 +116,8 @@ covering letter sounds, blending, sight words, rhyme, syllables and reading a se
 **Nigeria has its own course.** Its 99 questions are matched to the topics and pages of the NERDC
 curriculum for Primary 1 and 2 (September 2025): 56 from the shared bank and 43 written for it. The
 [curriculum map](docs/CURRICULUM_MAP.md) lists every match, and the topics with no question yet. We made
-the matches ourselves and no teacher has checked them. England and the US still share one list of 90.
+the matches ourselves and no teacher has checked them. A [review sheet](docs/TEACHER_REVIEW_NIGERIA.pdf) is
+ready for one to mark (`pnpm review:sheet` prints it again). England and the US still share one list of 90.
 
 ## Any lesson can be stopped
 
