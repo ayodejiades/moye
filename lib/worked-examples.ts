@@ -24,7 +24,7 @@ function example(id: string, skillId: string, prompt: string, hint: string, answ
   };
 }
 
-/** By the id of the question it prepares for. The answer is never one of that question's own choices. */
+/** By the id of the question it prepares for. The answer is never that question's right answer, and a word is never one of its choices. */
 export const AUTHORED_EXAMPLES: Record<string, Question> = Object.fromEntries(
   (
     [
@@ -32,7 +32,7 @@ export const AUTHORED_EXAMPLES: Record<string, Question> = Object.fromEntries(
       ["q-math-3-8", "place-value-tens", "In the number 56, which digit shows the ones?", "The tens come first and the ones come last. The last digit of 56 is 6.", "6"],
       ["q-math-3-11", "place-value-tens", "Which is greater, 30 or 40?", "30 is 3 tens. 40 is 4 tens. Four tens is more than three tens.", "40"],
       ["q-math-3-13", "place-value-tens", "The number 25 is made of 2 tens and how many ones?", "2 tens make 20. Count on from 20 to 25. That is 5 more.", "5"],
-      ["q-math-3-15", "place-value-tens", "What number do 9 bundles of 10 blocks make?", "Count in tens. 10, 20, 30, 40, 50, 60, 70, 80, 90.", "90"],
+      ["q-math-3-15", "place-value-tens", "What number do 7 bundles of 10 blocks make?", "Count in tens. 10, 20, 30, 40, 50, 60, 70.", "70"],
       ["q-math-4-9", "shapes-geometry", "Fold a paper heart down the middle. Do both sides match?", "Look at the left side. Look at the right side. They are the same shape, so the fold is a line of symmetry.", "Yes, both sides match"],
       ["q-math-4-15", "shapes-geometry", "Two matching squares are pushed together side by side. What shape do they make?", "The new shape is twice as long as it is tall. It still has 4 square corners.", "A long rectangle"],
       ["q-read-1-1", "letter-s-sound", "Which word begins with the sound mmm?", "Say each word slowly. Man starts with mmm. Top starts with t.", "man"],
@@ -63,13 +63,56 @@ export const AUTHORED_EXAMPLES: Record<string, Question> = Object.fromEntries(
       ["q-read-9-2", "alphabet-order", "Which letter comes before h?", "Say the alphabet. E, f, g, h. G is just before h.", "g"],
       ["q-read-9-3", "alphabet-order", "Which letter is in the middle of the word sun?", "Say the letters in order. S, u, n. U is between the other two.", "u"],
       ["q-read-10-1", "reading-fluency", "Read the pattern: m, m, m. What comes next?", "Every one is m. The pattern stays the same.", "m"],
-      ["q-read-10-2", "reading-fluency", "Read the pattern: sun, moon, sun, moon. What comes next?", "It goes sun, then moon. After moon it starts again with sun.", "sun"],
+      ["q-read-10-2", "reading-fluency", "Read the pattern: red, blue, red, blue. What comes next?", "It goes red, then blue. After blue it starts again with red.", "red"],
       ["q-read-10-3", "reading-fluency", "Which sounds like talking: The fish swims, or Swims fish the?", "Read both out loud. The first one tells you what the fish does.", "The fish swims"],
+      ["q-ng-2-1", "money-simple", "Which of these is a real naira note, ₦5 or ₦6?", "Nigeria has a note for ₦5. There is no note for ₦6.", "₦5"],
+      ["q-ng-2-5", "money-simple", "What is half of 8 kobo?", "Share 8 into two equal parts. Each part is 4.", "4 kobo"],
+      ["q-ng-3-1", "place-value-tens", "In the number 56, which digit shows the units?", "The tens come first and the units come last. The last digit of 56 is 6.", "6 units"],
+      ["q-ng-3-2", "place-value-tens", "The number 25 is made of 2 tens and how many units?", "2 tens make 20. Count on from 20 to 25. That is 5 more.", "5 units"],
+      ["q-ng-3-3", "place-value-tens", "Which number comes just before 20?", "Count up to 20. You say 17, 18, 19 and then 20. The one before it is 19.", "19"],
+      ["q-ng-3-4", "place-value-tens", "Which number comes just after 59?", "59 is 5 tens and 9 units. One more makes 6 tens. That is 60.", "60"],
+      ["q-ng-3-5", "place-value-tens", "What number is 1 hundred, 2 tens and 5 units?", "1 hundred and 2 tens make 120. Add 5 more to make 125.", "125"],
+      ["q-ng-3-6", "place-value-tens", "There are 12 sticks and 15 more. How many sticks is that?", "Add the units. 2 and 5 make 7. Add the tens. 10 and 10 make 20. That is 27.", "27"],
+      ["q-ng-4-4", "shapes-geometry", "Which shape has 3 sides, a triangle or a circle?", "A circle is round and has no straight sides. A triangle has 3.", "A triangle"],
+      ["q-ng-5-1", "letter-s-sound", "Which word begins with the same sound as man?", "Say man, then say milk. Both begin with mmm.", "milk"],
+      ["q-ng-5-2", "letter-s-sound", "Which animal says woof?", "It wags its tail and guards the house. It is a dog.", "dog"],
+      ["q-ng-5-3", "letter-s-sound", "Which word ends with the same sound as bus?", "Listen to the end. Gas ends with sss, like bus.", "gas"],
+      ["q-ng-5-4", "letter-s-sound", "Which word has the same middle sound as cat?", "Say cat slowly, then say man slowly. The middle sounds the same.", "man"],
+      ["q-ng-5-5", "letter-s-sound", "Which word begins with the letters f and r?", "Look at the first two letters. Fruit begins with f and then r.", "fruit"],
+      ["q-ng-5-6", "letter-s-sound", "Which word begins with the same two sounds as stop?", "Say the start of stop slowly. Star starts the same way.", "star"],
+      ["q-ng-6-1", "blend-two-sounds", "Change the first letter of hen to p. Which word do you get?", "Take the h away and put p in front of en. That makes pen.", "pen"],
+      ["q-ng-6-2", "blend-two-sounds", "Blend four sounds: f, l, a, g. Which word is it?", "Say f and l close together. Then add ag. That makes flag.", "flag"],
+      ["q-ng-7-1", "rhyming-words", "Which word is in the same family as sat and cat?", "Sat and cat both end with at. Rat ends with at too.", "rat"],
+      ["q-ng-7-2", "sight-word-the", "The dogs are big. Which word can we say in place of the dogs?", "There is more than one dog. For more than one we say they.", "they"],
+      ["q-ng-8-1", "word-meaning", "Which word means more than one boy?", "We add s when there is more than one. One boy, two boys.", "boys"],
+      ["q-ng-8-2", "read-a-sentence", "Do we say a goat or an goat?", "Goat does not start with a vowel sound, so we say a. A goat.", "a goat"],
+      ["q-ng-8-3", "read-a-sentence", "Someone gives Moyo a biscuit. What is the polite thing to say?", "When someone gives you something, you thank them.", "Thank you."],
+      ["q-ng-8-4", "word-meaning", "Which word is something you do, run or chair?", "You can run. You cannot chair. Run is a doing word.", "run"],
+      ["q-ng-8-5", "syllables", "Which two small words make the word football?", "Say it in two parts. Foot, then ball.", "foot and ball"],
+      ["q-ng-8-6", "alphabet-order", "Which small letter goes with the big letter B?", "Say the name of the big letter. The small one with the same name is b.", "b"],
+      ["q-ng-8-7", "read-a-sentence", "What do we put at the end of the sentence: The cat is big?", "It tells you something and then it stops. It ends with a full stop.", "a full stop"],
     ] as const
   ).map(([forId, skillId, prompt, hint, answer]) => [forId, example(forId, skillId, prompt, hint, answer)]),
 );
 
-const SHAPE_KIND: Record<string, string> = {
+const KIND: Record<string, string> = {
+  "q-ng-1-1": "take-away",
+  "q-ng-1-2": "take-away",
+  "q-ng-1-3": "take-away",
+  "q-ng-1-4": "take-away",
+  "q-ng-1-7": "take-away",
+  "q-ng-1-5": "missing-number",
+  "q-ng-1-6": "missing-number",
+  "q-ng-2-2": "count-notes",
+  "q-ng-2-3": "count-notes",
+  "q-ng-2-4": "add",
+  "q-ng-2-6": "take-away",
+  "q-ng-4-1": "name-the-solid",
+  "q-ng-4-2": "name-the-solid",
+  "q-ng-4-3": "name-the-solid",
+  "q-ng-4-5": "name-the-part",
+  "q-ng-4-6": "name-the-part",
+  "q-ng-4-7": "count-faces",
   "q-math-4-1": "count-parts",
   "q-math-4-2": "count-parts",
   "q-math-4-4": "count-parts",
@@ -87,7 +130,7 @@ const SHAPE_KIND: Record<string, string> = {
 
 /** What the child has to do, not only what it is about. */
 export function kindOf(q: { id: string; skillId: string; promptTemplate?: string }): string {
-  if (SHAPE_KIND[q.id]) return SHAPE_KIND[q.id];
+  if (KIND[q.id]) return KIND[q.id];
   if (q.id in AUTHORED_EXAMPLES) return q.id;
   if (q.skillId === "money-simple") return /change|left\?/i.test(q.promptTemplate ?? "") ? "take-away" : "add";
   return q.skillId;

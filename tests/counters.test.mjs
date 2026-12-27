@@ -2,15 +2,17 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { countingSteps, pictureFor, tokenFor } from "../lib/counters.ts";
-import { getQuestionsForLevel } from "../lib/lesson-bank.ts";
+import { COURSE_BANKS, getQuestionsForLevel } from "../lib/lesson-bank.ts";
 import { renderQuestion } from "../lib/theme-resolver.ts";
 import { LOCALE_BY_LENS } from "../lib/content.generated.ts";
 
+/** Each question once, from the shared list and from every course with its own. */
+const inLevels = (levels) => [...new Set([undefined, ...Object.keys(COURSE_BANKS)].flatMap((c) => levels.flatMap((l) => getQuestionsForLevel(l, c))))];
 const numbers = (text) => (text.match(/\d+/g) ?? []).map(Number);
 
 test("every picture counts to its question's right answer, in every course and story", () => {
   let checked = 0;
-  for (const level of ["s1", "s2", "s3", "s4"]) for (const q of getQuestionsForLevel(level)) {
+  for (const q of inLevels(["s1", "s2", "s3", "s4"])) {
     const picture = pictureFor(q.id);
     if (!picture) continue;
     for (const locale of Object.values(LOCALE_BY_LENS)) for (const theme of ["meadow", "dinosaurs", "space"]) {
@@ -22,9 +24,15 @@ test("every picture counts to its question's right answer, in every course and s
   }
   assert.ok(checked >= 40 * 9, String(checked));
 });
+/** Nothing to count, too many coins to show, or the picture would answer it. */
+const NO_PICTURE = ["q-ng-1-4", "q-ng-1-5", "q-ng-1-6", "q-ng-2-1", "q-ng-2-2", "q-ng-2-3", "q-ng-2-5", "q-ng-2-6"];
 test("the amounts shown are the amounts in the words", () => {
-  for (const level of ["s1", "s2"]) for (const q of getQuestionsForLevel(level)) {
+  for (const q of inLevels(["s1", "s2"])) {
     const p = pictureFor(q.id);
+    if (!p) {
+      assert.ok(NO_PICTURE.includes(q.id), `${q.id} has no picture`);
+      continue;
+    }
     const said = numbers(renderQuestion(q, "space", "en-NG").prompt);
     const shown = p.kind === "join" ? [...p.groups] : [p.start, p.gone];
     // "Two snacks cost 5 each" says the 5 once.

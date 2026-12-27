@@ -136,12 +136,15 @@ self.addEventListener("fetch", event => {
     }
     if (!res) {
       try {
-        const live = await fetch(req);
+        // A player asks for audio in pieces, and a cache refuses a piece. Fetch the whole file, then cut it below.
+        const piece = req.method === "GET" && req.headers.has("range") && key.endsWith(".mp3");
+        const live = await fetch(piece ? key : req);
         // Optional files fill the cache as they are used. A wrong type or error is passed on, never stored.
         if (live.ok && req.method === "GET" && packOf(key) !== "core" && typeIsRight(key, live.headers.get("content-type"))) {
           await cache.put(key, live.clone());
         }
-        return live;
+        if (!piece || !live.ok) return live;
+        res = live;
       } catch { return new Response("Reconnect to restore this lesson.",{status:503}); }
     }
     if (req.method === "HEAD") return res;

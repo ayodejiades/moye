@@ -11,6 +11,8 @@ import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { LEVEL_BANKS, LEVEL_TITLES, LEVEL_SKILL_IDS, SKILL_TITLES } from "../lib/lesson-bank.js";
 import type { Question } from "../lib/content-schema.js";
+import { NIGERIA_ADDED, NIGERIA_LEVELS } from "../lib/nigeria-bank.js";
+import { curriculumMap } from "./curriculum-map.js";
 import { READING_BANKS, READING_SKILLS } from "../lib/reading-bank.js";
 
 const path = join(process.cwd(), "content/skills/levels.json");
@@ -31,5 +33,10 @@ for (const [id, questions] of Object.entries(banks)) {
 }
 
 writeFileSync(path, `${JSON.stringify({ version: 1, levels }, null, 2)}\n`);
+writeFileSync(
+  join(process.cwd(), "content/skills/courses.json"),
+  `${JSON.stringify({ version: 1, courses: { "ng-ube": { levels: NIGERIA_LEVELS, added: NIGERIA_ADDED } } }, null, 2)}\n`,
+);
+writeFileSync(join(process.cwd(), "docs/CURRICULUM_MAP.md"), curriculumMap());
 console.log(`content:sync wrote ${Object.keys(levels).length} levels to content/skills/levels.json`);
 console.log("Now run: pnpm content:build");

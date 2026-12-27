@@ -95,7 +95,7 @@ export function CountingTray({ picture, theme, tier, solved = false }: { picture
     >
       {drawing}
       <span role="status" className="text-lg font-semibold text-[var(--plum-900)]">
-        {said === null ? (picture.kind === "take" ? "The pale coins are spent. Tap to count the rest." : "Tap to count.") : lit === total ? `${said}. That is all of them.` : said}
+        {said === null ? (picture.kind === "take" ? `The pale ${things} are gone. Tap to count the rest.` : "Tap to count.") : lit === total ? `${said}. That is all of them.` : said}
       </span>
     </button>
   );

@@ -20,7 +20,7 @@ import { useAccessibility } from "@/lib/accessibility-context";
 import { playChime } from "@/lib/audio";
 import { sessionQuestions, storedEnergy } from "@/lib/energy";
 import { LOCALE_BY_LENS } from "@/lib/content.generated";
-import { getQuestionsForLevel, SKILL_TITLES, TOTAL_QUESTION_COUNT } from "@/lib/lesson-bank";
+import { getQuestionsForLevel, SKILL_TITLES, questionCount } from "@/lib/lesson-bank";
 import { pictureFor } from "@/lib/counters";
 import { worldOf } from "@/lib/theme-world";
 import { SKILL_NODES } from "@/lib/levels";
@@ -77,7 +77,7 @@ function LessonPlayerContent({ levelId }: { levelId: string }) {
     };
   }, []);
 
-  const levelQuestions = getQuestionsForLevel(levelId);
+  const levelQuestions = getQuestionsForLevel(levelId, state.selectedCurriculum);
   // Today's check in, read once as the lesson opens so it cannot change halfway.
   const [energy] = useState(() => storedEnergy(openedProfile));
   // Questions answered wrong last time come first (lib/due-review.ts). The session length does not change.
@@ -366,7 +366,7 @@ function LessonPlayerContent({ levelId }: { levelId: string }) {
                       ) : (
                         <p>
                           Not yet written in {language}, so this question is in English. {language} covers{" "}
-                          {translatedQuestionCount(narrationLanguage)} of {TOTAL_QUESTION_COUNT} questions so far, all in the
+                          {translatedQuestionCount(narrationLanguage)} of {questionCount(state.selectedCurriculum)} questions so far, all in the
                           Dinosaurs theme.
                         </p>
                       )}
@@ -457,7 +457,7 @@ function LessonGate() {
   const { state } = useMoyeStore();
   const candidate = route?.id || query.get("level");
   const known = SKILL_NODES.some((n) => n.id === (candidate || "s1"));
-  const bank = known ? getQuestionsForLevel(candidate || "s1").length : 0;
+  const bank = known ? getQuestionsForLevel(candidate || "s1", state.selectedCurriculum).length : 0;
   const access = lessonAccess(candidate, state.unlockedLevels, SKILL_NODES.map((n) => n.id), bank);
   if (access.kind !== "open") return <LockedLesson access={access} />;
   return <LessonPlayerContent levelId={access.levelId} />;

@@ -12,6 +12,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import { LEVEL_BANKS } from "../lib/lesson-bank.ts";
+import { NIGERIA_ADDED } from "../lib/nigeria-bank.ts";
 import { landingLines } from "../lib/moyo-lines.ts";
 import { SUPPORTED_VOICE_LANGUAGES } from "../lib/multilingual-voice.ts";
 import { READING_BANKS } from "../lib/reading-bank.ts";
@@ -20,9 +21,10 @@ import { LOCALES, renderQuestion, THEMES } from "../lib/theme-resolver.ts";
 import { voiceKey } from "../lib/voice-key.ts";
 
 const lines = new Set([...landingLines(), SUPPORTED_VOICE_LANGUAGES[0].sampleGreeting]);
-for (const q of Object.values({ ...LEVEL_BANKS, ...READING_BANKS }).flat())
+const only = (q) => (NIGERIA_ADDED.includes(q) ? ["en-NG"] : Object.keys(LOCALES));
+for (const q of [...Object.values({ ...LEVEL_BANKS, ...READING_BANKS }).flat(), ...NIGERIA_ADDED])
   for (const theme of Object.keys(THEMES))
-    for (const locale of Object.keys(LOCALES)) {
+    for (const locale of only(q)) {
       const r = renderQuestion(q, theme, locale);
       lines.add(r.prompt);
       // Said as the child picks it.

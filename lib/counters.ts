@@ -13,6 +13,7 @@ export type Picture =
 const join = (a: number, b: number): Picture => ({ kind: "join", token: "theme", groups: [a, b] });
 const pay = (a: number, b: number): Picture => ({ kind: "join", token: "coin", groups: [a, b] });
 const change = (start: number, gone: number): Picture => ({ kind: "take", token: "coin", start, gone });
+const lose = (start: number, gone: number): Picture => ({ kind: "take", token: "theme", start, gone });
 const tens = (t: number, o: number): Picture => ({ kind: "tens", tens: t, ones: o });
 const shape = (points: [number, number][], count: "sides" | "corners"): Picture => ({ kind: "shape", points, count });
 /** Points of an even sided shape in a 100 by 100 box, sitting flat on its base. */
@@ -29,9 +30,10 @@ const PICTURES: Record<string, Picture> = {
   "q-math-1": join(4, 2), "q-math-1-2": join(3, 3), "q-math-1-3": join(5, 2), "q-math-1-4": join(6, 3), "q-math-1-5": join(7, 1),
   "q-math-1-6": join(2, 5), "q-math-1-7": join(4, 4), "q-math-1-8": join(1, 8), "q-math-1-9": join(5, 4), "q-math-1-10": join(3, 6),
   "q-math-1-11": join(2, 7), "q-math-1-12": join(8, 2), "q-math-1-13": join(6, 4), "q-math-1-14": join(5, 5), "q-math-1-15": join(9, 1),
+  "q-ng-1-1": lose(5, 2), "q-ng-1-2": lose(7, 3), "q-ng-1-3": lose(9, 4), "q-ng-1-7": lose(10, 4),
   "q-math-2": pay(5, 3), "q-math-2-2": pay(4, 4), "q-math-2-3": pay(6, 2), "q-math-2-4": pay(7, 3), "q-math-2-5": change(10, 4),
   "q-math-2-6": pay(5, 5), "q-math-2-7": pay(8, 4), "q-math-2-8": pay(9, 6), "q-math-2-9": change(15, 5), "q-math-2-10": pay(10, 8),
-  "q-math-2-11": change(20, 12), "q-math-2-12": pay(6, 7), "q-math-2-13": pay(14, 6), "q-math-2-14": change(20, 15), "q-math-2-15": pay(11, 9),
+  "q-math-2-11": change(20, 12), "q-math-2-12": pay(6, 7), "q-math-2-13": pay(14, 6), "q-math-2-14": change(20, 15), "q-math-2-15": pay(11, 9), "q-ng-2-4": pay(10, 5),
   "q-math-3": tens(3, 4), "q-math-3-2": tens(2, 5), "q-math-3-3": tens(4, 2), "q-math-3-4": tens(5, 0), "q-math-3-5": tens(1, 9),
   "q-math-3-6": tens(6, 3), "q-math-3-9": tens(7, 5), "q-math-3-10": tens(3, 8), "q-math-3-12": tens(8, 1), "q-math-3-14": tens(9, 9), "q-math-3-15": tens(10, 0),
   "q-math-4-1": shape(TRIANGLE, "sides"), "q-math-4-2": shape(SQUARE, "corners"), "q-math-4-4": shape(DOOR, "corners"),

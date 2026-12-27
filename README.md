@@ -110,8 +110,13 @@ are structural, not stylistic, and each one has a test behind it:
 - **Energy check-in and focus tools.** Breathe with Moyo, name a feeling, split work into chunks.
   Never graded.
 
-The bank is 90 questions across 14 skills and 8 levels: four maths levels and four reading levels
+The bank is 133 questions across 14 skills and 8 levels: four maths levels and four reading levels
 covering letter sounds, blending, sight words, rhyme, syllables and reading a sentence.
+
+**Nigeria has its own course.** Its 99 questions are matched to the topics and pages of the NERDC
+curriculum for Primary 1 and 2 (September 2025): 56 from the shared bank and 43 written for it. The
+[curriculum map](docs/CURRICULUM_MAP.md) lists every match, and the topics with no question yet. We made
+the matches ourselves and no teacher has checked them. England and the US still share one list of 90.
 
 ## Any lesson can be stopped
 

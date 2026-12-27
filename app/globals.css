@@ -614,10 +614,13 @@ html.large-text-mode body {
   font-size: max(1.25rem, var(--font-body-size, 1.25rem));
   line-height: 1.5;
 }
-[data-answer][data-tile] { min-height: 5.5rem; text-align: center; font-size: max(1.5rem, var(--font-body-size, 1.5rem)); line-height: 1.2; }
-@media (min-width: 40rem) { [data-answer][data-tile] { font-size: max(1.75rem, var(--font-body-size, 1.75rem)); } }
-/* Side by side when the words fit, and fewer to a row when they do not. */
-.answer-tiles { grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.5rem), 1fr)); }
+/* Tiles sit side by side when the longest word fits on one line, and fewer to a row when it does not. */
+.answer-tiles { font-size: max(1.5rem, var(--font-body-size, 1.5rem)); grid-template-columns: repeat(auto-fit, minmax(min(100%, max(5.5rem, var(--letters, 4) * 0.62em + 1.25rem)), 1fr)); }
+.answer-tiles[data-long] { font-size: max(1.25rem, var(--font-body-size, 1.25rem)); }
+@media (min-width: 40rem) { .answer-tiles, .answer-tiles[data-long] { font-size: max(1.75rem, var(--font-body-size, 1.75rem)); } }
+[data-answer][data-tile] { min-height: 5.5rem; padding-inline: 0.5rem; text-align: center; font-size: inherit; line-height: 1.2; }
+/* On a phone every tile breaks the same way: "7 acorns" is never one line beside "3 acorns" on two. */
+@media (max-width: 39.99rem) { [data-answer][data-tile] > span { width: min-content; overflow-wrap: break-word; } }
 .answer-tiles-wide { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); }
 [data-answer]:focus-visible,
 .question-card button:focus-visible,

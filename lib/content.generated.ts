@@ -20,6 +20,12 @@ export interface LevelContent {
   questions: Question[];
 }
 
+/** A course with its own list: the question ids of each level, and the questions only it has. */
+export interface CourseContent {
+  levels: Record<string, string[]>;
+  added: Question[];
+}
+
 export interface CurriculumLens {
   id: string;
   name: string;
@@ -52,7 +58,7 @@ export const CONTENT_LENSES: CurriculumLens[] = [
     "id": "ng-ube",
     "name": "Nigeria Universal Basic Education",
     "region": "West Africa",
-    "sourceNote": "Aligned to the Universal Basic Education curriculum structure. Not an official UBE document.",
+    "sourceNote": "Aligned to the NERDC Basic Education Curriculum for Primary 1 and 2, September 2025. Not an official NERDC document.",
     "stageNames": [
       "Primary 1 to 2",
       "Primary 3 to 4",
@@ -587,8 +593,8 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "id": "q-math-1-15",
         "skillId": "count-within-10",
         "tier": 3,
-        "promptTemplate": "Last one in this level. {kid} has 9 {theme_items} and finds 1 more. How many {theme_items} now?",
-        "readAloudText": "Last one in this level. {kid} has 9 {theme_items} and finds 1 more. How many {theme_items} now?",
+        "promptTemplate": "{kid} has 9 {theme_items} and finds 1 more. How many {theme_items} now?",
+        "readAloudText": "{kid} has 9 {theme_items} and finds 1 more. How many {theme_items} now?",
         "hint": "Start with 9. One more makes 10.",
         "options": [
           {
@@ -1016,8 +1022,8 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "id": "q-math-2-15",
         "skillId": "money-simple",
         "tier": 3,
-        "promptTemplate": "Last one in this level. A snack is {currency}11 and a drink is {currency}9. How much in total?",
-        "readAloudText": "Last one in this level. A snack is {currency}11 and a drink is {currency}9. How much in total?",
+        "promptTemplate": "A snack is {currency}11 and a drink is {currency}9. How much in total?",
+        "readAloudText": "A snack is {currency}11 and a drink is {currency}9. How much in total?",
         "hint": "11 and 9 make 20.",
         "options": [
           {
@@ -1445,8 +1451,8 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "id": "q-math-3-15",
         "skillId": "place-value-tens",
         "tier": 3,
-        "promptTemplate": "Last one in this level. What number do 10 bundles of 10 {theme_items} make?",
-        "readAloudText": "Last one in this level. What number do 10 bundles of 10 {theme_items} make?",
+        "promptTemplate": "What number do 10 bundles of 10 {theme_items} make?",
+        "readAloudText": "What number do 10 bundles of 10 {theme_items} make?",
         "hint": "Count in tens, ten times. You get to 100.",
         "options": [
           {
@@ -1874,8 +1880,8 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
         "id": "q-math-4-15",
         "skillId": "shapes-geometry",
         "tier": 3,
-        "promptTemplate": "Last one in this level. {kid} joins two matching triangles with square corners along their longest sides. Which shape can they make?",
-        "readAloudText": "Last one in this level. {kid} joins two matching triangles with square corners along their longest sides. Which shape can they make?",
+        "promptTemplate": "{kid} joins two matching triangles with square corners along their longest sides. Which shape can they make?",
+        "readAloudText": "{kid} joins two matching triangles with square corners along their longest sides. Which shape can they make?",
         "hint": "Think of cutting a sheet of paper from corner to corner.",
         "options": [
           {
@@ -1905,7 +1911,7 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
     "title": "First Sounds",
     "subject": "reading",
     "skillId": "letter-s-sound",
-    "skillTitle": "Letter Sounds",
+    "skillTitle": "First and Middle Sounds",
     "questions": [
       {
         "id": "q-read-1-1",
@@ -2175,7 +2181,7 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
     "title": "Sight Words and Rhyme",
     "subject": "reading",
     "skillId": "sight-word-the",
-    "skillTitle": "First Sight Words",
+    "skillTitle": "Words to Know",
     "questions": [
       {
         "id": "q-read-4-1",
@@ -2778,6 +2784,1334 @@ export const CONTENT_LEVELS: Record<string, LevelContent> = {
   }
 };
 
+export const CONTENT_COURSES: Record<string, CourseContent> = {
+  "ng-ube": {
+    "levels": {
+      "s1": [
+        "q-math-1",
+        "q-math-1-3",
+        "q-ng-1-1",
+        "q-math-1-2",
+        "q-ng-1-2",
+        "q-math-1-5",
+        "q-ng-1-3",
+        "q-ng-1-5",
+        "q-math-1-4",
+        "q-ng-1-4",
+        "q-math-1-9",
+        "q-ng-1-6",
+        "q-math-1-12",
+        "q-ng-1-7",
+        "q-math-1-14"
+      ],
+      "s2": [
+        "q-math-2",
+        "q-ng-2-1",
+        "q-ng-2-4",
+        "q-math-2-3",
+        "q-math-2-5",
+        "q-ng-2-2",
+        "q-math-2-4",
+        "q-math-2-9",
+        "q-ng-2-3",
+        "q-math-2-7",
+        "q-ng-2-5",
+        "q-math-2-11",
+        "q-ng-2-6",
+        "q-math-2-12",
+        "q-math-2-10"
+      ],
+      "s3": [
+        "q-math-3",
+        "q-math-3-2",
+        "q-math-3-3",
+        "q-math-3-7",
+        "q-ng-3-1",
+        "q-ng-3-3",
+        "q-math-3-6",
+        "q-math-3-11",
+        "q-ng-3-2",
+        "q-math-3-9",
+        "q-ng-3-4",
+        "q-ng-3-6",
+        "q-math-3-14",
+        "q-math-3-15",
+        "q-ng-3-5"
+      ],
+      "s4": [
+        "q-math-4-3",
+        "q-ng-4-1",
+        "q-math-4-2",
+        "q-ng-4-5",
+        "q-math-4-1",
+        "q-ng-4-2",
+        "q-math-4-4",
+        "q-ng-4-4",
+        "q-ng-4-3",
+        "q-ng-4-6",
+        "q-math-4-6",
+        "q-math-4-11",
+        "q-math-4-13",
+        "q-math-4-12",
+        "q-ng-4-7"
+      ],
+      "r1": [
+        "q-read-1-1",
+        "q-ng-5-1",
+        "q-ng-5-2",
+        "q-ng-5-3",
+        "q-read-1-2",
+        "q-ng-5-4",
+        "q-ng-5-5",
+        "q-ng-5-6"
+      ],
+      "r2": [
+        "q-read-2-1",
+        "q-read-3-1",
+        "q-read-2-2",
+        "q-ng-6-1",
+        "q-read-3-2",
+        "q-read-2-3",
+        "q-read-3-3",
+        "q-ng-6-2"
+      ],
+      "r3": [
+        "q-read-4-1",
+        "q-read-5-1",
+        "q-read-4-2",
+        "q-ng-7-1",
+        "q-read-5-2",
+        "q-ng-7-2",
+        "q-read-4-3",
+        "q-read-5-3"
+      ],
+      "r4": [
+        "q-read-6-1",
+        "q-ng-8-1",
+        "q-read-8-1",
+        "q-ng-8-3",
+        "q-ng-8-6",
+        "q-ng-8-2",
+        "q-read-7-1",
+        "q-read-6-2",
+        "q-ng-8-4",
+        "q-read-8-2",
+        "q-read-7-2",
+        "q-ng-8-5",
+        "q-read-6-3",
+        "q-read-8-3",
+        "q-ng-8-7"
+      ]
+    },
+    "added": [
+      {
+        "id": "q-ng-1-1",
+        "skillId": "count-within-10",
+        "tier": 1,
+        "promptTemplate": "Moyo had 5 {theme_items} and gave away 2. How many {theme_items} are left?",
+        "readAloudText": "Moyo had 5 {theme_items} and gave away 2. How many {theme_items} are left?",
+        "hint": "Start with 5. Count back two, to 4 and then 3.",
+        "options": [
+          {
+            "id": "q-ng-1-1-a",
+            "text": "3 {theme_items}",
+            "isCorrect": true
+          },
+          {
+            "id": "q-ng-1-1-b",
+            "text": "4 {theme_items}",
+            "isCorrect": false,
+            "misconceptionTag": "added-instead"
+          },
+          {
+            "id": "q-ng-1-1-c",
+            "text": "7 {theme_items}",
+            "isCorrect": false,
+            "misconceptionTag": "added-instead"
+          }
+        ],
+        "type": "multiple-choice"
+      },
+      {
+        "id": "q-ng-1-2",
+        "skillId": "count-within-10",
+        "tier": 1,
+        "promptTemplate": "There were 7 {theme_items} on the path. {kid} picked up 3. How many are left on the path?",
+        "readAloudText": "There were 7 {theme_items} on the path. {kid} picked up 3. How many are left on the path?",
+        "hint": "Start with 7. Count back three, to 6, 5 and 4.",
+        "options": [
+          {
+            "id": "q-ng-1-2-a",
+            "text": "4 {theme_items}",
+            "isCorrect": true
+          },
+          {
+            "id": "q-ng-1-2-b",
+            "text": "5 {theme_items}",
+            "isCorrect": false,
+            "misconceptionTag": "added-instead"
+          },
+          {
+            "id": "q-ng-1-2-c",
+            "text": "10 {theme_items}",
+            "isCorrect": false,
+            "misconceptionTag": "added-instead"
+          }
+        ],
+        "type": "multiple-choice"
+      },
+      {
+        "id": "q-ng-1-3",
+        "skillId": "count-within-10",
+        "tier": 2,
+        "promptTemplate": "{kid} had 9 {theme_items} and lost 4. How many {theme_items} are left?",
+        "readAloudText": "{kid} had 9 {theme_items} and lost 4. How many {theme_items} are left?",
+        "hint": "Start with 9. Count back four, to 8, 7, 6 and 5.",
+        "options": [
+          {
+            "id": "q-ng-1-3-a",
+            "text": "5 {theme_items}",
+            "isCorrect": true
+          },
+          {
+            "id": "q-ng-1-3-b",
+            "text": "6 {theme_items}",
+            "isCorrect": false,
+            "misconceptionTag": "off-by-one"
+          },
+          {
+            "id": "q-ng-1-3-c",
+            "text": "4 {theme_items}",
+            "isCorrect": false,
+            "misconceptionTag": "off-by-one"
+          }
+        ],
+        "type": "multiple-choice"
+      },
+      {
+        "id": "q-ng-1-4",
+        "skillId": "count-within-10",
+        "tier": 2,
+        "promptTemplate": "There were 4 {theme_items} in a bag. Moyo took out 4. How many are left in the bag?",
+        "readAloudText": "There were 4 {theme_items} in a bag. Moyo took out 4. How many are left in the bag?",
+        "hint": "All of them came out. The bag is empty, and empty is 0.",
+        "options": [
+          {
+            "id": "q-ng-1-4-a",
+            "text": "0 {theme_items}",
+            "isCorrect": true
+          },
+          {
+            "id": "q-ng-1-4-b",
+            "text": "4 {theme_items}",
+            "isCorrect": false,
+            "misconceptionTag": "zero-confusion"
+          },
+          {
+            "id": "q-ng-1-4-c",
+            "text": "8 {theme_items}",
+            "isCorrect": false,
+            "misconceptionTag": "zero-confusion"
+          }
+        ],
+        "type": "multiple-choice"
+      },
+      {
+        "id": "q-ng-1-5",
+        "skillId": "count-within-10",
+        "tier": 2,
+        "promptTemplate": "Moyo has 6 {theme_items} and wants 9. How many more does she need?",
+        "readAloudText": "Moyo has 6 {theme_items} and wants 9. How many more does she need?",
+        "hint": "Start with 6. Count up to 9 and you say 7, 8, 9. That is 3 more.",
+        "options": [
+          {
+            "id": "q-ng-1-5-a",
+            "text": "3 {theme_items}",
+            "isCorrect": true
+          },
+          {
+            "id": "q-ng-1-5-b",
+            "text": "2 {theme_items}",
+            "isCorrect": false,
+            "misconceptionTag": "missing-number"
+          },
+          {
+            "id": "q-ng-1-5-c",
+            "text": "9 {theme_items}",
+            "isCorrect": false,
+            "misconceptionTag": "missing-number"
+          }
+        ],
+        "type": "multiple-choice"
+      },
+      {
+        "id": "q-ng-1-6",
+        "skillId": "count-within-10",
+        "tier": 3,
+        "promptTemplate": "5 and what other number make 8?",
+        "readAloudText": "5 and what other number make 8?",
+        "hint": "Start with 5. Count up to 8 and you say 6, 7, 8. That is 3 more.",
+        "options": [
+          {
+            "id": "q-ng-1-6-a",
+            "text": "3",
+            "isCorrect": true
+          },
+          {
+            "id": "q-ng-1-6-b",
+            "text": "4",
+            "isCorrect": false,
+            "misconceptionTag": "missing-number"
+          },
+          {
+            "id": "q-ng-1-6-c",
+            "text": "8",
+            "isCorrect": false,
+            "misconceptionTag": "missing-number"
+          }
+        ],
+        "type": "multiple-choice"
+      },
+      {
+        "id": "q-ng-1-7",
+        "skillId": "count-within-10",
+        "tier": 3,
+        "promptTemplate": "{kid} had 10 {theme_items} and gave a friend 4. How many {theme_items} are left?",
+        "readAloudText": "{kid} had 10 {theme_items} and gave a friend 4. How many {theme_items} are left?",
+        "hint": "Start with 10. Count back four, to 9, 8, 7 and 6.",
+        "options": [
+          {
+            "id": "q-ng-1-7-a",
+            "text": "6 {theme_items}",
+            "isCorrect": true
+          },
+          {
+            "id": "q-ng-1-7-b",
+            "text": "7 {theme_items}",
+            "isCorrect": false,
+            "misconceptionTag": "off-by-one"
+          },
+          {
+            "id": "q-ng-1-7-c",
+            "text": "5 {theme_items}",
+            "isCorrect": false,
+            "misconceptionTag": "off-by-one"
+          }
+        ],
+        "type": "multiple-choice"
+      },
+      {
+        "id": "q-ng-2-1",
+        "skillId": "money-simple",
+        "tier": 1,
+        "promptTemplate": "Which of these is a real naira note?",
+        "readAloudText": "Which of these is a real naira note?",
+        "hint": "Nigeria has notes for {currency}5, {currency}10, {currency}20 and {currency}50.",
+        "options": [
+          {
+            "id": "q-ng-2-1-a",
+            "text": "{currency}50",
+            "isCorrect": true
+          },
+          {
+            "id": "q-ng-2-1-b",
+            "text": "{currency}30",
+            "isCorrect": false,
+            "misconceptionTag": "note-values"
+          },
+          {
+            "id": "q-ng-2-1-c",
+            "text": "{currency}40",
+            "isCorrect": false,
+            "misconceptionTag": "note-values"
+          }
+        ],
+        "type": "multiple-choice"
+      },
+      {
+        "id": "q-ng-2-2",
+        "skillId": "money-simple",
+        "tier": 2,
+        "promptTemplate": "How many {currency}10 notes make {currency}50?",
+        "readAloudText": "How many {currency}10 notes make {currency}50?",
+        "hint": "Count in tens. You say 10, 20, 30, 40, 50. That is 5 notes.",
+        "options": [
+          {
+            "id": "q-ng-2-2-a",
+            "text": "5 notes",
+            "isCorrect": true
+          },
+          {
+            "id": "q-ng-2-2-b",
+            "text": "4 notes",
+            "isCorrect": false,
+            "misconceptionTag": "note-values"
+          },
+          {
+            "id": "q-ng-2-2-c",
+            "text": "10 notes",
+            "isCorrect": false,
+            "misconceptionTag": "note-values"
+          }
+        ],
+        "type": "multiple-choice"
+      },
+      {
+        "id": "q-ng-2-3",
+        "skillId": "money-simple",
+        "tier": 2,
+        "promptTemplate": "How many {currency}5 notes make {currency}20?",
+        "readAloudText": "How many {currency}5 notes make {currency}20?",
+        "hint": "Count in fives. You say 5, 10, 15, 20. That is 4 notes.",
+        "options": [
+          {
+            "id": "q-ng-2-3-a",
+            "text": "4 notes",
+            "isCorrect": true
+          },
+          {
+            "id": "q-ng-2-3-b",
+            "text": "3 notes",
+            "isCorrect": false,
+            "misconceptionTag": "note-values"
+          },
+          {
+            "id": "q-ng-2-3-c",
+            "text": "5 notes",
+            "isCorrect": false,
+            "misconceptionTag": "note-values"
+          }
+        ],
+        "type": "multiple-choice"
+      },
+      {
+        "id": "q-ng-2-4",
+        "skillId": "money-simple",
+        "tier": 1,
+        "promptTemplate": "{kid} has 10 kobo in one hand and 5 kobo in the other. How much is that in total?",
+        "readAloudText": "{kid} has 10 kobo in one hand and 5 kobo in the other. How much is that in total?",
+        "hint": "Start with 10. Add 5 more to make 15.",
+        "options": [
+          {
+            "id": "q-ng-2-4-a",
+            "text": "15 kobo",
+            "isCorrect": true
+          },
+          {
+            "id": "q-ng-2-4-b",
+            "text": "14 kobo",
+            "isCorrect": false,
+            "misconceptionTag": "added-wrong"
+          },
+          {
+            "id": "q-ng-2-4-c",
+            "text": "5 kobo",
+            "isCorrect": false,
+            "misconceptionTag": "added-wrong"
+          }
+        ],
+        "type": "multiple-choice"
+      },
+      {
+        "id": "q-ng-2-5",
+        "skillId": "money-simple",
+        "tier": 3,
+        "promptTemplate": "What is half of 10 kobo?",
+        "readAloudText": "What is half of 10 kobo?",
+        "hint": "Share 10 into two equal parts. Each part is 5.",
+        "options": [
+          {
+            "id": "q-ng-2-5-a",
+            "text": "5 kobo",
+            "isCorrect": true
+          },
+          {
+            "id": "q-ng-2-5-b",
+            "text": "2 kobo",
+            "isCorrect": false,
+            "misconceptionTag": "half-confusion"
+          },
+          {
+            "id": "q-ng-2-5-c",
+            "text": "10 kobo",
+            "isCorrect": false,
+            "misconceptionTag": "half-confusion"
+          }
+        ],
+        "type": "multiple-choice"
+      },
+      {
+        "id": "q-ng-2-6",
+        "skillId": "money-simple",
+        "tier": 3,
+        "promptTemplate": "{kid} pays for puff puff with a {currency}50 note. It costs {currency}30. How much change does {kid} get?",
+        "readAloudText": "{kid} pays for puff puff with a {currency}50 note. It costs {currency}30. How much change does {kid} get?",
+        "hint": "50 is 5 tens and 30 is 3 tens. Take 3 tens away and 2 tens are left. That is 20.",
+        "options": [
+          {
+            "id": "q-ng-2-6-a",
+            "text": "{currency}20",
+            "isCorrect": true
+          },
+          {
+            "id": "q-ng-2-6-b",
+            "text": "{currency}30",
+            "isCorrect": false,
+            "misconceptionTag": "change-wrong"
+          },
+          {
+            "id": "q-ng-2-6-c",
+            "text": "{currency}10",
+            "isCorrect": false,
+            "misconceptionTag": "change-wrong"
+          }
+        ],
+        "type": "multiple-choice"
+      },
+      {
+        "id": "q-ng-3-1",
+        "skillId": "place-value-tens",
+        "tier": 2,
+        "promptTemplate": "In the number 28, which digit shows the units?",
+        "readAloudText": "In the number 28, which digit shows the units?",
+        "hint": "Look at the digit on the right of 28. It is 8.",
+        "options": [
+          {
+            "id": "q-ng-3-1-a",
+            "text": "8 units",
+            "isCorrect": true
+          },
+          {
+            "id": "q-ng-3-1-b",
+            "text": "2 units",
+            "isCorrect": false,
+            "misconceptionTag": "digit-swap"
+          },
+          {
+            "id": "q-ng-3-1-c",
+            "text": "10 units",
+            "isCorrect": false,
+            "misconceptionTag": "digit-swap"
+          }
+        ],
+        "type": "multiple-choice"
+      },
+      {
+        "id": "q-ng-3-2",
+        "skillId": "place-value-tens",
+        "tier": 3,
+        "promptTemplate": "The number 64 is made of 6 tens and how many units?",
+        "readAloudText": "The number 64 is made of 6 tens and how many units?",
+        "hint": "Look at the second digit of 64. It is 4.",
+        "options": [
+          {
+            "id": "q-ng-3-2-a",
+            "text": "4 units",
+            "isCorrect": true
+          },
+          {
+            "id": "q-ng-3-2-b",
+            "text": "6 units",
+            "isCorrect": false,
+            "misconceptionTag": "digit-swap"
+          },
+          {
+            "id": "q-ng-3-2-c",
+            "text": "10 units",
+            "isCorrect": false,
+            "misconceptionTag": "digit-swap"
+          }
+        ],
+        "type": "multiple-choice"
+      },
+      {
+        "id": "q-ng-3-3",
+        "skillId": "place-value-tens",
+        "tier": 2,
+        "promptTemplate": "Which number comes just before 40?",
+        "readAloudText": "Which number comes just before 40?",
+        "hint": "Count up to 40. You say 37, 38, 39 and then 40. The one before it is 39.",
+        "options": [
+          {
+            "id": "q-ng-3-3-a",
+            "text": "39",
+            "isCorrect": true
+          },
+          {
+            "id": "q-ng-3-3-b",
+            "text": "41",
+            "isCorrect": false,
+            "misconceptionTag": "counting-order"
+          },
+          {
+            "id": "q-ng-3-3-c",
+            "text": "30",
+            "isCorrect": false,
+            "misconceptionTag": "counting-order"
+          }
+        ],
+        "type": "multiple-choice"
+      },
+      {
+        "id": "q-ng-3-4",
+        "skillId": "place-value-tens",
+        "tier": 3,
+        "promptTemplate": "Which number comes just after 99?",
+        "readAloudText": "Which number comes just after 99?",
+        "hint": "99 is 9 tens and 9 units. One more makes 10 tens. That is 100.",
+        "options": [
+          {
+            "id": "q-ng-3-4-a",
+            "text": "100",
+            "isCorrect": true
+          },
+          {
+            "id": "q-ng-3-4-b",
+            "text": "90",
+            "isCorrect": false,
+            "misconceptionTag": "counting-order"
+          },
+          {
+            "id": "q-ng-3-4-c",
+            "text": "98",
+            "isCorrect": false,
+            "misconceptionTag": "counting-order"
+          }
+        ],
+        "type": "multiple-choice"
+      },
+      {
+        "id": "q-ng-3-5",
+        "skillId": "place-value-tens",
+        "tier": 3,
+        "promptTemplate": "What number is 1 hundred, 3 tens and 4 units?",
+        "readAloudText": "What number is 1 hundred, 3 tens and 4 units?",
+        "hint": "1 hundred and 3 tens make 130. Add 4 more to make 134.",
+        "options": [
+          {
+            "id": "q-ng-3-5-a",
+            "text": "134",
+            "isCorrect": true
+          },
+          {
+            "id": "q-ng-3-5-b",
+            "text": "143",
+            "isCorrect": false,
+            "misconceptionTag": "digit-swap"
+          },
+          {
+            "id": "q-ng-3-5-c",
+            "text": "34",
+            "isCorrect": false,
+            "misconceptionTag": "digit-swap"
+          }
+        ],
+        "type": "multiple-choice"
+      },
+      {
+        "id": "q-ng-3-6",
+        "skillId": "place-value-tens",
+        "tier": 3,
+        "promptTemplate": "{kid} has 23 sticks and finds 14 more. How many sticks is that?",
+        "readAloudText": "{kid} has 23 sticks and finds 14 more. How many sticks is that?",
+        "hint": "Add the units. 3 and 4 make 7. Add the tens. 20 and 10 make 30. That is 37.",
+        "options": [
+          {
+            "id": "q-ng-3-6-a",
+            "text": "37",
+            "isCorrect": true
+          },
+          {
+            "id": "q-ng-3-6-b",
+            "text": "36",
+            "isCorrect": false,
+            "misconceptionTag": "added-wrong"
+          },
+          {
+            "id": "q-ng-3-6-c",
+            "text": "47",
+            "isCorrect": false,
+            "misconceptionTag": "added-wrong"
+          }
+        ],
+        "type": "multiple-choice"
+      },
+      {
+        "id": "q-ng-4-1",
+        "skillId": "shapes-geometry",
+        "tier": 1,
+        "promptTemplate": "What shape is a ball?",
+        "readAloudText": "What shape is a ball?",
+        "hint": "A ball is round all over. A shape that is round all over is a sphere.",
+        "options": [
+          {
+            "id": "q-ng-4-1-a",
+            "text": "Sphere",
+            "isCorrect": true
+          },
+          {
+            "id": "q-ng-4-1-b",
+            "text": "Cube",
+            "isCorrect": false,
+            "misconceptionTag": "solid-names"
+          },
+          {
+            "id": "q-ng-4-1-c",
+            "text": "Cylinder",
+            "isCorrect": false,
+            "misconceptionTag": "solid-names"
+          }
+        ],
+        "type": "multiple-choice"
+      },
+      {
+        "id": "q-ng-4-2",
+        "skillId": "shapes-geometry",
+        "tier": 1,
+        "promptTemplate": "What shape is a tin of milk?",
+        "readAloudText": "What shape is a tin of milk?",
+        "hint": "It has a flat circle at each end and it can roll. That is a cylinder.",
+        "options": [
+          {
+            "id": "q-ng-4-2-a",
+            "text": "Cylinder",
+            "isCorrect": true
+          },
+          {
+            "id": "q-ng-4-2-b",
+            "text": "Sphere",
+            "isCorrect": false,
+            "misconceptionTag": "solid-names"
+          },
+          {
+            "id": "q-ng-4-2-c",
+            "text": "Cube",
+            "isCorrect": false,
+            "misconceptionTag": "solid-names"
+          }
+        ],
+        "type": "multiple-choice"
+      },
+      {
+        "id": "q-ng-4-3",
+        "skillId": "shapes-geometry",
+        "tier": 2,
+        "promptTemplate": "What shape is a box of matches?",
+        "readAloudText": "What shape is a box of matches?",
+        "hint": "It is a box with flat faces, and it is longer than it is wide. That is a cuboid.",
+        "options": [
+          {
+            "id": "q-ng-4-3-a",
+            "text": "Cuboid",
+            "isCorrect": true
+          },
+          {
+            "id": "q-ng-4-3-b",
+            "text": "Sphere",
+            "isCorrect": false,
+            "misconceptionTag": "solid-names"
+          },
+          {
+            "id": "q-ng-4-3-c",
+            "text": "Cylinder",
+            "isCorrect": false,
+            "misconceptionTag": "solid-names"
+          }
+        ],
+        "type": "multiple-choice"
+      },
+      {
+        "id": "q-ng-4-4",
+        "skillId": "shapes-geometry",
+        "tier": 2,
+        "promptTemplate": "Which shape has 4 sides that are always the same length?",
+        "readAloudText": "Which shape has 4 sides that are always the same length?",
+        "hint": "A rectangle can be long and thin. A square is the same on every side.",
+        "options": [
+          {
+            "id": "q-ng-4-4-a",
+            "text": "Square",
+            "isCorrect": true
+          },
+          {
+            "id": "q-ng-4-4-b",
+            "text": "Rectangle",
+            "isCorrect": false,
+            "misconceptionTag": "square-rectangle"
+          },
+          {
+            "id": "q-ng-4-4-c",
+            "text": "Triangle",
+            "isCorrect": false,
+            "misconceptionTag": "square-rectangle"
+          }
+        ],
+        "type": "multiple-choice"
+      },
+      {
+        "id": "q-ng-4-5",
+        "skillId": "shapes-geometry",
+        "tier": 1,
+        "promptTemplate": "{kid} cuts an orange into 2 equal parts. What is one part called?",
+        "readAloudText": "{kid} cuts an orange into 2 equal parts. What is one part called?",
+        "hint": "Two equal parts make a whole. Each one is a half.",
+        "options": [
+          {
+            "id": "q-ng-4-5-a",
+            "text": "A half",
+            "isCorrect": true
+          },
+          {
+            "id": "q-ng-4-5-b",
+            "text": "A quarter",
+            "isCorrect": false,
+            "misconceptionTag": "fraction-names"
+          },
+          {
+            "id": "q-ng-4-5-c",
+            "text": "A whole",
+            "isCorrect": false,
+            "misconceptionTag": "fraction-names"
+          }
+        ],
+        "type": "multiple-choice"
+      },
+      {
+        "id": "q-ng-4-6",
+        "skillId": "shapes-geometry",
+        "tier": 2,
+        "promptTemplate": "{kid} cuts a loaf of bread into 4 equal parts. What is one part called?",
+        "readAloudText": "{kid} cuts a loaf of bread into 4 equal parts. What is one part called?",
+        "hint": "Four equal parts make a whole. Each one is a quarter.",
+        "options": [
+          {
+            "id": "q-ng-4-6-a",
+            "text": "A quarter",
+            "isCorrect": true
+          },
+          {
+            "id": "q-ng-4-6-b",
+            "text": "A half",
+            "isCorrect": false,
+            "misconceptionTag": "fraction-names"
+          },
+          {
+            "id": "q-ng-4-6-c",
+            "text": "A whole",
+            "isCorrect": false,
+            "misconceptionTag": "fraction-names"
+          }
+        ],
+        "type": "multiple-choice"
+      },
+      {
+        "id": "q-ng-4-7",
+        "skillId": "shapes-geometry",
+        "tier": 3,
+        "promptTemplate": "How many corners does a cuboid have?",
+        "readAloudText": "How many corners does a cuboid have?",
+        "hint": "Think of a box. It has 4 corners on top and 4 at the bottom. That makes 8.",
+        "options": [
+          {
+            "id": "q-ng-4-7-a",
+            "text": "8 corners",
+            "isCorrect": true
+          },
+          {
+            "id": "q-ng-4-7-b",
+            "text": "4 corners",
+            "isCorrect": false,
+            "misconceptionTag": "solid-parts"
+          },
+          {
+            "id": "q-ng-4-7-c",
+            "text": "6 corners",
+            "isCorrect": false,
+            "misconceptionTag": "solid-parts"
+          }
+        ],
+        "type": "multiple-choice"
+      },
+      {
+        "id": "q-ng-5-1",
+        "skillId": "letter-s-sound",
+        "tier": 1,
+        "promptTemplate": "Which word begins with the same sound as bag?",
+        "readAloudText": "Which word begins with the same sound as bag?",
+        "hint": "Say bag, then say each word. Bed begins like bag.",
+        "options": [
+          {
+            "id": "q-ng-5-1-a",
+            "text": "bed",
+            "isCorrect": true
+          },
+          {
+            "id": "q-ng-5-1-b",
+            "text": "cup",
+            "isCorrect": false,
+            "misconceptionTag": "sound-matching"
+          },
+          {
+            "id": "q-ng-5-1-c",
+            "text": "sun",
+            "isCorrect": false,
+            "misconceptionTag": "sound-matching"
+          }
+        ],
+        "type": "multiple-choice"
+      },
+      {
+        "id": "q-ng-5-2",
+        "skillId": "letter-s-sound",
+        "tier": 1,
+        "promptTemplate": "Which animal says moo?",
+        "readAloudText": "Which animal says moo?",
+        "hint": "It lives on a farm and gives us milk. It is a cow.",
+        "options": [
+          {
+            "id": "q-ng-5-2-a",
+            "text": "cow",
+            "isCorrect": true
+          },
+          {
+            "id": "q-ng-5-2-b",
+            "text": "goat",
+            "isCorrect": false,
+            "misconceptionTag": "sound-matching"
+          },
+          {
+            "id": "q-ng-5-2-c",
+            "text": "cat",
+            "isCorrect": false,
+            "misconceptionTag": "sound-matching"
+          }
+        ],
+        "type": "multiple-choice"
+      },
+      {
+        "id": "q-ng-5-3",
+        "skillId": "letter-s-sound",
+        "tier": 2,
+        "promptTemplate": "Which word ends with the same sound as cat?",
+        "readAloudText": "Which word ends with the same sound as cat?",
+        "hint": "Listen to the end of each word. Pot ends like cat.",
+        "options": [
+          {
+            "id": "q-ng-5-3-a",
+            "text": "pot",
+            "isCorrect": true
+          },
+          {
+            "id": "q-ng-5-3-b",
+            "text": "cap",
+            "isCorrect": false,
+            "misconceptionTag": "sound-matching"
+          },
+          {
+            "id": "q-ng-5-3-c",
+            "text": "sun",
+            "isCorrect": false,
+            "misconceptionTag": "sound-matching"
+          }
+        ],
+        "type": "multiple-choice"
+      },
+      {
+        "id": "q-ng-5-4",
+        "skillId": "letter-s-sound",
+        "tier": 2,
+        "promptTemplate": "Which word has the same middle sound as pen?",
+        "readAloudText": "Which word has the same middle sound as pen?",
+        "hint": "Say pen slowly, then say each word slowly. Bed has the same middle sound.",
+        "options": [
+          {
+            "id": "q-ng-5-4-a",
+            "text": "bed",
+            "isCorrect": true
+          },
+          {
+            "id": "q-ng-5-4-b",
+            "text": "pin",
+            "isCorrect": false,
+            "misconceptionTag": "sound-matching"
+          },
+          {
+            "id": "q-ng-5-4-c",
+            "text": "pot",
+            "isCorrect": false,
+            "misconceptionTag": "sound-matching"
+          }
+        ],
+        "type": "multiple-choice"
+      },
+      {
+        "id": "q-ng-5-5",
+        "skillId": "letter-s-sound",
+        "tier": 3,
+        "promptTemplate": "Which word begins with the letters b and l?",
+        "readAloudText": "Which word begins with the letters b and l?",
+        "hint": "Look at the first two letters of each word. Black begins with b and then l.",
+        "options": [
+          {
+            "id": "q-ng-5-5-a",
+            "text": "black",
+            "isCorrect": true
+          },
+          {
+            "id": "q-ng-5-5-b",
+            "text": "back",
+            "isCorrect": false,
+            "misconceptionTag": "blend-error"
+          },
+          {
+            "id": "q-ng-5-5-c",
+            "text": "lack",
+            "isCorrect": false,
+            "misconceptionTag": "blend-error"
+          }
+        ],
+        "type": "multiple-choice"
+      },
+      {
+        "id": "q-ng-5-6",
+        "skillId": "letter-s-sound",
+        "tier": 3,
+        "promptTemplate": "Which word begins with the same two sounds as tree?",
+        "readAloudText": "Which word begins with the same two sounds as tree?",
+        "hint": "Say the start of tree slowly. Truck starts the same way.",
+        "options": [
+          {
+            "id": "q-ng-5-6-a",
+            "text": "truck",
+            "isCorrect": true
+          },
+          {
+            "id": "q-ng-5-6-b",
+            "text": "top",
+            "isCorrect": false,
+            "misconceptionTag": "blend-error"
+          },
+          {
+            "id": "q-ng-5-6-c",
+            "text": "red",
+            "isCorrect": false,
+            "misconceptionTag": "blend-error"
+          }
+        ],
+        "type": "multiple-choice"
+      },
+      {
+        "id": "q-ng-6-1",
+        "skillId": "blend-two-sounds",
+        "tier": 2,
+        "promptTemplate": "Change the first letter of cat to b. Which word do you get?",
+        "readAloudText": "Change the first letter of cat to b. Which word do you get?",
+        "hint": "Take the c away and put b in front of at. That makes bat.",
+        "options": [
+          {
+            "id": "q-ng-6-1-a",
+            "text": "bat",
+            "isCorrect": true
+          },
+          {
+            "id": "q-ng-6-1-b",
+            "text": "bad",
+            "isCorrect": false,
+            "misconceptionTag": "blend-error"
+          },
+          {
+            "id": "q-ng-6-1-c",
+            "text": "cab",
+            "isCorrect": false,
+            "misconceptionTag": "blend-error"
+          }
+        ],
+        "type": "multiple-choice"
+      },
+      {
+        "id": "q-ng-6-2",
+        "skillId": "blend-two-sounds",
+        "tier": 3,
+        "promptTemplate": "Blend four sounds: f, r, o, g. Which word is it?",
+        "readAloudText": "Blend four sounds: f, r, o, g. Which word is it?",
+        "hint": "Say f and r close together. Then add og. That makes frog.",
+        "options": [
+          {
+            "id": "q-ng-6-2-a",
+            "text": "frog",
+            "isCorrect": true
+          },
+          {
+            "id": "q-ng-6-2-b",
+            "text": "fog",
+            "isCorrect": false,
+            "misconceptionTag": "blend-error"
+          },
+          {
+            "id": "q-ng-6-2-c",
+            "text": "from",
+            "isCorrect": false,
+            "misconceptionTag": "blend-error"
+          }
+        ],
+        "type": "multiple-choice"
+      },
+      {
+        "id": "q-ng-7-1",
+        "skillId": "rhyming-words",
+        "tier": 2,
+        "promptTemplate": "Which word is in the same family as pet and wet?",
+        "readAloudText": "Which word is in the same family as pet and wet?",
+        "hint": "Pet and wet both end with et. Net ends with et too.",
+        "options": [
+          {
+            "id": "q-ng-7-1-a",
+            "text": "net",
+            "isCorrect": true
+          },
+          {
+            "id": "q-ng-7-1-b",
+            "text": "not",
+            "isCorrect": false,
+            "misconceptionTag": "sound-matching"
+          },
+          {
+            "id": "q-ng-7-1-c",
+            "text": "ten",
+            "isCorrect": false,
+            "misconceptionTag": "sound-matching"
+          }
+        ],
+        "type": "multiple-choice"
+      },
+      {
+        "id": "q-ng-7-2",
+        "skillId": "sight-word-the",
+        "tier": 2,
+        "promptTemplate": "The ball is red. Which word can we say in place of the ball?",
+        "readAloudText": "The ball is red. Which word can we say in place of the ball?",
+        "hint": "The ball is one thing. For one thing we say it.",
+        "options": [
+          {
+            "id": "q-ng-7-2-a",
+            "text": "it",
+            "isCorrect": true
+          },
+          {
+            "id": "q-ng-7-2-b",
+            "text": "he",
+            "isCorrect": false,
+            "misconceptionTag": "word-choice"
+          },
+          {
+            "id": "q-ng-7-2-c",
+            "text": "we",
+            "isCorrect": false,
+            "misconceptionTag": "word-choice"
+          }
+        ],
+        "type": "multiple-choice"
+      },
+      {
+        "id": "q-ng-8-1",
+        "skillId": "word-meaning",
+        "tier": 1,
+        "promptTemplate": "Which word means more than one ball?",
+        "readAloudText": "Which word means more than one ball?",
+        "hint": "We add s when there is more than one. One ball, two balls.",
+        "options": [
+          {
+            "id": "q-ng-8-1-a",
+            "text": "balls",
+            "isCorrect": true
+          },
+          {
+            "id": "q-ng-8-1-b",
+            "text": "ball",
+            "isCorrect": false,
+            "misconceptionTag": "word-choice"
+          },
+          {
+            "id": "q-ng-8-1-c",
+            "text": "bell",
+            "isCorrect": false,
+            "misconceptionTag": "word-choice"
+          }
+        ],
+        "type": "multiple-choice"
+      },
+      {
+        "id": "q-ng-8-2",
+        "skillId": "read-a-sentence",
+        "tier": 1,
+        "promptTemplate": "Which one is right?",
+        "readAloudText": "Which one is right?",
+        "hint": "Orange starts with a vowel sound, so we say an. An orange.",
+        "options": [
+          {
+            "id": "q-ng-8-2-a",
+            "text": "an orange",
+            "isCorrect": true
+          },
+          {
+            "id": "q-ng-8-2-b",
+            "text": "a orange",
+            "isCorrect": false,
+            "misconceptionTag": "word-choice"
+          },
+          {
+            "id": "q-ng-8-2-c",
+            "text": "an ball",
+            "isCorrect": false,
+            "misconceptionTag": "word-choice"
+          }
+        ],
+        "type": "multiple-choice"
+      },
+      {
+        "id": "q-ng-8-3",
+        "skillId": "read-a-sentence",
+        "tier": 1,
+        "promptTemplate": "Moyo wants some water. What is the polite way to ask?",
+        "readAloudText": "Moyo wants some water. What is the polite way to ask?",
+        "hint": "Please is the polite word when you ask for something.",
+        "options": [
+          {
+            "id": "q-ng-8-3-a",
+            "text": "Water, please.",
+            "isCorrect": true
+          },
+          {
+            "id": "q-ng-8-3-b",
+            "text": "Give me water!",
+            "isCorrect": false,
+            "misconceptionTag": "word-choice"
+          },
+          {
+            "id": "q-ng-8-3-c",
+            "text": "I am thirsty!",
+            "isCorrect": false,
+            "misconceptionTag": "word-choice"
+          }
+        ],
+        "type": "multiple-choice"
+      },
+      {
+        "id": "q-ng-8-4",
+        "skillId": "word-meaning",
+        "tier": 2,
+        "promptTemplate": "Which word is something you do?",
+        "readAloudText": "Which word is something you do?",
+        "hint": "Try each one. You can jump, so jump is a doing word.",
+        "options": [
+          {
+            "id": "q-ng-8-4-a",
+            "text": "jump",
+            "isCorrect": true
+          },
+          {
+            "id": "q-ng-8-4-b",
+            "text": "table",
+            "isCorrect": false,
+            "misconceptionTag": "word-choice"
+          },
+          {
+            "id": "q-ng-8-4-c",
+            "text": "blue",
+            "isCorrect": false,
+            "misconceptionTag": "word-choice"
+          }
+        ],
+        "type": "multiple-choice"
+      },
+      {
+        "id": "q-ng-8-5",
+        "skillId": "syllables",
+        "tier": 2,
+        "promptTemplate": "Which two small words make the word sunflower?",
+        "readAloudText": "Which two small words make the word sunflower?",
+        "hint": "Say it in two parts. Sun, then flower.",
+        "options": [
+          {
+            "id": "q-ng-8-5-a",
+            "text": "sun and flower",
+            "isCorrect": true
+          },
+          {
+            "id": "q-ng-8-5-b",
+            "text": "sun and flow",
+            "isCorrect": false,
+            "misconceptionTag": "word-choice"
+          },
+          {
+            "id": "q-ng-8-5-c",
+            "text": "sand and flower",
+            "isCorrect": false,
+            "misconceptionTag": "word-choice"
+          }
+        ],
+        "type": "multiple-choice"
+      },
+      {
+        "id": "q-ng-8-6",
+        "skillId": "alphabet-order",
+        "tier": 1,
+        "promptTemplate": "Which small letter goes with the big letter G?",
+        "readAloudText": "Which small letter goes with the big letter G?",
+        "hint": "Say the name of the big letter. The small one with the same name is g.",
+        "options": [
+          {
+            "id": "q-ng-8-6-a",
+            "text": "g",
+            "isCorrect": true
+          },
+          {
+            "id": "q-ng-8-6-b",
+            "text": "j",
+            "isCorrect": false,
+            "misconceptionTag": "letter-shapes"
+          },
+          {
+            "id": "q-ng-8-6-c",
+            "text": "q",
+            "isCorrect": false,
+            "misconceptionTag": "letter-shapes"
+          }
+        ],
+        "type": "multiple-choice"
+      },
+      {
+        "id": "q-ng-8-7",
+        "skillId": "read-a-sentence",
+        "tier": 3,
+        "promptTemplate": "What do we put at the end of a question?",
+        "readAloudText": "What do we put at the end of a question?",
+        "hint": "A question asks something. It ends with a question mark.",
+        "options": [
+          {
+            "id": "q-ng-8-7-a",
+            "text": "a question mark",
+            "isCorrect": true
+          },
+          {
+            "id": "q-ng-8-7-b",
+            "text": "a comma",
+            "isCorrect": false,
+            "misconceptionTag": "word-choice"
+          },
+          {
+            "id": "q-ng-8-7-c",
+            "text": "a capital letter",
+            "isCorrect": false,
+            "misconceptionTag": "word-choice"
+          }
+        ],
+        "type": "multiple-choice"
+      }
+    ]
+  }
+};
+
 /**
  * Which locale each curriculum lens speaks in, so a lens and its money always move
  * together: picking England means pounds.
@@ -2788,8 +4122,11 @@ export const LOCALE_BY_LENS: Record<string, string> = {
   "common-core": "en-US",
 };
 
-/** Every question in the content, in one flat list. */
-export const ALL_CONTENT_QUESTIONS: Question[] = Object.values(CONTENT_LEVELS).flatMap((l) => l.questions);
+/** Every question in the content, in one flat list: the shared ones, then those only one course has. */
+export const ALL_CONTENT_QUESTIONS: Question[] = [
+  ...Object.values(CONTENT_LEVELS).flatMap((l) => l.questions),
+  ...Object.values(CONTENT_COURSES).flatMap((c) => c.added),
+];
 
 /**
  * Real counts for the landing page and the README, so a number on screen comes from the

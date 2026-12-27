@@ -20,6 +20,12 @@ export interface LevelContent {
   questions: Question[];
 }
 
+/** A course with its own list: the question ids of each level, and the questions only it has. */
+export interface CourseContent {
+  levels: Record<string, string[]>;
+  added: Question[];
+}
+
 export interface CurriculumLens {
   id: string;
   name: string;

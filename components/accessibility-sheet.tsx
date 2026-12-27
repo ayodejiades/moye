@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useAccessibility, type ReadingTint } from "@/lib/accessibility-context";
-import { TOTAL_QUESTION_COUNT } from "@/lib/lesson-bank";
+import { questionCount } from "@/lib/lesson-bank";
+import { useMoyeStore } from "@/lib/moye-store";
 import {
   SUPPORTED_VOICE_LANGUAGES,
   getVoicesReady,
@@ -39,6 +40,7 @@ export function AccessibilitySheet() {
     panelOpen,
     setPanelOpen,
   } = useAccessibility();
+  const { state } = useMoyeStore();
 
   // The voices this device really has, so the language picker can say what the child hears.
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
@@ -164,7 +166,7 @@ export function AccessibilitySheet() {
                   >
                     <span>{lang.label}</span>
                     <span data-demo={`coverage-${lang.id}`} className="font-normal text-[var(--fg-muted)]">
-                      {languageCoverageNote(lang.id, TOTAL_QUESTION_COUNT)}
+                      {languageCoverageNote(lang.id, questionCount(state.selectedCurriculum))}
                     </span>
                     {voiceNote && <span className="font-normal">{voiceNote}</span>}
                   </button>

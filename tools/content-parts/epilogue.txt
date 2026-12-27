@@ -8,8 +8,11 @@ export const LOCALE_BY_LENS: Record<string, string> = {
   "common-core": "en-US",
 };
 
-/** Every question in the content, in one flat list. */
-export const ALL_CONTENT_QUESTIONS: Question[] = Object.values(CONTENT_LEVELS).flatMap((l) => l.questions);
+/** Every question in the content, in one flat list: the shared ones, then those only one course has. */
+export const ALL_CONTENT_QUESTIONS: Question[] = [
+  ...Object.values(CONTENT_LEVELS).flatMap((l) => l.questions),
+  ...Object.values(CONTENT_COURSES).flatMap((c) => c.added),
+];
 
 /**
  * Real counts for the landing page and the README, so a number on screen comes from the

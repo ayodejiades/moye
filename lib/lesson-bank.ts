@@ -1,5 +1,6 @@
 import { type Question, type Skill } from "./content-schema";
 import { READING_BANKS } from "./reading-bank";
+import { NIGERIA_ADDED, NIGERIA_LEVELS } from "./nigeria-bank";
 
 export const LEVEL_1_QUESTIONS: Question[] = [
   {
@@ -202,8 +203,8 @@ export const LEVEL_1_QUESTIONS: Question[] = [
     id: "q-math-1-15",
     skillId: "count-within-10",
     tier: 3,
-    promptTemplate: "Last one in this level. {kid} has 9 {theme_items} and finds 1 more. How many {theme_items} now?",
-    readAloudText: "Last one in this level. {kid} has 9 {theme_items} and finds 1 more. How many {theme_items} now?",
+    promptTemplate: "{kid} has 9 {theme_items} and finds 1 more. How many {theme_items} now?",
+    readAloudText: "{kid} has 9 {theme_items} and finds 1 more. How many {theme_items} now?",
     hint: "Start with 9. One more makes 10.",
     options: [
       { id: "opt-1-15a", text: "10 {theme_items}", isCorrect: true },
@@ -415,8 +416,8 @@ export const LEVEL_2_QUESTIONS: Question[] = [
     id: "q-math-2-15",
     skillId: "money-simple",
     tier: 3,
-    promptTemplate: "Last one in this level. A snack is {currency}11 and a drink is {currency}9. How much in total?",
-    readAloudText: "Last one in this level. A snack is {currency}11 and a drink is {currency}9. How much in total?",
+    promptTemplate: "A snack is {currency}11 and a drink is {currency}9. How much in total?",
+    readAloudText: "A snack is {currency}11 and a drink is {currency}9. How much in total?",
     hint: "11 and 9 make 20.",
     options: [
       { id: "opt-2-15a", text: "{currency}20", isCorrect: true },
@@ -628,8 +629,8 @@ export const LEVEL_3_QUESTIONS: Question[] = [
     id: "q-math-3-15",
     skillId: "place-value-tens",
     tier: 3,
-    promptTemplate: "Last one in this level. What number do 10 bundles of 10 {theme_items} make?",
-    readAloudText: "Last one in this level. What number do 10 bundles of 10 {theme_items} make?",
+    promptTemplate: "What number do 10 bundles of 10 {theme_items} make?",
+    readAloudText: "What number do 10 bundles of 10 {theme_items} make?",
     hint: "Count in tens, ten times. You get to 100.",
     options: [
       { id: "opt-3-15a", text: "100", isCorrect: true },
@@ -841,8 +842,8 @@ export const LEVEL_4_QUESTIONS: Question[] = [
     id: "q-math-4-15",
     skillId: "shapes-geometry",
     tier: 3,
-    promptTemplate: "Last one in this level. {kid} joins two matching triangles with square corners along their longest sides. Which shape can they make?",
-    readAloudText: "Last one in this level. {kid} joins two matching triangles with square corners along their longest sides. Which shape can they make?",
+    promptTemplate: "{kid} joins two matching triangles with square corners along their longest sides. Which shape can they make?",
+    readAloudText: "{kid} joins two matching triangles with square corners along their longest sides. Which shape can they make?",
     hint: "Think of cutting a sheet of paper from corner to corner.",
     options: [
       { id: "opt-4-15a", text: "A rectangle", isCorrect: true },
@@ -860,9 +861,30 @@ export const LEVEL_BANKS: Record<string, Question[]> = {
   s4: LEVEL_4_QUESTIONS,
 };
 
-/** Every question a child can meet, maths and reading, so coverage is stated from the bank. */
-export const TOTAL_QUESTION_COUNT: number = [...Object.values(LEVEL_BANKS), ...Object.values(READING_BANKS)]
-  .reduce((n, qs) => n + qs.length, 0);
+/** The questions courses share. A course with no list of its own uses these as they are. */
+const SHARED: Record<string, Question[]> = { ...LEVEL_BANKS, ...READING_BANKS };
+
+const EVERY = new Map([...Object.values(SHARED).flat(), ...NIGERIA_ADDED].map((q) => [q.id, q]));
+
+/** Courses with their own list, level by level. A question that does not exist stops the app from building. */
+export const COURSE_BANKS: Record<string, Record<string, Question[]>> = {
+  "ng-ube": Object.fromEntries(
+    Object.entries(NIGERIA_LEVELS).map(([level, ids]) => [
+      level,
+      ids.map((id) => {
+        const q = EVERY.get(id);
+        if (!q) throw new Error(`The Nigeria course names ${id}, which does not exist`);
+        return q;
+      }),
+    ]),
+  ),
+};
+
+const bankOf = (curriculum?: string) => COURSE_BANKS[curriculum ?? ""] ?? SHARED;
+
+/** How many questions a child on this course can meet, maths and reading, counted from the bank. */
+export const questionCount = (curriculum?: string): number =>
+  Object.values(bankOf(curriculum)).reduce((n, qs) => n + qs.length, 0);
 
 /**
  * Fingerprint of the committed lesson bank, reported by /api/health so a demo can
@@ -870,7 +892,7 @@ export const TOTAL_QUESTION_COUNT: number = [...Object.values(LEVEL_BANKS), ...O
  * Derived from the content, so it changes whenever the bank does.
  */
 export const LESSON_BANK_VERSION: string = (() => {
-  const material = Object.entries(LEVEL_BANKS)
+  const material = [...Object.entries(LEVEL_BANKS), ...Object.entries(COURSE_BANKS["ng-ube"]).map(([l, qs]) => [`ng-${l}`, qs] as const)]
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([level, qs]) => `${level}:${qs.length}:${qs.map((q) => q.id).join(",")}`)
     .join("|");
@@ -880,7 +902,7 @@ export const LESSON_BANK_VERSION: string = (() => {
     hash ^= material.charCodeAt(i);
     hash = Math.imul(hash, 0x01000193) >>> 0;
   }
-  const total = Object.values(LEVEL_BANKS).reduce((n, qs) => n + qs.length, 0);
+  const total = EVERY.size;
   return `${total}-${hash.toString(16).padStart(8, "0")}`;
 })();
 
@@ -931,12 +953,9 @@ export const LEVEL_TITLES: Record<string, string> = {
   r4: "Syllables and Sentences",
 };
 
-/**
- * Questions for a level, maths or reading. Reading levels (r1 to r4) live in their own
- * bank so a child who moves from counting to reading keeps the same lesson player.
- */
-export function getQuestionsForLevel(levelId: string): Question[] {
-  return LEVEL_BANKS[levelId] || READING_BANKS[levelId] || LEVEL_1_QUESTIONS;
+/** Questions for a level, maths or reading, in the child's course. With no course, the shared ones. */
+export function getQuestionsForLevel(levelId: string, curriculum?: string): Question[] {
+  return bankOf(curriculum)[levelId] ?? LEVEL_1_QUESTIONS;
 }
 
 /** The level that teaches a skill, or null when no level does. */

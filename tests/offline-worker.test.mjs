@@ -160,6 +160,16 @@ test("[M07] a recording opened online is kept for offline, with byte ranges", as
   assert.equal(await part.text(), "body");
 });
 
+test("[M07] a recording first asked for in pieces is answered, and the whole file is kept", async () => {
+  const w = world();
+  await w.run("install");
+  const part = await w.get("/voice/a.mp3", { headers: { range: "bytes=0-3" } });
+  assert.equal(part.status, 206);
+  assert.equal(await part.text(), "body");
+  w.net.up = false;
+  assert.equal(await (await w.get("/voice/a.mp3")).text(), "body of /voice/a.mp3");
+});
+
 test("[M07] a recording served with the wrong type is passed on but not stored", async () => {
   const w = world();
   await w.run("install");

@@ -46,6 +46,19 @@ for (const [id, value] of Object.entries(rawLevels)) {
   };
 }
 
+/** Courses with their own list. Every id must be a question that exists, or the build stops here. */
+const rawCourses = (readJson("skills/courses.json").courses ?? {}) as Record<string, { levels: Record<string, string[]>; added: unknown[] }>;
+const known = new Set(Object.values(rawLevels).flatMap((l) => (l.questions as { id: string }[]).map((q) => q.id)));
+const courses = Object.fromEntries(
+  Object.entries(rawCourses).map(([id, course]) => {
+    const added = QuestionSchema.array().parse(course.added);
+    const here = new Set([...known, ...added.map((q) => q.id)]);
+    const lost = Object.values(course.levels).flat().filter((q) => !here.has(q));
+    if (lost.length) throw new Error(`${id} names questions that do not exist: ${lost.join(", ")}`);
+    return [id, { levels: course.levels, added }];
+  }),
+);
+
 /**
  * The output is built from fixed text, never from the previous output, so running this
  * twice gives the same file and a stale generated file can never be mistaken for fresh.
@@ -62,6 +75,7 @@ function emit(): string {
     `export const CONTENT_LOCALES: LocalePack[] = ${JSON.stringify(locales, null, 2)};\n\n`,
     `export const CONTENT_THEMES: ThemeWordBank[] = ${JSON.stringify(themes, null, 2)};\n\n`,
     `export const CONTENT_LEVELS: Record<string, LevelContent> = ${JSON.stringify(levels, null, 2)};\n\n`,
+    `export const CONTENT_COURSES: Record<string, CourseContent> = ${JSON.stringify(courses, null, 2)};\n\n`,
     part("epilogue.txt"),
   ].join("");
 }

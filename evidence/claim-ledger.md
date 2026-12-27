@@ -6,8 +6,8 @@ If a threshold in `lib/` changes, this file fails to regenerate.
 
 - Result: **PASS**
 - Checks run: **37**, passed: **37**
-- Verified at: 2026-12-22T01:49:58.985Z
-- Ledger digest: `92bf931fa1eb61ca`
+- Verified at: 2026-12-27T19:56:09.996Z
+- Ledger digest: `c9bff98b108b7059`
 
 ## What this does not verify
 
@@ -78,7 +78,7 @@ the product. These rows describe what the software does, not what a child achiev
 | Check | Claim | Expected | Verified | Why |
 |---|---|---|---|---|
 | content-levels | Levels on the learning path | `8` | `8` | Counted from content/. |
-| content-questions | Questions in the app | `90` | `90` | Counted from content/. |
+| content-questions | Questions in the app | `133` | `133` | Counted from content/. |
 | content-skills | Distinct skills | `14` | `14` | Counted from content/. |
 | content-lenses | Curriculum lenses | `3` | `3` | Aligned to, never official. |
 
@@ -87,7 +87,7 @@ the product. These rows describe what the software does, not what a child achiev
 | Measure | Count |
 |---|---|
 | levels | 8 |
-| questions | 90 |
+| questions | 133 |
 | skills | 14 |
 | lenses | 3 |
 | locales | 3 |
