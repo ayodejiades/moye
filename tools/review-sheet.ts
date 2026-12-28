@@ -4,20 +4,13 @@
  *   pnpm review:sheet
  */
 import { createHash } from "node:crypto";
-import { readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
-import { chromium } from "playwright";
 import { COURSE_BANKS, isReadingLevel, LEVEL_TITLES } from "../lib/lesson-bank.js";
 import { renderQuestion } from "../lib/theme-resolver.js";
 import { readCurriculum, topicOf } from "./curriculum-map.js";
+import { box, choice, esc, line, printSheet, top } from "./print-sheet.js";
 
 const c = readCurriculum();
 const levels = Object.entries(COURSE_BANKS["ng-ube"]);
-const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-const data = (path: string, type: string) => `data:${type};base64,${readFileSync(join(process.cwd(), path)).toString("base64")}`;
-
-const box = `<i class="box"></i>`;
-const line = (label: string) => `<p class="line"><span>${label}</span></p>`;
 let number = 0;
 
 function row(q: (typeof levels)[number][1][number]): string {
@@ -51,16 +44,7 @@ const gaps = Object.entries(c.documents)
   .join("");
 const mathsCount = levels.filter(([l]) => !isReadingLevel(l)).flatMap(([, qs]) => qs).length;
 
-const html = `<!doctype html><html lang="en-NG"><meta charset="utf-8"><title>Moye: teacher review, Nigeria course</title><style>
-${["extended", "accents", "latin"].map((f) => `@font-face{font-family:${f};font-weight:100 900;src:url(${data(`app/fonts/lexend-${f}.woff2`, "font/woff2")})}`).join("\n")}
-*{box-sizing:border-box}body{margin:0;font:400 9pt/1.35 latin,extended,accents;color:#2b1a3d}h1{font-size:22pt;line-height:1.2;margin:0}h2{font-size:15pt;margin:0 0 4pt}h3{font-size:11pt;margin:0 0 4pt}p{margin:0 0 8pt}b,th{font-weight:600}
-section{break-before:page}.top{display:flex;align-items:center;gap:14pt;margin-bottom:14pt}.top img{width:64pt}.big{font-size:11pt}.big li{margin-bottom:6pt}ol,ul{padding-left:18pt;margin:0 0 12pt}
-table{width:calc(100% - 1pt);border-collapse:collapse;table-layout:fixed}td,thead th{border:.6pt solid #8d8398;padding:4pt;vertical-align:top;text-align:left}thead th{font-size:8.5pt}tr{break-inside:avoid}.level{break-after:avoid}.level th{border:.6pt solid #8d8398;background:#eee9f3;padding:5pt;text-align:left;font-size:11pt}
-.n{font-weight:600}.n small{display:block;white-space:nowrap;font-weight:400;font-size:6.5pt;color:#5d516a}.mark{text-align:center}.codes{font-size:11pt;line-height:1.7}td div{margin-top:1pt}
-.box{display:inline-block;width:12pt;height:12pt;border:1pt solid #2b1a3d;border-radius:2pt;vertical-align:-2pt}.tick .box,.choice .box{margin-right:6pt}.tick{margin-bottom:5pt;break-inside:avoid}.gaps{display:grid;grid-template-columns:1fr 1fr;gap:12pt 20pt;margin-bottom:14pt}
-.line{display:flex;margin:0 0 15pt}.line::after{content:"";flex:1;border-bottom:.8pt solid #2b1a3d;margin-left:6pt}.rule{border-bottom:.8pt solid #2b1a3d;height:22pt}.choice{display:flex;gap:20pt;margin-bottom:14pt}.ask{margin:0 0 5pt;font-weight:600}
-</style><body>
-<div class="top"><img src="${data("public/moyo/read.webp", "image/webp")}" alt=""><div><h1>Teacher review</h1><p class="big">Moye, Nigeria course, Primary 1 and 2</p></div></div>
+const body = `${top("Teacher review", "Moye, Nigeria course, Primary 1 and 2")}
 <div class="big"><p>Moye is a free learning app for children, including those with ADHD or dyslexia. We wrote and matched these ${number} questions ourselves, using the NERDC curriculum of September 2025. No teacher has checked them. We need you to find what is wrong.</p>
 <h2>How to mark</h2><ol><li>Read the question, the answer, the other choices and the help. A child sees the help after a wrong choice.</li>
 <li>If all of it is right for the class, tick <b>Good</b>.</li>
@@ -73,26 +57,17 @@ table{width:calc(100% - 1pt);border-collapse:collapse;table-layout:fixed}td,thea
 ${maths}${english}
 <section><h2>What is missing</h2><p>No question is matched to these topics yet. Tick up to five you would want us to write first.</p><div class="gaps">${gaps}</div></section>
 <section><h2>Your view</h2>
-<p class="ask">Would you let your class use these questions?</p><div class="choice">${["Yes", "After the changes", "No"].map((x) => `<span>${box}${x}</span>`).join("")}</div>
+<p class="ask">Would you let your class use these questions?</p>${choice(["Yes", "After the changes", "No"])}
 <p class="ask">What is the biggest problem you found?</p><div class="rule"></div><div class="rule"></div><div class="rule" style="margin-bottom:18pt"></div>
 <p class="ask">What would a child who finds reading hard struggle with here?</p><div class="rule"></div><div class="rule"></div><div class="rule" style="margin-bottom:22pt"></div>
 <h2 style="margin-bottom:12pt">About you</h2>${["Name", "School", "Class you teach", "Years teaching"].map(line).join("")}
-<p class="ask">Which parts did you read in full?</p><div class="choice">${["Mathematics", "English Studies"].map((x) => `<span>${box}${x}</span>`).join("")}</div>
-<p class="ask">May we say publicly that you reviewed these questions?</p><div class="choice">${["Yes, with my name and school", "Yes, without my name", "No"].map((x) => `<span>${box}${x}</span>`).join("")}</div>
-${["Signature", "Date"].map(line).join("")}</section></body></html>`;
+<p class="ask">Which parts did you read in full?</p>${choice(["Mathematics", "English Studies"])}
+<p class="ask">May we say publicly that you reviewed these questions?</p>${choice(["Yes, with my name and school", "Yes, without my name", "No"])}
+${["Signature", "Date"].map(line).join("")}</section>`;
 
 /** Changes when any word on the sheet does, so a marked copy can be matched to the questions it was printed from. */
 const version = createHash("sha256").update(maths + english).digest("hex").slice(0, 8);
-async function print() {
-  const browser = await chromium.launch(process.env.MOYE_CHROME ? { executablePath: process.env.MOYE_CHROME } : {});
-  const page = await browser.newPage();
-  await page.setContent(html);
-  await page.evaluate(() => document.fonts.ready);
-  const foot = `<div style="width:100%;padding:0 12mm;font:7pt Helvetica;color:#5d516a;display:flex;justify-content:space-between"><span>Moye teacher review, Nigeria, version ${version}</span><span>Page <span class="pageNumber"></span> of <span class="totalPages"></span></span></div>`;
-  const pdf = await page.pdf({ format: "A4", printBackground: true, displayHeaderFooter: true, headerTemplate: "<span></span>", footerTemplate: foot, margin: { top: "10mm", bottom: "13mm", left: "12mm", right: "12mm" } });
-  await browser.close();
-  writeFileSync(join(process.cwd(), "docs/TEACHER_REVIEW_NIGERIA.pdf"), pdf);
-  console.log(`review:sheet wrote ${number} questions to docs/TEACHER_REVIEW_NIGERIA.pdf`);
-}
+const extra = ".level{break-after:avoid}.level th{border:.6pt solid #8d8398;background:#eee9f3;padding:5pt;text-align:left;font-size:11pt}.n{font-weight:600}.n small{display:block;white-space:nowrap;font-weight:400;font-size:6.5pt;color:#5d516a}.mark{text-align:center}.codes{font-size:11pt;line-height:1.7}td div{margin-top:1pt}.gaps{display:grid;grid-template-columns:1fr 1fr;gap:12pt 20pt;margin-bottom:14pt}";
 
-void print();
+void printSheet({ title: "Moye: teacher review, Nigeria course", body, extra, foot: `Moye teacher review, Nigeria, version ${version}`, file: "docs/TEACHER_REVIEW_NIGERIA.pdf" })
+  .then(() => console.log(`review:sheet wrote ${number} questions to docs/TEACHER_REVIEW_NIGERIA.pdf`));
