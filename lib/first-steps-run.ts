@@ -9,8 +9,10 @@ export interface FirstStepsRun {
   screen: Screen;
   /** The save being read or written. While it has failed, answers wait: nothing is judged that cannot be kept. */
   save: "idle" | "busy" | "failed";
-  /** True once this device turned out to have no voice of its own. */
+  /** True once a line could not be said, by a recording or by this device. */
   silent: boolean;
+  /** True once someone turned the voice off. It speaks only after a tap, and stays off until it is turned on again. */
+  hushed: boolean;
 }
 
 export type FirstStepsEvent =
@@ -19,12 +21,13 @@ export type FirstStepsEvent =
   | { type: "answered"; model: Snapshot; lastInSession: boolean }
   | { type: "failed" }
   | { type: "no-voice" }
+  | { type: "hush" }
   | { type: "pause" }
   | { type: "carry-on" }
   | { type: "report" }
   | { type: "leave" };
 
-export const FIRST_STEPS_START: FirstStepsRun = { screen: { at: "pictures" }, save: "idle", silent: false };
+export const FIRST_STEPS_START: FirstStepsRun = { screen: { at: "pictures" }, save: "idle", silent: false, hushed: false };
 
 export function nextFirstSteps(run: FirstStepsRun, event: FirstStepsEvent): FirstStepsRun {
   const { screen } = run;
@@ -41,6 +44,8 @@ export function nextFirstSteps(run: FirstStepsRun, event: FirstStepsEvent): Firs
       return { ...run, save: "failed" };
     case "no-voice":
       return { ...run, silent: true };
+    case "hush":
+      return { ...run, hushed: !run.hushed };
     case "pause":
       return screen.at === "open" ? { ...run, screen: { ...screen, at: "pause" } } : run;
     case "carry-on":
@@ -48,6 +53,6 @@ export function nextFirstSteps(run: FirstStepsRun, event: FirstStepsEvent): Firs
     case "report":
       return screen.at === "done" ? { ...run, screen: { ...screen, at: "report" } } : run;
     case "leave":
-      return run.save === "busy" ? run : FIRST_STEPS_START;
+      return run.save === "busy" ? run : { ...FIRST_STEPS_START, hushed: run.hushed };
   }
 }

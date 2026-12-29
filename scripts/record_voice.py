@@ -113,14 +113,22 @@ def compare(words, heard):
     return score, marks
 
 
+# Words a child learns to read by their sound. "Set" for "sat" would teach the wrong letter, so nothing but the word will do.
+TAUGHT = {"am", "sat", "tent"}
+
+
+def taught(job):
+    return bool(TAUGHT & {plain(word) for _, word in job["words"]})
+
+
 def record(model, voice, job, tmp):
-    """The best of up to six takes, judged by listening back and by staying in the same voice."""
+    """The best of up to six takes, judged by listening back and by staying in the same voice. Taught words get more."""
     how, usual = voice
     text = " ".join(said for _, said in job["words"])
     if text[-1] not in ".!?":
         text += "."
     best = None
-    for seed in (7, 23, 101, 555, 901, 1234):
+    for seed in (7, 23, 101, 555, 901, 1234, *(range(2001, 2025) if taught(job) else ())):
         audio, rate = synth(model, text, seed, **how)
         take = tmp / f"{job['key']}-{seed}.mp3"
         # A silent take leaves an empty file. Try the next one.
@@ -139,7 +147,7 @@ def record(model, voice, job, tmp):
         value = score - drift
         if best is None or value > best[0]:
             best = (value, score, take, marks)
-        if score >= 0.93 and drift < 0.25:
+        if score >= (0.999 if taught(job) else 0.93) and drift < 0.25:
             break
     if best is None:
         raise RuntimeError(f"no usable take of {text!r}")
@@ -173,12 +181,14 @@ def main():
         with tempfile.TemporaryDirectory() as tmp:
             score, take, marks = record(model, voice, job, Path(tmp))
             data = take.read_bytes()
+        print(f"{n}/{len(jobs)} {score:.2f}", flush=True)
+        # Every take was misheard. The device's voice reads the line better than a wrong word would.
+        if score < (0.999 if taught(job) else 0.8):
+            doubtful.append((round(score, 2), " ".join(w for _, w in job["words"])))
+            continue
         name = f"{job['key']}-{hashlib.sha1(data).hexdigest()[:8]}.mp3"
         (OUT / name).write_bytes(data)
         lines[job["key"]] = [name, marks]
-        if score < 0.8:
-            doubtful.append((round(score, 2), " ".join(w for _, w in job["words"])))
-        print(f"{n}/{len(jobs)} {score:.2f}", flush=True)
         manifest_path.write_text(json.dumps({"voice": VOICE, "lines": lines}, separators=(",", ":")))
         mx.clear_cache()
     manifest_path.write_text(json.dumps({"voice": VOICE, "lines": lines}, separators=(",", ":")))
@@ -189,7 +199,7 @@ def main():
     size = sum((OUT / f).stat().st_size for f in keep) / 1e6
     print(f"{len(lines)} recordings, {size:.1f} MB")
     for score, text in sorted(doubtful):
-        print(f"doubtful {score}: {text}")
+        print(f"left out {score}: {text}")
 
 
 if __name__ == "__main__":

@@ -93,6 +93,12 @@ in your hive afterwards.
 | If the network is gone         | Reduced, or broken                    | Unchanged. The demo path is walked in tests with the network off.          |
 | If the child wants to stop     | Finish the set                        | "Stop for now" or `Escape`, keeping every answer already given.            |
 
+## Before a child can read
+
+First Steps needs no reading. A child picks a picture, hears the question at once and taps an answer. It counts, adds and
+takes away with the child's own picture, up to 10, and goes from first letters to making and reading "mat" and "sat". Each
+skill opens after four solved alone in the one before. A miss keeps the same question and shows the way.
+
 ## One question at a time
 
 Focus Mode shows a single question with large answer targets and Moyo beside it. The constraints

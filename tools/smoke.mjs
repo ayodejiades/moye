@@ -79,7 +79,7 @@ try {
         }
         if(path==="/first-steps"){
           await page.getByRole("button",{name:/Football/}).first().click();
-          await page.getByText("How many balls?",{exact:true}).first().waitFor();
+          await page.getByText("How many are there?",{exact:true}).first().waitFor();
           await page.getByRole("button",{name:"2",exact:true}).click();
           await page.getByRole("button",{name:"Next",exact:true}).waitFor();
           await page.reload();
@@ -87,7 +87,7 @@ try {
           await page.getByText("Find the rocket.",{exact:true}).waitFor();
           await page.getByRole("button",{name:"Stop for now"}).click();
           await page.getByRole("button",{name:/Dinosaur/}).first().click();
-          await page.getByText("How many balls?",{exact:true}).first().waitFor();
+          await page.getByText("How many are there?",{exact:true}).first().waitFor();
         }
         if(path==="/hive/studio"){
           await page.getByRole("button",{name:/Acorn Cap/}).click();

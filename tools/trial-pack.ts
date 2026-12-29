@@ -40,7 +40,7 @@ const safety = `${top("Safety rules", "Moye trial with children aged 5 to 7")}
 const consent = `<section>${top("Guardian consent form", "Trying Moye with your child")}
 <div class="big form"><p>We made Moye, a free learning app for young children. We want to watch children aged 5 to 7 use it, so we can find what is confusing and fix it. We are testing the app. We are not testing your child.</p>
 <h3>What will happen</h3><ul>
-<li>Your child uses Moye on our phone for up to 20 minutes, counting and listening to sounds.</li>
+<li>Your child uses Moye on our phone for up to 20 minutes: counting, listening, letters and short words.</li>
 <li>You, or an adult you choose, stay in the room the whole time.</li>
 <li>One of us sits beside your child and writes down where they get stuck.</li>
 <li>We ask your child first. If they do not want to, or want to stop, we stop.</li></ul>
@@ -74,17 +74,17 @@ const consent = `<section>${top("Guardian consent form", "Trying Moye with your 
 
 const tasks: [string, string, string][] = [
   ["1", "Hand over First Steps.", "Do they pick a picture without help?"],
-  ["2", "First Steps, the six questions.", "Do they press Hear it, or wait for you to read?"],
-  ["3", "Counting to 10. Let them read the first screen.", "Do they know what to do after the example?"],
-  ["4", "Counting to 10, first three questions.", "Do they count the picture, or guess?"],
-  ["5", "Counting to 10, a missed answer.", "Do they try again, or stop?"],
+  ["2", "First Steps, the first six questions.", "Do they know what to do from the voice alone?"],
+  ["3", "First Steps, a missed answer.", "Do they use the help and try again, or stop?"],
+  ["4", "First Steps, six more. Adding and first letters come in here.", "Do they count both groups? Do they say the word to themselves?"],
+  ["5", "Counting to 10, first three questions.", "Do they count the picture, or guess?"],
   ["6", "First and Middle Sounds, first two questions.", "Can they hear the sounds clearly?"],
   ["7", "Ask them to stop and come back.", "Can they find the way out?"],
 ];
 
 const watch = `<section>${top("Watch sheet", "One for each child. Write the code, never the name.")}
 <div class="four">${line("Code")}${line("Age")}${line("Class")}${line("Date")}</div><div class="four">${line("Phone")}${line("Start")}${line("End")}${line("Watcher")}</div>
-<p class="ask">Before the child arrives</p><div class="ready">${ticks(["Consent form signed", "Guardian or their adult is here", "Moye opened once online, then internet off", "Nickname set to the code, Nigeria course", "Sound on and loud enough", "A picture no other child has used"])}</div>
+<p class="ask">Before the child arrives</p><div class="ready">${ticks(["Consent form signed", "Guardian or their adult is here", "First Steps opened once online, then internet off", "Nickname set to the code, Nigeria course", "Sound on and loud enough", "A picture no other child has used"])}</div>
 <p class="ask">Say this to the child</p>
 <p class="say">I made a game and I want to know if it is good. I am checking the game, not you. You can stop any time. Just say stop. Do you want to try it?</p>
 ${choice(["Yes", "No, so we stopped here"])}

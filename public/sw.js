@@ -10,7 +10,7 @@
  * There is no background sync and no push. Nothing leaves the device.
  */
 
-const VERSION = "moye-v8";
+const VERSION = "moye-v9";
 const CACHE = `${VERSION}`;
 /** Recordings, saved a level at a time by lib/speak.ts. Their names change when they do. */
 const VOICE = "moye-voice";
@@ -77,6 +77,27 @@ const PRECACHE = [
   "/offline",
   "/moyo/think.webp",
   "/moyo/wave.webp",
+  // First Steps is played by children who cannot read, so every picture it can ask about is saved.
+  "/counters/football.webp",
+  "/counters/rocket.webp",
+  "/counters/dinosaur.webp",
+  "/counters/star.webp",
+  "/shelf/pet-bee.webp",
+  "/shelf/pet-snail.webp",
+  "/words/ant.webp",
+  "/words/apple.webp",
+  "/words/mango.webp",
+  "/words/mat.webp",
+  "/words/moon.webp",
+  "/words/stool.webp",
+  "/words/sun.webp",
+  "/words/table.webp",
+  "/words/tent.webp",
+  "/words/tomato.webp",
+  "/scenes/porch.webp",
+  "/scenes/garden.webp",
+  "/lands/meadow-morning-tall.webp",
+  "/lands/meadow-morning-wide.webp",
 ];
 
 self.addEventListener("install", (event) => {

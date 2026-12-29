@@ -48,6 +48,7 @@ if (wants("island")) {
   writeFileSync(join(root, "components/landing/island-spots.json"), JSON.stringify({ moyo, ...spots }, null, 2) + "\n");
 }
 if (wants("counters")) for (const [name, url] of Object.entries(await page.evaluate(() => window.places.counters()))) save(url, `counters/${name.replaceAll(" ", "-")}.webp`, 12);
+if (wants("words")) for (const [name, url] of Object.entries(await page.evaluate(() => window.places.words()))) save(url, `words/${name}.webp`, 12);
 if (wants("shelf")) for (const [name, url] of Object.entries(await page.evaluate(() => window.places.shelf()))) save(url, `shelf/${name}.webp`, 12);
 if (wants("trail")) {
   for (const [name, url] of Object.entries(await page.evaluate(() => window.places.trailBases()))) save(url, `trail/${name}.webp`, 26);

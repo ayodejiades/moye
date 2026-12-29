@@ -107,7 +107,8 @@ function playRecording(mine: number, [file, words]: Recording, rate: number, fol
   });
 }
 
-function playDevice(mine: number, line: string, language: VoiceLanguage, rate: number, follow: boolean, tap: boolean): Promise<void> {
+/** False when this device has no voice to use. */
+function playDevice(mine: number, line: string, language: VoiceLanguage, rate: number, follow: boolean, tap: boolean): Promise<boolean> {
   set({ state: "speaking", source: "device", word: null, tap });
   return new Promise((resolve) => {
     speakMultilingualText(line, language, rate, {
@@ -115,31 +116,40 @@ function playDevice(mine: number, line: string, language: VoiceLanguage, rate: n
       onWordBoundary: follow
         ? (word) => mine === turn && set({ state: "speaking", source: "device", word, tap })
         : undefined,
-      onEnd: resolve,
-      onError: () => resolve(),
+      onEnd: () => resolve(true),
+      onError: () => resolve(mine !== turn),
     });
   });
 }
 
-/** Says one line, or several in order. Recordings are English, so other languages use the device. */
+/** A letter's own sound, written /m/. Only a person can say it, so the device's voice never stands in. */
+const letterSound = (line: string): Recording | undefined => {
+  const letter = /^\/([a-z]+)\/$/.exec(line)?.[1];
+  return letter ? [`sounds/${letter}.mp3`, []] : undefined;
+};
+
+/** Says one line, or several in order. Recordings are English, so other languages use the device. False when a line could not be said at all. */
 export async function speak(
   lines: string | string[],
   { language = "en", rate = 1, follow = false, tapped = false }: { language?: VoiceLanguage; rate?: number; follow?: boolean; tapped?: boolean } = {},
-): Promise<void> {
-  if (typeof window === "undefined") return;
+): Promise<boolean> {
+  if (typeof window === "undefined") return true;
   stop();
   const mine = turn;
   const speed = Math.max(0.7, Math.min(1.4, rate));
   // No wait when the list is in, so the first line starts inside the tap that asked for it.
   if (!manifest && language === "en") await load();
+  let heard = true;
   for (const [i, line] of [lines].flat().entries()) {
-    if (mine !== turn) return;
+    if (mine !== turn) return true;
     const followed = follow && i === 0;
-    const recording = language === "en" ? manifest?.lines[voiceKey(line)] : undefined;
+    const sound = letterSound(line);
+    const recording = sound ?? (language === "en" ? manifest?.lines[voiceKey(line)] : undefined);
     const played = recording ? await playRecording(mine, recording, speed, followed, tapped) : false;
-    if (!played && mine === turn) await playDevice(mine, line, language, speed, followed, tapped);
+    if (!played && mine === turn) heard = !sound && (await playDevice(mine, line, language, speed, followed, tapped)) && heard;
   }
   if (mine === turn) set(QUIET);
+  return heard;
 }
 
 /** Says one word of a line, cut from the recording of that line. `index` is where the word starts. */
@@ -171,6 +181,13 @@ export async function speakWord(
 export async function saveForOffline(lines: string[]): Promise<void> {
   if (typeof window === "undefined" || !("serviceWorker" in navigator)) return;
   await navigator.serviceWorker.ready;
+  // On a first visit the worker is ready a moment before it takes over the page, and a line fetched in between is not kept.
+  if (!navigator.serviceWorker.controller) {
+    await new Promise((done) => {
+      navigator.serviceWorker.addEventListener("controllerchange", done, { once: true });
+      setTimeout(done, 3000);
+    });
+  }
   await load();
   const files = [...new Set(lines)].flatMap((line) => manifest?.lines[voiceKey(line)]?.[0] ?? []);
   // Six at once, so a short visit still keeps the whole lesson.

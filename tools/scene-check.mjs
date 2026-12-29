@@ -2,6 +2,7 @@
  * The probe times synthetic clicks through two animation callbacks. It is a
  * lab proxy, not field INP, a GPU timer or a production monitoring script. */
 import assert from "node:assert/strict";
+import { solveFirstSteps } from "./first-steps-solve.mjs";
 export function percentile95(values){
   assert.ok(values.length>=30 && values.every(x=>Number.isFinite(x)&&x>=0));
   const sorted=[...values].sort((a,b)=>a-b);
@@ -78,8 +79,9 @@ export async function checkScenes(browser,url){
       await page.getByText("Nothing changed.",{exact:true}).waitFor();
       await page.goto(url+"/first-steps");
       await page.getByRole("button",{name:/Football/}).first().click();
-      await page.getByText("How many balls?",{exact:true}).waitFor();
-      const lessonTimes=await page.evaluate(async()=>{
+      await page.getByText("How many are there?",{exact:true}).waitFor();
+      const lessonTimes=await page.evaluate(async(source)=>{
+        const solve=new Function("return "+source)();
         const title=()=>document.querySelector("main h1")?.textContent.trim()||"";
         const button=label=>[...document.querySelectorAll("main button")].find(
           b=>!b.disabled && b.textContent.trim().toLowerCase()===label.toLowerCase());
@@ -104,12 +106,11 @@ export async function checkScenes(browser,url){
         const times=[];
         try{
         for(let i=0;i<36;i++){
-          await until(()=>title()==="How many balls?" || /^Find the \w+\.$/.test(title()));
-          const answer=title()==="How many balls?"
-            ?document.querySelector('main [role="img"][aria-label$=" balls"]')?.getAttribute("aria-label")?.split(" ")[0]
-            :title().slice(9,-1);
-          const choice=answer && button(answer);
-          if(!choice)throw Error("Missing expected practice choice");
+          await until(()=>solve().length>0);
+          // A word takes several taps. The last one is the answer.
+          const taps=solve();
+          const choice=taps.pop();
+          for(const letter of taps){letter.click(); await paint();}
           const start=performance.now();
           // Time to the committed write, not to a frame. The screen must still advance.
           const committed=new Promise((resolve,reject)=>{
@@ -118,7 +119,7 @@ export async function checkScenes(browser,url){
           });
           choice.click();
           const committedAt=await committed;
-          await until(()=>title()==="Nice thinking!" || title()==="Done for today");
+          await until(()=>button("Next") || title()==="Done for today");
           times.push(committedAt-start);
           if(i===35)break;
           if(title()==="Done for today"){
@@ -129,7 +130,7 @@ export async function checkScenes(browser,url){
         }
         }finally{IDBDatabase.prototype.transaction=realTransaction;}
         return times;
-      });
+      },solveFirstSteps.toString());
       const lessonP95=percentile95(lessonTimes);
       console.log({reduced,practiceAnswers:lessonTimes.length,lessonP95Milliseconds:lessonP95,samplesMilliseconds:lessonTimes.map(t=>Math.round(t*10)/10)});
       assert.ok(lessonP95<=200,"Investigate the local answer and storage path before release");

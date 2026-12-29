@@ -13,6 +13,7 @@ import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import { LEVEL_BANKS } from "../lib/lesson-bank.ts";
 import { NIGERIA_ADDED } from "../lib/nigeria-bank.ts";
+import { firstStepsLines } from "../lib/first-pack.ts";
 import { landingLines } from "../lib/moyo-lines.ts";
 import { SUPPORTED_VOICE_LANGUAGES } from "../lib/multilingual-voice.ts";
 import { READING_BANKS } from "../lib/reading-bank.ts";
@@ -20,7 +21,7 @@ import { buildSteps, exampleLines, SUPPORTED_TIERS } from "../lib/scaffolding.ts
 import { LOCALES, renderQuestion, THEMES } from "../lib/theme-resolver.ts";
 import { voiceKey } from "../lib/voice-key.ts";
 
-const lines = new Set([...landingLines(), SUPPORTED_VOICE_LANGUAGES[0].sampleGreeting]);
+const lines = new Set([...landingLines(), ...firstStepsLines(), SUPPORTED_VOICE_LANGUAGES[0].sampleGreeting]);
 const only = (q) => (NIGERIA_ADDED.includes(q) ? ["en-NG"] : Object.keys(LOCALES));
 for (const q of [...Object.values({ ...LEVEL_BANKS, ...READING_BANKS }).flat(), ...NIGERIA_ADDED])
   for (const theme of Object.keys(THEMES))

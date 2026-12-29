@@ -5,6 +5,7 @@
  *   island   the landing page's island and the four things a visitor grows on it
  *   counters what a child counts in a number lesson
  *   trail    the islands on the learning path, and what each level puts on its own
+ *   words    what First Steps names, spells and reads
  *   shelf    every item in the hive, from the same 3D models Moyo wears
  */
 import {
@@ -453,6 +454,72 @@ export const counters = () => ({
   block: small((o) => { add(o, new RoundedBoxGeometry(1, 1, 1, 6, 0.13), new MeshPhysicalMaterial({ color: "#F0957F", roughness: 0.45, clearcoat: 0.4 })); }, 240, 0.42, 0.55),
   rod: small((o) => { for (let i = 0; i < 10; i++) add(o, new RoundedBoxGeometry(1, 0.98, 1, 6, 0.13), new MeshPhysicalMaterial({ color: "#7C5CC4", roughness: 0.45, clearcoat: 0.4 }), [0, i, 0]); }, 900, 0.42, 0.55),
 });
+
+/** What First Steps names, spells and reads. Each one is a single plain thing, so a child gives it the name we do. */
+export const words = () => {
+  const leaf = (o: Object3D, x: number, y: number, turn: number, s = 1) => add(o, ball(0.3, 24), gloss("#4FA567"), [x, y, 0], [1.15 * s, 0.42 * s, 0.16 * s], [0, 0, turn]);
+  const stem = (o: Object3D, kit: Kit, y: number, tall: number) => add(o, new CapsuleGeometry(0.055, tall, 6, 12), kit.mat(C.bark, 0.8), [0, y, 0], [1, 1, 1], [0, 0, -0.18]);
+  const legs = (o: Object3D, kit: Kit, x: number, z: number, tall: number) => { for (const a of [-1, 1]) for (const b of [-1, 1]) add(o, new CapsuleGeometry(0.1, tall, 8, 20), kit.mat("#B9794F", 0.7), [a * x, tall / 2, b * z]); };
+  return {
+    apple: small((o, kit) => {
+      add(o, turned([[0, -0.78], [0.2, -0.88], [0.46, -0.84], [0.8, -0.46], [0.98, 0.1], [0.9, 0.56], [0.58, 0.84], [0.26, 0.82], [0.08, 0.66], [0, 0.6]]), gloss("#D8434E"));
+      stem(o, kit, 0.92, 0.36); leaf(o, 0.34, 1.12, 0.45);
+    }, 260, 0.2, 0.3),
+    ant: small((o, kit) => {
+      const body = gloss("#7A3B2E"), leg = kit.mat("#5A2A22", 0.7);
+      add(o, ball(0.5, 40), body, [-0.98, 0.66, 0], [1.25, 0.95, 0.95]); add(o, ball(0.33, 32), body, [-0.12, 0.62, 0], [1.2, 0.9, 0.9]); add(o, ball(0.42, 40), body, [0.66, 0.8, 0]);
+      for (const z of [-1, 1]) {
+        for (const x of [-0.4, -0.1, 0.2]) {
+          const from = new Vector3(x, 0.6, z * 0.2), knee = new Vector3(x * 1.9, 0.78, z * 0.62), foot = new Vector3(x * 2.6, 0, z * 0.95);
+          add(o, new TubeGeometry(new CatmullRomCurve3([from, knee, foot]), 24, 0.055, 10), leg);
+        }
+        add(o, new TubeGeometry(new CatmullRomCurve3([new Vector3(0.82, 1.12, z * 0.14), new Vector3(1.02, 1.5, z * 0.24), new Vector3(1.38, 1.6, z * 0.34)]), 24, 0.04, 10), leg);
+        add(o, ball(0.075, 16), leg, [1.38, 1.6, z * 0.34]);
+        add(o, ball(0.115, 24), kit.mat("#FFFFFF", 0.3), [0.98, 0.9, z * 0.2]); add(o, ball(0.065, 20), kit.mat(C.ink, 0.3), [1.07, 0.91, z * 0.22]);
+      }
+    }, 260, 0.16, 0.45),
+    moon: small((o) => {
+      const s = new Shape();
+      s.absarc(0, 0, 1, 0.915, Math.PI * 2 - 0.915, false); s.absarc(0.5, 0, 0.8, Math.PI * 2 - 1.433, 1.433, true); s.closePath();
+      const g = new ExtrudeGeometry(s, { depth: 0.2, bevelEnabled: true, bevelSize: 0.07, bevelThickness: 0.12, bevelSegments: 10, curveSegments: 60 });
+      add(o, g, gloss("#F7D774"), [0, 0, 0], [1, 1, 1], [0, 0, 0.35]);
+    }, 260, 0.1, 0.25),
+    mango: small((o, kit) => {
+      const skin = new SphereGeometry(1, 72, 48), q = skin.getAttribute("position"), tint = new Float32Array(q.count * 3), low = new Color("#F2A02C"), high = new Color("#D9503C"), c = new Color();
+      for (let i = 0; i < q.count; i++) {
+        const x = q.getX(i), y = q.getY(i), z = q.getZ(i);
+        q.setXYZ(i, x * (0.86 - y * 0.1) + (y < 0 ? y * y * 0.34 : 0), y * 1.18, z * 0.76);
+        c.copy(low).lerp(high, smooth(y - x * 0.5, 0.1, 1.2)).toArray(tint, i * 3);
+      }
+      skin.setAttribute("color", new BufferAttribute(tint, 3)); skin.computeVertexNormals();
+      add(o, skin, new MeshPhysicalMaterial({ vertexColors: true, roughness: 0.42, clearcoat: 0.45 }), [0, 0, 0], [1, 1, 1], [0, 0, -0.3]);
+      const top = at(o, 0.36, 1.08, 0); stem(top, kit, 0.08, 0.2); leaf(top, 0.34, 0.2, 0.2, 1.25);
+    }, 260, 0.15, 0.25),
+    mat: small((o, kit) => {
+      ["#7C5CC4", "#F3E4D3", "#2BB7A3", "#F3E4D3", "#E07FA8", "#F3E4D3", "#7C5CC4"].forEach((color, i) => add(o, new RoundedBoxGeometry(0.46, 0.09, 1.9, 4, 0.04), kit.mat(color, 0.95), [(i - 3) * 0.44, 0, 0]));
+      for (const x of [-1, 1]) for (let i = 0; i < 13; i++) add(o, new CapsuleGeometry(0.03, 0.2, 4, 8), kit.mat("#F3E4D3", 0.95), [x * 1.66, 0, (i - 6) * 0.148], [1, 1, 1], [0, 0, Math.PI / 2]);
+    }, 260, 0.75, 0.5),
+    sun: small((o) => {
+      add(o, ball(0.72, 56), gloss("#FFC23C"), [0, 0, 0], [1, 1, 0.55]);
+      for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; add(o, new CapsuleGeometry(0.1, i % 2 ? 0.2 : 0.34, 8, 20), gloss("#F59A2B"), [Math.cos(a) * 1.08, Math.sin(a) * 1.08, 0], [1, 1, 1], [0, 0, a - Math.PI / 2]); }
+    }, 260, 0.08, 0.2),
+    tomato: small((o, kit) => {
+      add(o, turned([[0, -0.62], [0.3, -0.66], [0.74, -0.46], [0.98, -0.02], [0.92, 0.36], [0.6, 0.62], [0.24, 0.62], [0, 0.52]]), gloss("#E5432F"));
+      for (let i = 0; i < 5; i++) { const a = (i / 5) * Math.PI * 2; add(o, ball(0.26, 20), gloss("#4FA567"), [Math.cos(a) * 0.28, 0.65, Math.sin(a) * 0.28], [1.25, 0.2, 0.42], [0, -a, 0]); }
+      stem(o, kit, 0.8, 0.2);
+    }, 260, 0.38, 0.3),
+    tent: small((o, kit) => {
+      const s = new Shape(); s.moveTo(-1.1, 0); s.lineTo(0, 1.55); s.lineTo(1.1, 0); s.closePath();
+      add(o, new ExtrudeGeometry(s, { depth: 2, bevelEnabled: true, bevelSize: 0.05, bevelThickness: 0.05, bevelSegments: 5 }), gloss("#F0957F"), [0, 0, -1]);
+      const door = new Shape(); door.moveTo(-0.46, 0); door.lineTo(0, 1.12); door.lineTo(0.46, 0); door.closePath();
+      add(o, new ExtrudeGeometry(door, { depth: 0.04, bevelEnabled: false }), kit.mat("#4A2E7A", 0.9), [0, 0, 1.04]);
+      for (const x of [-1, 1]) add(o, new CapsuleGeometry(0.045, 0.3, 6, 12), kit.mat(C.bark, 0.8), [x * 1.28, 0.12, 1], [1, 1, 1], [0, 0, x * 0.4]);
+      add(o, ball(0.1, 20), gloss("#FFC23C"), [0, 1.66, 1]);
+    }, 260, 0.2, 0.55),
+    table: small((o, kit) => { add(o, new RoundedBoxGeometry(2.5, 0.2, 1.5, 6, 0.09), kit.mat("#D39A6A", 0.6), [0, 1.32, 0]); legs(o, kit, 1.02, 0.55, 1.1); }, 260, 0.28, 0.5),
+    stool: small((o, kit) => { add(o, new CylinderGeometry(0.85, 0.85, 0.2, 60), kit.mat("#D39A6A", 0.6), [0, 0.8, 0]); add(o, new TorusGeometry(0.83, 0.1, 16, 60), kit.mat("#D39A6A", 0.6), [0, 0.8, 0], [1, 1, 1], [Math.PI / 2, 0, 0]); legs(o, kit, 0.5, 0.5, 0.62); }, 260, 0.22, 0.4),
+  };
+};
 
 export function shelf() {
   const none = { equippedHat: null, equippedGlasses: null, equippedScarf: null, equippedPet: null, equippedDecor: null };

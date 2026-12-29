@@ -1,4 +1,4 @@
-import { Snapshot, answer, initial, type Picture } from "./first-pack";
+import { answer, initial, revive, type Picture, type Snapshot } from "./first-pack";
 
 // First steps is a separate local pilot data set. It never consumes a legacy
 // profile by name. One transaction writes an answer and its resume position.
@@ -72,7 +72,7 @@ export async function localSessionWith(factory: Factory, slot: Picture, input?: 
     const read = store.get(slot);
     read.onsuccess = () => {
       try {
-        value = read.result === undefined ? initial(slot) : Snapshot.parse(read.result);
+        value = read.result === undefined ? initial(slot) : revive(read.result);
         if (value.slot !== slot) throw Error("Wrong profile");
         if (!input) return;
         if (value.sequence !== input.expected) throw Error("Progress changed in another tab. Reopen this picture.");
@@ -86,6 +86,7 @@ export async function localSessionWith(factory: Factory, slot: Picture, input?: 
             sequence: value.sequence,
             day: input.day,
             item: previous.index,
+            skill: previous.at.skill,
             choice: input.choice,
             assisted: previous.needsHelp,
             correct: !value.needsHelp,

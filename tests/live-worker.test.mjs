@@ -71,3 +71,11 @@ test("every file the live worker saves up front exists", async () => {
   const missing = paths.filter((p) => !known.has(p) && !existsSync(p.includes(".") ? `public${p}` : `app${p === "/" ? "" : p}/page.tsx`));
   assert.deepEqual(missing, []);
 });
+
+test("every picture First Steps can show is saved up front", async () => {
+  const { readdirSync, readFileSync } = await import("node:fs");
+  const list = readFileSync("public/sw.js", "utf8").match(/const PRECACHE = \[([\s\S]*?)\];/)[1];
+  const drawn = readFileSync("components/first-steps/pictures.tsx", "utf8").match(/"\/[a-z-]+\/[a-z-]+\.(webp)"/g);
+  const words = readdirSync("public/words").map((f) => `"/words/${f}"`);
+  assert.deepEqual([...drawn, ...words].filter((p) => !list.includes(p)), []);
+});

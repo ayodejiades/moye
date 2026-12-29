@@ -223,3 +223,13 @@ export function PlayIcon({ className = "", size = 24 }: IconProps) {
     </svg>
   );
 }
+
+/** The voice is off. */
+export function SpeakerOffIcon({ className = "", size = 24 }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" width={size} height={size} fill="none" className={className} aria-hidden="true">
+      <path d="M11 5L6 9H3C2.45 9 2 9.45 2 10V14C2 14.55 2.45 15 3 15H6L11 19V5Z" fill="currentColor" />
+      <path d="M16 9.500L21.500 15M21.500 9.500L16 15" stroke="currentColor" strokeWidth="2.200" strokeLinecap="round" />
+    </svg>
+  );
+}
