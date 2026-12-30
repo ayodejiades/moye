@@ -495,10 +495,18 @@ export const words = () => {
       add(o, skin, new MeshPhysicalMaterial({ vertexColors: true, roughness: 0.42, clearcoat: 0.45 }), [0, 0, 0], [1, 1, 1], [0, 0, -0.3]);
       const top = at(o, 0.36, 1.08, 0); stem(top, kit, 0.08, 0.2); leaf(top, 0.34, 0.2, 0.2, 1.25);
     }, 260, 0.15, 0.25),
+    // A woven mat, one end still rolled. The roll is what says "mat": flat stripes read as only stripes.
     mat: small((o, kit) => {
-      ["#7C5CC4", "#F3E4D3", "#2BB7A3", "#F3E4D3", "#E07FA8", "#F3E4D3", "#7C5CC4"].forEach((color, i) => add(o, new RoundedBoxGeometry(0.46, 0.09, 1.9, 4, 0.04), kit.mat(color, 0.95), [(i - 3) * 0.44, 0, 0]));
-      for (const x of [-1, 1]) for (let i = 0; i < 13; i++) add(o, new CapsuleGeometry(0.03, 0.2, 4, 8), kit.mat("#F3E4D3", 0.95), [x * 1.66, 0, (i - 6) * 0.148], [1, 1, 1], [0, 0, Math.PI / 2]);
-    }, 260, 0.75, 0.5),
+      const straw = kit.mat("#E8B96A", 0.95), shade = kit.mat("#CF9648", 0.95), band = kit.mat("#7C5CC4", 0.95), edge = kit.mat("#8A5A41", 0.95);
+      for (let i = 0; i < 10; i++) for (let j = 0; j < 7; j++) add(o, new RoundedBoxGeometry(0.24, 0.09, 0.24, 2, 0.035), i === 1 || i === 8 ? band : (i + j) % 2 ? shade : straw, [-1.44 + i * 0.24, 0, (j - 3) * 0.24]);
+      for (let j = 0; j < 11; j++) add(o, new CapsuleGeometry(0.035, 0.18, 4, 8), straw, [-1.68, 0, (j - 5) * 0.155], [1, 1, 1], [0, 0, Math.PI / 2]);
+      const x = 1.18, y = 0.4, side: [number, number, number] = [Math.PI / 2, 0, 0];
+      add(o, new CylinderGeometry(0.45, 0.45, 1.68, 48), straw, [x, y, 0], [1, 1, 1], side);
+      add(o, new CylinderGeometry(0.465, 0.465, 0.24, 48), band, [x, y, -0.48], [1, 1, 1], side);
+      add(o, new CylinderGeometry(0.465, 0.465, 0.24, 48), band, [x, y, 0.48], [1, 1, 1], side);
+      const spiral = Array.from({ length: 90 }, (_, i) => { const t = i / 89, a = -Math.PI / 2 - t * Math.PI * 4.6, r = 0.43 - t * 0.36; return new Vector3(x + Math.cos(a) * r, y + Math.sin(a) * r, 0.85); });
+      add(o, new TubeGeometry(new CatmullRomCurve3(spiral), 200, 0.04, 10), edge);
+    }, 260, 0.55, -0.5),
     sun: small((o) => {
       add(o, ball(0.72, 56), gloss("#FFC23C"), [0, 0, 0], [1, 1, 0.55]);
       for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; add(o, new CapsuleGeometry(0.1, i % 2 ? 0.2 : 0.34, 8, 20), gloss("#F59A2B"), [Math.cos(a) * 1.08, Math.sin(a) * 1.08, 0], [1, 1, 1], [0, 0, a - Math.PI / 2]); }
